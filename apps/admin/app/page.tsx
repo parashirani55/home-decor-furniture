@@ -60,6 +60,68 @@ const showConfirmDialog = async (title: string, text: string, confirmText: strin
   });
 };
 
+interface ParsedAddress {
+  fullName: string;
+  phone: string;
+  street: string;
+  landmark: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  deliveryNotes: string;
+  isStorePickup: boolean;
+  formattedText: string;
+}
+
+const parseShippingAddress = (rawAddress: any): ParsedAddress => {
+  let addr: any = {};
+  if (typeof rawAddress === 'string') {
+    try {
+      addr = JSON.parse(rawAddress);
+    } catch {
+      addr = { street: rawAddress };
+    }
+  } else if (typeof rawAddress === 'object' && rawAddress !== null) {
+    addr = rawAddress;
+  }
+
+  const fullName = String(addr.fullName || '').trim();
+  const phone = String(addr.phone || '').trim();
+  const street = String(addr.street || '').trim();
+  const landmark = String(addr.landmark || '').trim();
+  const city = String(addr.city || '').trim();
+  const state = String(addr.state || '').trim();
+  const postalCode = String(addr.postalCode || '').trim();
+  const deliveryNotes = String(addr.deliveryNotes || '').trim();
+
+  const isStorePickup =
+    deliveryNotes.toUpperCase().includes('STORE PICKUP') ||
+    street.toLowerCase().includes('workshop pickup') ||
+    deliveryNotes.toLowerCase().includes('rajkot workshop');
+
+  const parts = [
+    street,
+    landmark ? `Near ${landmark}` : '',
+    city,
+    state ? (postalCode ? `${state} - ${postalCode}` : state) : postalCode,
+  ].filter(Boolean);
+
+  const formattedText = parts.length > 0 ? parts.join(', ') : 'Varina Rajkot Workshop';
+
+  return {
+    fullName,
+    phone,
+    street,
+    landmark,
+    city,
+    state,
+    postalCode,
+    deliveryNotes,
+    isStorePickup,
+    formattedText,
+  };
+};
+
 export default function AdminDashboardPage() {
   const router = useRouter();
 
@@ -874,19 +936,33 @@ export default function AdminDashboardPage() {
       c.companyName?.toLowerCase().includes(customerSearch.toLowerCase())
   );
 
-  const filteredOrders = orders.filter(
-    (o) =>
-      o.orderNumber?.toLowerCase().includes(orderSearch.toLowerCase()) ||
-      o.user?.name?.toLowerCase().includes(orderSearch.toLowerCase()) ||
-      o.user?.email?.toLowerCase().includes(orderSearch.toLowerCase()) ||
-      o.status?.toLowerCase().includes(orderSearch.toLowerCase())
-  );
+  const filteredOrders = orders.filter((o) => {
+    const q = orderSearch.toLowerCase();
+    const parsed = parseShippingAddress(o.shippingAddress);
+    return (
+      o.orderNumber?.toLowerCase().includes(q) ||
+      o.user?.name?.toLowerCase().includes(q) ||
+      o.user?.email?.toLowerCase().includes(q) ||
+      o.status?.toLowerCase().includes(q) ||
+      parsed.fullName.toLowerCase().includes(q) ||
+      parsed.phone.toLowerCase().includes(q) ||
+      parsed.street.toLowerCase().includes(q) ||
+      parsed.city.toLowerCase().includes(q) ||
+      parsed.deliveryNotes.toLowerCase().includes(q)
+    );
+  });
 
-  const filteredInvoices = orders.filter(
-    (o) =>
-      o.orderNumber?.toLowerCase().includes(invoiceSearch.toLowerCase()) ||
-      o.user?.name?.toLowerCase().includes(invoiceSearch.toLowerCase())
-  );
+  const filteredInvoices = orders.filter((o) => {
+    const q = invoiceSearch.toLowerCase();
+    const parsed = parseShippingAddress(o.shippingAddress);
+    return (
+      o.orderNumber?.toLowerCase().includes(q) ||
+      o.user?.name?.toLowerCase().includes(q) ||
+      parsed.fullName.toLowerCase().includes(q) ||
+      parsed.phone.toLowerCase().includes(q) ||
+      parsed.city.toLowerCase().includes(q)
+    );
+  });
 
   // Navigation Items using Font Awesome Icons
   const navItems = [
@@ -2193,10 +2269,45 @@ export default function AdminDashboardPage() {
                             </div>
                           </td>
                           <td className="table-cell">
-                            <div style={{ fontWeight: 600, color: '#FAF8F5' }}>
-                              {ord.user?.name || 'Customer'}
-                            </div>
-                            <div style={{ fontSize: '11px', color: '#9CA3AF' }}>{ord.user?.email}</div>
+                            {(() => {
+                              const addr = parseShippingAddress(ord.shippingAddress);
+                              const displayName = addr.fullName || ord.user?.name || 'Customer';
+                              const displayPhone = addr.phone || ord.user?.phone;
+                              return (
+                                <div>
+                                  <div style={{ fontWeight: 600, color: '#FAF8F5' }}>
+                                    {displayName}
+                                  </div>
+                                  <div style={{ fontSize: '11px', color: '#9CA3AF' }}>
+                                    {ord.user?.email || '—'}
+                                    {displayPhone && <span style={{ color: '#C4A46C' }}> • {displayPhone}</span>}
+                                  </div>
+                                  {addr.formattedText && (
+                                    <div style={{ fontSize: '11px', color: '#9CA3AF', marginTop: '4px' }}>
+                                      <i className="fa-solid fa-location-dot" style={{ fontSize: '10px', color: '#C4A46C', marginRight: '4px' }}></i>
+                                      {addr.formattedText}
+                                    </div>
+                                  )}
+                                  {addr.deliveryNotes && (
+                                    <div
+                                      style={{
+                                        display: 'inline-block',
+                                        fontSize: '10px',
+                                        fontWeight: 700,
+                                        color: '#FACC15',
+                                        backgroundColor: 'rgba(250, 204, 21, 0.12)',
+                                        border: '1px solid rgba(250, 204, 21, 0.3)',
+                                        borderRadius: '4px',
+                                        padding: '2px 6px',
+                                        marginTop: '4px',
+                                      }}
+                                    >
+                                      {addr.deliveryNotes}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
                           </td>
                           <td className="table-cell">
                             <span style={{ fontWeight: 600 }}>{ord.items?.length || 1} Products</span>
@@ -2371,7 +2482,7 @@ export default function AdminDashboardPage() {
                             </td>
                             <td className="table-cell">{ord.orderNumber}</td>
                             <td className="table-cell" style={{ fontWeight: 600 }}>
-                              {ord.user?.name || 'Client'}
+                              {parseShippingAddress(ord.shippingAddress).fullName || ord.user?.name || 'Client'}
                             </td>
                             <td className="table-cell" style={{ color: '#9CA3AF' }}>
                               {new Date(ord.createdAt).toLocaleDateString('en-IN', {
@@ -4226,38 +4337,65 @@ export default function AdminDashboardPage() {
                   border: '1px solid #E5E7EB',
                 }}
               >
-                <div>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#811812', textTransform: 'uppercase', marginBottom: '4px' }}>
-                    Billed To:
-                  </div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#111827' }}>
-                    {invoiceOrder.user?.name || 'Valued Client'}
-                  </div>
-                  <div style={{ fontSize: '12px', color: '#4B5563' }}>
-                    {invoiceOrder.user?.email}<br />
-                    Phone: {invoiceOrder.user?.phone || '—'}
-                  </div>
-                  {invoiceOrder.user?.customerProfile?.companyName && (
-                    <div style={{ fontSize: '11px', color: '#111827', marginTop: '4px' }}>
-                      <strong>Entity:</strong> {invoiceOrder.user.customerProfile.companyName}<br />
-                      <strong>GSTIN:</strong> {invoiceOrder.user.customerProfile.gstNumber || 'Unregistered'}
-                    </div>
-                  )}
-                </div>
+                {(() => {
+                  const addr = parseShippingAddress(invoiceOrder.shippingAddress);
+                  const clientName = addr.fullName || invoiceOrder.user?.name || 'Valued Client';
+                  const clientPhone = addr.phone || invoiceOrder.user?.phone || '—';
+                  return (
+                    <>
+                      <div>
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#811812', textTransform: 'uppercase', marginBottom: '4px' }}>
+                          Billed To:
+                        </div>
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: '#111827' }}>
+                          {clientName}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#4B5563', lineHeight: 1.5 }}>
+                          {invoiceOrder.user?.email || '—'}<br />
+                          Phone: <strong>{clientPhone}</strong>
+                        </div>
+                        {invoiceOrder.user?.customerProfile?.companyName && (
+                          <div style={{ fontSize: '11px', color: '#111827', marginTop: '4px' }}>
+                            <strong>Entity:</strong> {invoiceOrder.user.customerProfile.companyName}<br />
+                            <strong>GSTIN:</strong> {invoiceOrder.user.customerProfile.gstNumber || 'Unregistered'}
+                          </div>
+                        )}
+                      </div>
 
-                <div>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#811812', textTransform: 'uppercase', marginBottom: '4px' }}>
-                    Delivered To / Destination:
-                  </div>
-                  <div style={{ fontSize: '12px', color: '#4B5563', lineHeight: 1.4 }}>
-                    {invoiceOrder.shippingAddress && typeof invoiceOrder.shippingAddress === 'string'
-                      ? invoiceOrder.shippingAddress
-                      : 'Bunglow 14, Royal Palms Estate, Rajkot, Gujarat - 360001'}
-                  </div>
-                  <div style={{ fontSize: '11px', color: '#6B7280', marginTop: '6px' }}>
-                    Payment Mode: <strong>{invoiceOrder.paymentMethod}</strong> (Status: <strong>{invoiceOrder.paymentStatus}</strong>)
-                  </div>
-                </div>
+                      <div>
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#811812', textTransform: 'uppercase', marginBottom: '4px' }}>
+                          {addr.isStorePickup ? 'Collection / Pickup Point:' : 'Delivered To / Destination:'}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#4B5563', lineHeight: 1.5 }}>
+                          <div style={{ fontWeight: 600, color: '#111827' }}>{clientName}</div>
+                          <div>{addr.formattedText}</div>
+                          {addr.phone && <div>Contact: <strong>{addr.phone}</strong></div>}
+                          {addr.deliveryNotes && (
+                            <div
+                              style={{
+                                marginTop: '6px',
+                                display: 'inline-block',
+                                backgroundColor: '#FEF3C7',
+                                border: '1px solid #F59E0B',
+                                borderRadius: '4px',
+                                padding: '3px 8px',
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                color: '#92400E',
+                              }}
+                            >
+                              <i className="fa-solid fa-store" style={{ marginRight: '4px' }}></i>
+                              {addr.deliveryNotes}
+                            </div>
+                          )}
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#6B7280', marginTop: '6px' }}>
+                          Payment Mode: <strong>{invoiceOrder.paymentMethod}</strong> (Status: <strong>{invoiceOrder.paymentStatus}</strong>)
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               {/* Line Items Table */}

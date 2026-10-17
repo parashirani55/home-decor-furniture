@@ -64,12 +64,46 @@ export const listOrders = async (req: Request, res: Response): Promise<void> => 
     take,
   });
 
+  function formatOrderResponse(ord: any) {
+    let parsedAddress: any = null;
+    if (typeof ord.shippingAddress === 'string') {
+      try {
+        parsedAddress = JSON.parse(ord.shippingAddress);
+      } catch {
+        parsedAddress = { street: ord.shippingAddress };
+      }
+    } else {
+      parsedAddress = ord.shippingAddress || {};
+    }
+
+    const cleanDeliveryNotes = ord.deliveryNotes || parsedAddress?.deliveryNotes || '';
+
+    const addressParts = [
+      parsedAddress.street,
+      parsedAddress.landmark ? `Near ${parsedAddress.landmark}` : null,
+      parsedAddress.city,
+      parsedAddress.state,
+      parsedAddress.postalCode ? `- ${parsedAddress.postalCode}` : null,
+    ].filter(Boolean).join(', ');
+
+    return {
+      ...ord,
+      shippingAddressParsed: parsedAddress,
+      formattedShippingAddress: addressParts || ord.shippingAddress,
+      customerRecipientName: parsedAddress?.fullName || ord.user?.name || 'Customer',
+      customerPhone: parsedAddress?.phone || ord.user?.phone || null,
+      deliveryNotes: cleanDeliveryNotes,
+    };
+  }
+
+  const formattedOrders = orders.map(formatOrderResponse);
+
   res.json({
     success: true,
     total,
     page: pageNum,
     totalPages: Math.ceil(total / take),
-    data: orders,
+    data: formattedOrders,
   });
 };
 
@@ -124,7 +158,37 @@ export const getOrderById = async (req: Request, res: Response): Promise<void> =
     return;
   }
 
-  res.json({ success: true, data: order });
+  let parsedAddress: any = null;
+  if (typeof order.shippingAddress === 'string') {
+    try {
+      parsedAddress = JSON.parse(order.shippingAddress);
+    } catch {
+      parsedAddress = { street: order.shippingAddress };
+    }
+  } else {
+    parsedAddress = order.shippingAddress || {};
+  }
+
+  const cleanDeliveryNotes = order.deliveryNotes || parsedAddress?.deliveryNotes || '';
+
+  const addressParts = [
+    parsedAddress.street,
+    parsedAddress.landmark ? `Near ${parsedAddress.landmark}` : null,
+    parsedAddress.city,
+    parsedAddress.state,
+    parsedAddress.postalCode ? `- ${parsedAddress.postalCode}` : null,
+  ].filter(Boolean).join(', ');
+
+  const formattedOrder = {
+    ...order,
+    shippingAddressParsed: parsedAddress,
+    formattedShippingAddress: addressParts || order.shippingAddress,
+    customerRecipientName: parsedAddress?.fullName || order.user?.name || 'Customer',
+    customerPhone: parsedAddress?.phone || order.user?.phone || null,
+    deliveryNotes: cleanDeliveryNotes,
+  };
+
+  res.json({ success: true, data: formattedOrder });
 };
 
 export const updateOrderStatus = async (req: Request, res: Response): Promise<void> => {

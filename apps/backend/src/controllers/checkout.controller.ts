@@ -257,7 +257,7 @@ export const placeOrder = async (req: Request, res: Response): Promise<void> => 
         paymentStatus: paymentMethod === 'COD' ? 'PENDING' : 'PAID',
         transactionId: `TXN_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`,
         shippingAddress: typeof shippingAddress === 'string' ? shippingAddress : JSON.stringify(shippingAddress),
-        deliveryNotes,
+        deliveryNotes: deliveryNotes || (typeof shippingAddress === 'object' ? shippingAddress?.deliveryNotes : undefined) || '',
         includeAssembly,
         couponId,
         carrier: 'Varina White-Glove Fleet',

@@ -125,10 +125,15 @@ export default function CheckoutPage() {
     }
 
     try {
+      const cleanNotes = deliveryNotes.trim()
+        ? `[STORE PICKUP ONLY - RAJKOT WORKSHOP] ${deliveryNotes.trim()}`
+        : '[STORE PICKUP ONLY - RAJKOT WORKSHOP]';
+
       const orderPayload = {
         customerName: fullName,
         customerEmail: email,
         customerPhone: phone,
+        deliveryNotes: cleanNotes,
         shippingAddress: {
           fullName,
           phone,
@@ -137,7 +142,7 @@ export default function CheckoutPage() {
           city: city || 'Rajkot',
           state,
           postalCode: postalCode || '360002',
-          deliveryNotes: `[STORE PICKUP ONLY - RAJKOT WORKSHOP] ${deliveryNotes}`,
+          deliveryNotes: cleanNotes,
         },
         items: cartItems.map((it) => ({
           productId: it.productId || it.id,
