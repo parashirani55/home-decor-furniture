@@ -9,7 +9,7 @@ async function getFeaturedProducts() {
   try {
     const res = await fetch(`${API_BASE}/api/v1/products?limit=16`, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return [];
     const data = await res.json();
@@ -23,7 +23,7 @@ async function getCategories() {
   try {
     const res = await fetch(`${API_BASE}/api/v1/categories`, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return [];
     const data = await res.json();
