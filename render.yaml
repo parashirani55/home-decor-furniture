@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: varina-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: apps/backend
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: node dist/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: JWT_SECRET
+        value: varina-luxury-furniture-secret-key-2026-production-ready-eliteinf
+      - key: JWT_REFRESH_SECRET
+        value: varina-luxury-furniture-refresh-key-2026-production-ready-eliteinf
+      - key: DATABASE_URL
+        value: mysql://eliteinf_varinashop:Rb%7BEd2Xot%5D9%40@shop.varinafurniture.in:3306/eliteinf_varinashop
