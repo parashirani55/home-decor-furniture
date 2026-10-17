@@ -140,7 +140,6 @@ export default function AdminDashboardPage() {
     | 'quotations'
     | 'inventory'
     | 'members'
-    | 'roles'
     | 'deliveries'
     | 'warranty'
     | 'coupons'
@@ -203,8 +202,30 @@ export default function AdminDashboardPage() {
   const [uploadedPreview, setUploadedPreview] = useState<string>('');
   const [uploadTab, setUploadTab] = useState<'file' | 'url'>('file');
 
+  const [galleryUrlInput, setGalleryUrlInput] = useState('');
+
   // Form states
-  const [productForm, setProductForm] = useState({
+  const [productForm, setProductForm] = useState<{
+    title: string;
+    slug: string;
+    sku: string;
+    basePrice: string;
+    salePrice: string;
+    material: string;
+    woodType: string;
+    finish: string;
+    dimensions: string;
+    categoryId: string;
+    description: string;
+    shortDescription: string;
+    image: string;
+    images: string[];
+    stockQuantity: string;
+    warrantyYears: string;
+    isFeatured: boolean;
+    isBestseller: boolean;
+    isNewArrival: boolean;
+  }>({
     title: '',
     slug: '',
     sku: '',
@@ -218,6 +239,7 @@ export default function AdminDashboardPage() {
     description: '',
     shortDescription: '',
     image: '',
+    images: [],
     stockQuantity: '10',
     warrantyYears: '5',
     isFeatured: false,
@@ -369,20 +391,25 @@ export default function AdminDashboardPage() {
     router.push('/login');
   };
 
-  // --- Product Image Upload (File / Drag & Drop) ---
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // --- Product Image Gallery Upload (Multiple Files & URL) ---
+  const handleFilesUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
 
     setUploadingFile(true);
-    const reader = new FileReader();
+    const token = localStorage.getItem('varina_admin_token');
+    const newUrls: string[] = [];
 
-    reader.onload = async () => {
-      const base64Data = reader.result as string;
-      setUploadedPreview(base64Data);
-
-      const token = localStorage.getItem('varina_admin_token');
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
       try {
+        const base64Data = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
         const res = await fetch(`${API_BASE}/api/v1/upload`, {
           method: 'POST',
           headers: {
@@ -397,23 +424,68 @@ export default function AdminDashboardPage() {
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.message || 'File upload failed');
-
-        setProductForm((prev) => ({
-          ...prev,
-          image: data.data.url,
-        }));
-      } catch (err: any) {
-        setProductForm((prev) => ({
-          ...prev,
-          image: base64Data,
-        }));
-      } finally {
-        setUploadingFile(false);
+        if (res.ok && data.data?.url) {
+          newUrls.push(data.data.url);
+        } else {
+          newUrls.push(base64Data);
+        }
+      } catch (err) {
+        console.error('File upload error:', file.name, err);
       }
-    };
+    }
 
-    reader.readAsDataURL(file);
+    setProductForm((prev) => {
+      const combined = [...prev.images, ...newUrls];
+      return {
+        ...prev,
+        images: combined,
+        image: combined[0] || prev.image,
+      };
+    });
+    setUploadedPreview(newUrls[0] || '');
+    setUploadingFile(false);
+    if (newUrls.length > 0) {
+      showToast(`${newUrls.length} photo(s) added to gallery!`, 'success');
+    }
+  };
+
+  const handleAddGalleryUrl = () => {
+    if (!galleryUrlInput.trim()) return;
+    const url = galleryUrlInput.trim();
+    setProductForm((prev) => {
+      const combined = [...prev.images, url];
+      return {
+        ...prev,
+        images: combined,
+        image: combined[0] || prev.image,
+      };
+    });
+    setGalleryUrlInput('');
+    showToast('Image URL added to gallery!', 'success');
+  };
+
+  const handleSetPrimaryImage = (index: number) => {
+    setProductForm((prev) => {
+      const chosen = prev.images[index];
+      const reordered = [chosen, ...prev.images.filter((_, idx) => idx !== index)];
+      return {
+        ...prev,
+        images: reordered,
+        image: chosen,
+      };
+    });
+    showToast('Cover image updated!', 'info');
+  };
+
+  const handleRemoveGalleryImage = (index: number) => {
+    setProductForm((prev) => {
+      const filtered = prev.images.filter((_, idx) => idx !== index);
+      return {
+        ...prev,
+        images: filtered,
+        image: filtered[0] || '',
+      };
+    });
   };
 
   // =========================================================
@@ -422,10 +494,12 @@ export default function AdminDashboardPage() {
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = localStorage.getItem('varina_admin_token');
-    const finalImage =
-      productForm.image ||
-      uploadedPreview ||
-      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80';
+    const finalImages =
+      productForm.images.length > 0
+        ? productForm.images
+        : (productForm.image || uploadedPreview)
+        ? [productForm.image || uploadedPreview]
+        : ['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80'];
 
     try {
       const isEditing = Boolean(editingProduct);
@@ -462,7 +536,7 @@ export default function AdminDashboardPage() {
           isFeatured: productForm.isFeatured,
           isBestseller: productForm.isBestseller,
           isNewArrival: productForm.isNewArrival,
-          images: [finalImage],
+          images: finalImages,
         }),
       });
 
@@ -486,7 +560,7 @@ export default function AdminDashboardPage() {
 
       showSuccessAlert(
         isEditing ? 'Product Updated Successfully!' : 'Product Published to Catalog!',
-        'All changes have been synchronized with the live storefront and workshop catalog.'
+        'All changes including multiple gallery images have been synchronized with the live storefront.'
       );
     } catch (err: any) {
       showErrorAlert('Product Save Failed', err.message);
@@ -495,6 +569,12 @@ export default function AdminDashboardPage() {
 
   const handleEditProductClick = (prod: any) => {
     setEditingProduct(prod);
+    const existingImages: string[] = Array.isArray(prod.images)
+      ? prod.images.map((img: any) => (typeof img === 'string' ? img : img?.url)).filter(Boolean)
+      : prod.image
+      ? [prod.image]
+      : [];
+
     setProductForm({
       title: prod.title || '',
       slug: prod.slug || '',
@@ -508,14 +588,15 @@ export default function AdminDashboardPage() {
       categoryId: prod.categoryId || prod.category?.id || (categories.length > 0 ? categories[0].id : ''),
       description: prod.description || '',
       shortDescription: prod.shortDescription || '',
-      image: prod.image || prod.images?.[0] || '',
+      image: existingImages[0] || prod.image || '',
+      images: existingImages,
       stockQuantity: '10',
       warrantyYears: String(prod.warrantyYears || '5'),
       isFeatured: Boolean(prod.isFeatured),
       isBestseller: Boolean(prod.isBestseller),
       isNewArrival: Boolean(prod.isNewArrival),
     });
-    setUploadedPreview(prod.image || prod.images?.[0] || '');
+    setUploadedPreview(existingImages[0] || prod.image || '');
     setShowProductModal(true);
   };
 
@@ -974,14 +1055,8 @@ export default function AdminDashboardPage() {
     { id: 'invoices', label: 'Tax Invoices', iconClass: 'fa-solid fa-file-invoice' },
     { id: 'quotations', label: 'Custom Orders', iconClass: 'fa-solid fa-compass-drafting' },
     { id: 'inventory', label: 'Inventory & Stock', iconClass: 'fa-solid fa-warehouse' },
+    { id: 'members', label: 'Internal Staff', iconClass: 'fa-solid fa-id-badge' },
   ];
-
-  if (isSuperAdmin) {
-    navItems.push(
-      { id: 'members', label: 'Internal Staff', iconClass: 'fa-solid fa-id-badge' },
-      { id: 'roles', label: 'Roles & Security', iconClass: 'fa-solid fa-shield-halved' }
-    );
-  }
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#121316' }}>
@@ -1151,11 +1226,11 @@ export default function AdminDashboardPage() {
               <div
                 style={{
                   fontSize: '11px',
-                  color: isSuperAdmin ? '#FCA5A5' : '#C4A46C',
+                  color: '#C4A46C',
                   fontWeight: 700,
                 }}
               >
-                {isSuperAdmin ? 'Static Super Admin' : 'Store & Catalog Editor'}
+                {currentUser?.role?.replace('_', ' ') || 'Administrator'}
               </div>
             </div>
           )}
@@ -1335,6 +1410,7 @@ export default function AdminDashboardPage() {
                   description: '',
                   shortDescription: '',
                   image: '',
+                  images: [],
                   stockQuantity: '10',
                   warrantyYears: '5',
                   isFeatured: false,
@@ -1411,9 +1487,7 @@ export default function AdminDashboardPage() {
                     Welcome, {currentUser?.name || 'Administrator'}
                   </h2>
                   <p style={{ fontSize: '13px', color: '#9CA3AF', marginTop: '4px' }}>
-                    {isSuperAdmin
-                      ? 'Single Static Super Admin — Full authority over products, orders, invoices, staff members, and registered customers.'
-                      : 'Store Editor — Full management of products, media uploads, orders, custom commissions, and invoices.'}
+                    Full management authority over products, media gallery, orders, custom commissions, invoices, and staff.
                   </p>
                 </div>
 
@@ -1421,6 +1495,28 @@ export default function AdminDashboardPage() {
                   <button
                     onClick={() => {
                       setEditingProduct(null);
+                      setProductForm({
+                        title: '',
+                        slug: '',
+                        sku: '',
+                        basePrice: '',
+                        salePrice: '',
+                        material: 'SAAGWOOD',
+                        woodType: '100% Solid Aged Saagwood',
+                        finish: 'Warm Walnut Satin',
+                        dimensions: '72in L x 36in W x 30in H',
+                        categoryId: categories.length > 0 ? categories[0].id : '',
+                        description: '',
+                        shortDescription: '',
+                        image: '',
+                        images: [],
+                        stockQuantity: '10',
+                        warrantyYears: '5',
+                        isFeatured: false,
+                        isBestseller: false,
+                        isNewArrival: true,
+                      });
+                      setUploadedPreview('');
                       setShowProductModal(true);
                     }}
                     className="btn-primary-burgundy"
@@ -1661,6 +1757,7 @@ export default function AdminDashboardPage() {
                         description: '',
                         shortDescription: '',
                         image: '',
+                        images: [],
                         stockQuantity: '10',
                         warrantyYears: '5',
                         isFeatured: false,
@@ -2761,9 +2858,9 @@ export default function AdminDashboardPage() {
           )}
 
           {/* =========================================================
-              TAB: INTERNAL STAFF (Super Admin Only)
+              TAB: INTERNAL STAFF
               ========================================================= */}
-          {activeTab === 'members' && isSuperAdmin && (
+          {activeTab === 'members' && (
             <div>
               <div
                 style={{
@@ -2966,48 +3063,66 @@ export default function AdminDashboardPage() {
             </div>
 
             <form onSubmit={handleSaveProduct}>
-              {/* Product Photo Upload Section */}
+              {/* Product Photo Upload & Multi-Image Gallery Section */}
               <div
                 style={{
                   marginBottom: '20px',
-                  padding: '16px',
+                  padding: '18px',
                   backgroundColor: '#13151B',
                   borderRadius: '12px',
                   border: '1px solid #2B303C',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#C4A46C', textTransform: 'uppercase' }}>
-                    Product Photo Upload *
-                  </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 700, color: '#C4A46C', textTransform: 'uppercase' }}>
+                      Product Media & Image Gallery *
+                    </label>
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        padding: '2px 8px',
+                        borderRadius: '10px',
+                        backgroundColor: productForm.images.length > 0 ? 'rgba(74, 222, 128, 0.15)' : 'rgba(255, 255, 255, 0.08)',
+                        color: productForm.images.length > 0 ? '#4ADE80' : '#9CA3AF',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {productForm.images.length} {productForm.images.length === 1 ? 'Photo' : 'Photos'}
+                    </span>
+                  </div>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button
                       type="button"
                       onClick={() => setUploadTab('file')}
                       style={{
                         fontSize: '11px',
-                        padding: '4px 10px',
+                        padding: '5px 12px',
                         borderRadius: '4px',
-                        backgroundColor: uploadTab === 'file' ? '#811812' : 'transparent',
+                        backgroundColor: uploadTab === 'file' ? '#811812' : '#1A1D24',
                         color: uploadTab === 'file' ? '#FFFFFF' : '#9CA3AF',
                         fontWeight: 600,
+                        border: '1px solid #2B303C',
+                        cursor: 'pointer',
                       }}
                     >
-                      <i className="fa-solid fa-upload"></i> Upload File
+                      <i className="fa-solid fa-cloud-arrow-up"></i> Upload Photos
                     </button>
                     <button
                       type="button"
                       onClick={() => setUploadTab('url')}
                       style={{
                         fontSize: '11px',
-                        padding: '4px 10px',
+                        padding: '5px 12px',
                         borderRadius: '4px',
-                        backgroundColor: uploadTab === 'url' ? '#811812' : 'transparent',
+                        backgroundColor: uploadTab === 'url' ? '#811812' : '#1A1D24',
                         color: uploadTab === 'url' ? '#FFFFFF' : '#9CA3AF',
                         fontWeight: 600,
+                        border: '1px solid #2B303C',
+                        cursor: 'pointer',
                       }}
                     >
-                      <i className="fa-solid fa-link"></i> Image URL
+                      <i className="fa-solid fa-link"></i> Add via URL
                     </button>
                   </div>
                 </div>
@@ -3024,13 +3139,14 @@ export default function AdminDashboardPage() {
                   >
                     <input
                       type="file"
-                      id="product-file-input"
+                      id="product-gallery-input"
                       accept="image/*"
-                      onChange={handleFileUpload}
+                      multiple
+                      onChange={handleFilesUpload}
                       style={{ display: 'none' }}
                     />
                     <label
-                      htmlFor="product-file-input"
+                      htmlFor="product-gallery-input"
                       style={{
                         cursor: 'pointer',
                         display: 'flex',
@@ -3041,8 +3157,8 @@ export default function AdminDashboardPage() {
                     >
                       <div
                         style={{
-                          width: '42px',
-                          height: '42px',
+                          width: '46px',
+                          height: '46px',
                           borderRadius: '50%',
                           backgroundColor: 'rgba(129, 24, 18, 0.25)',
                           display: 'flex',
@@ -3051,46 +3167,191 @@ export default function AdminDashboardPage() {
                           color: '#FCA5A5',
                         }}
                       >
-                        <i className="fa-solid fa-cloud-arrow-up" style={{ fontSize: '18px' }}></i>
+                        <i className={`fa-solid ${uploadingFile ? 'fa-spinner fa-spin' : 'fa-images'}`} style={{ fontSize: '20px' }}></i>
                       </div>
                       <div style={{ fontSize: '13px', fontWeight: 600, color: '#FAF8F5' }}>
-                        {uploadingFile ? 'Uploading to Server...' : 'Click to select product image from computer'}
+                        {uploadingFile ? 'Uploading Photos...' : 'Click to select multiple photos from computer'}
                       </div>
                       <div style={{ fontSize: '11px', color: '#9CA3AF' }}>
-                        PNG, JPG, or WEBP up to 10MB supported
+                        Hold Ctrl/Shift to pick multiple PNG, JPG, or WEBP photos (up to 10MB each)
                       </div>
                     </label>
-
-                    {(uploadedPreview || productForm.image) && (
-                      <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '10px', justifyContent: 'center' }}>
-                        <img
-                          src={uploadedPreview || productForm.image}
-                          alt="Preview"
-                          style={{ width: '60px', height: '60px', borderRadius: '6px', objectFit: 'cover' }}
-                        />
-                        <span style={{ fontSize: '12px', color: '#4ADE80', fontWeight: 600 }}>
-                          <i className="fa-solid fa-check"></i> Image loaded & ready
-                        </span>
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <div>
-                    <input
-                      type="url"
-                      placeholder="https://images.unsplash.com/photo-..."
-                      value={productForm.image}
-                      onChange={(e) => setProductForm({ ...productForm, image: e.target.value })}
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <input
+                        type="url"
+                        placeholder="Paste image URL (e.g. https://images.unsplash.com/...)"
+                        value={galleryUrlInput}
+                        onChange={(e) => setGalleryUrlInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddGalleryUrl();
+                          }
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: '10px',
+                          backgroundColor: '#121316',
+                          border: '1px solid #2B303C',
+                          color: '#FAF8F5',
+                          borderRadius: '6px',
+                          fontSize: '13px',
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddGalleryUrl}
+                        className="btn-primary-burgundy"
+                        style={{ padding: '0 16px', fontSize: '13px', whiteSpace: 'nowrap' }}
+                      >
+                        <i className="fa-solid fa-plus"></i>
+                        <span>Add to Gallery</span>
+                      </button>
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#9CA3AF', marginTop: '6px' }}>
+                      You can paste and add multiple web image URLs one by one.
+                    </div>
+                  </div>
+                )}
+
+                {/* Gallery Visual Grid */}
+                {productForm.images.length > 0 && (
+                  <div style={{ marginTop: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <span style={{ fontSize: '11px', color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        Gallery Photos (First photo is Primary Cover)
+                      </span>
+                      <span style={{ fontSize: '11px', color: '#C4A46C' }}>
+                        Click "★ Cover" to change the main storefront photo
+                      </span>
+                    </div>
+
+                    <div
                       style={{
-                        width: '100%',
-                        padding: '10px',
-                        backgroundColor: '#121316',
-                        border: '1px solid #2B303C',
-                        color: '#FAF8F5',
-                        borderRadius: '6px',
-                        fontSize: '13px',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))',
+                        gap: '10px',
                       }}
-                    />
+                    >
+                      {productForm.images.map((imgUrl, idx) => {
+                        const isPrimary = idx === 0;
+                        return (
+                          <div
+                            key={idx}
+                            style={{
+                              position: 'relative',
+                              borderRadius: '8px',
+                              overflow: 'hidden',
+                              backgroundColor: '#16181E',
+                              border: isPrimary ? '2px solid #C4A46C' : '1px solid #2B303C',
+                              boxShadow: isPrimary ? '0 0 12px rgba(196, 164, 108, 0.3)' : 'none',
+                              aspectRatio: '1',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <img
+                              src={imgUrl}
+                              alt={`Gallery photo ${idx + 1}`}
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                              onError={(e) => {
+                                const target = e.currentTarget as HTMLImageElement;
+                                target.src = '/images/furniture-placeholder.jpg';
+                              }}
+                            />
+
+                            {/* Cover Badge or Set as Cover Button */}
+                            {isPrimary ? (
+                              <span
+                                style={{
+                                  position: 'absolute',
+                                  top: '4px',
+                                  left: '4px',
+                                  backgroundColor: '#811812',
+                                  color: '#FDE047',
+                                  fontSize: '9px',
+                                  fontWeight: 800,
+                                  padding: '2px 6px',
+                                  borderRadius: '4px',
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.04em',
+                                  boxShadow: '0 2px 4px rgba(0,0,0,0.5)',
+                                }}
+                              >
+                                ★ Cover
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleSetPrimaryImage(idx)}
+                                title="Set as primary cover"
+                                style={{
+                                  position: 'absolute',
+                                  top: '4px',
+                                  left: '4px',
+                                  backgroundColor: 'rgba(0,0,0,0.7)',
+                                  border: '1px solid rgba(255,255,255,0.2)',
+                                  color: '#FAF8F5',
+                                  fontSize: '10px',
+                                  padding: '2px 6px',
+                                  borderRadius: '4px',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <i className="fa-regular fa-star"></i> Cover
+                              </button>
+                            )}
+
+                            {/* Delete/Remove Button */}
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveGalleryImage(idx)}
+                              title="Remove photo"
+                              style={{
+                                position: 'absolute',
+                                top: '4px',
+                                right: '4px',
+                                backgroundColor: 'rgba(239, 68, 68, 0.85)',
+                                border: 'none',
+                                color: '#FFFFFF',
+                                width: '22px',
+                                height: '22px',
+                                borderRadius: '50%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                                fontSize: '10px',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.5)',
+                              }}
+                            >
+                              <i className="fa-solid fa-trash-can"></i>
+                            </button>
+
+                            {/* Index indicator */}
+                            <span
+                              style={{
+                                position: 'absolute',
+                                bottom: '4px',
+                                right: '4px',
+                                backgroundColor: 'rgba(0,0,0,0.65)',
+                                color: '#FAF8F5',
+                                fontSize: '9px',
+                                padding: '1px 5px',
+                                borderRadius: '3px',
+                                fontWeight: 700,
+                              }}
+                            >
+                              #{idx + 1}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
@@ -3896,9 +4157,9 @@ export default function AdminDashboardPage() {
       )}
 
       {/* =========================================================
-          MODAL 5: STAFF MEMBER ADD (Super Admin Only)
+          MODAL 5: STAFF MEMBER ADD
           ========================================================= */}
-      {showMemberModal && isSuperAdmin && (
+      {showMemberModal && (
         <div
           style={{
             position: 'fixed',

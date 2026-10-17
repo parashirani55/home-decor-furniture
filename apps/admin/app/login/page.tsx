@@ -7,21 +7,10 @@ import { ShieldCheck, UserCog, ArrowRight, Lock, Mail, AlertCircle } from 'lucid
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('admin@varinafurniture.in');
-  const [password, setPassword] = useState('Admin@123456');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
-  const setRoleCredentials = (role: 'SUPER_ADMIN' | 'EDITOR') => {
-    if (role === 'SUPER_ADMIN') {
-      setEmail('admin@varinafurniture.in');
-      setPassword('Admin@123456');
-    } else {
-      setEmail('editor@varinafurniture.in');
-      setPassword('Editor@123456');
-    }
-    setError('');
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,85 +111,7 @@ export default function AdminLoginPage() {
           </p>
         </div>
 
-        {/* Quick Role Fillers */}
-        <div style={{ marginBottom: '24px' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#C4A46C', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>
-            Select Access Role:
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-            <button
-              type="button"
-              onClick={() => setRoleCredentials('SUPER_ADMIN')}
-              style={{
-                padding: '10px 12px',
-                borderRadius: '10px',
-                border: email === 'admin@varinafurniture.in' ? '1.5px solid #811812' : '1px solid #2F3544',
-                backgroundColor: email === 'admin@varinafurniture.in' ? 'rgba(129, 24, 18, 0.2)' : '#1E222C',
-                textAlign: 'left',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                cursor: 'pointer',
-              }}
-            >
-              <div
-                style={{
-                  width: '30px',
-                  height: '30px',
-                  borderRadius: '6px',
-                  backgroundColor: '#811812',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#FFFFFF',
-                  fontSize: '13px',
-                }}
-              >
-                <i className="fa-solid fa-shield-halved"></i>
-              </div>
-              <div>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: '#FAF8F5' }}>Super Admin</div>
-                <div style={{ fontSize: '10px', color: '#9CA3AF' }}>Static Authority</div>
-              </div>
-            </button>
 
-            <button
-              type="button"
-              onClick={() => setRoleCredentials('EDITOR')}
-              style={{
-                padding: '10px 12px',
-                borderRadius: '10px',
-                border: email === 'editor@varinafurniture.in' ? '1.5px solid #C4A46C' : '1px solid #2F3544',
-                backgroundColor: email === 'editor@varinafurniture.in' ? 'rgba(196, 164, 108, 0.15)' : '#1E222C',
-                textAlign: 'left',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                cursor: 'pointer',
-              }}
-            >
-              <div
-                style={{
-                  width: '30px',
-                  height: '30px',
-                  borderRadius: '6px',
-                  backgroundColor: '#C4A46C',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#121316',
-                  fontSize: '13px',
-                }}
-              >
-                <i className="fa-solid fa-pen-nib"></i>
-              </div>
-              <div>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: '#FAF8F5' }}>Store Editor</div>
-                <div style={{ fontSize: '10px', color: '#9CA3AF' }}>Orders & Invoices</div>
-              </div>
-            </button>
-          </div>
-        </div>
 
         {error && (
           <div
@@ -328,28 +239,6 @@ export default function AdminLoginPage() {
             <span>{loading ? 'Authenticating Staff...' : 'Access Dashboard'}</span>
             <i className="fa-solid fa-arrow-right"></i>
           </button>
-
-          <div
-            style={{
-              marginTop: '24px',
-              padding: '14px',
-              backgroundColor: 'rgba(255, 255, 255, 0.02)',
-              borderRadius: '10px',
-              border: '1px solid #2F3544',
-              fontSize: '12px',
-              color: '#9CA3AF',
-            }}
-          >
-            <div style={{ color: '#C4A46C', fontWeight: 700, marginBottom: '6px' }}>
-              Atelier Access Credentials:
-            </div>
-            <div style={{ marginBottom: '4px' }}>
-              👑 <strong>Super Admin (Static):</strong> admin@varinafurniture.in / Admin@123456
-            </div>
-            <div>
-              ✍️ <strong>Store Editor:</strong> editor@varinafurniture.in / Editor@123456
-            </div>
-          </div>
         </form>
       </div>
     </div>

@@ -170,9 +170,22 @@ export default function ProductDetailPage() {
     }
   }
 
-  const imageList = product.images?.length > 0
-    ? product.images.map((img: any) => typeof img === 'string' ? img : img.url)
+  const rawImages: string[] = (product.images && product.images.length > 0)
+    ? product.images.map((img: any) => typeof img === 'string' ? img : img?.url)
     : [product.image];
+  const imageList = rawImages.filter(Boolean);
+
+  const currentImgIndex = Math.max(0, imageList.indexOf(selectedImage));
+  const handlePrevImage = () => {
+    if (imageList.length <= 1) return;
+    const nextIdx = (currentImgIndex - 1 + imageList.length) % imageList.length;
+    setSelectedImage(imageList[nextIdx]);
+  };
+  const handleNextImage = () => {
+    if (imageList.length <= 1) return;
+    const nextIdx = (currentImgIndex + 1) % imageList.length;
+    setSelectedImage(imageList[nextIdx]);
+  };
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#FFFFFF' }}>
@@ -729,6 +742,91 @@ export default function ProductDetailPage() {
                   >
                     <i className="fa-solid fa-tag"></i> Special Offer • Save ₹{(originalPrice - currentPrice).toLocaleString('en-IN')}
                   </span>
+                )}
+
+                {/* Multiple Images Gallery Navigation Controls */}
+                {imageList.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePrevImage();
+                      }}
+                      style={{
+                        position: 'absolute',
+                        left: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        width: '38px',
+                        height: '38px',
+                        borderRadius: '50%',
+                        backgroundColor: 'rgba(255, 255, 255, 0.92)',
+                        border: '1px solid #E8E2D9',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+                        zIndex: 2,
+                        transition: 'transform 0.15s ease',
+                      }}
+                      title="Previous Photo"
+                    >
+                      <i className="fa-solid fa-chevron-left" style={{ color: '#121316', fontSize: '13px' }}></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleNextImage();
+                      }}
+                      style={{
+                        position: 'absolute',
+                        right: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        width: '38px',
+                        height: '38px',
+                        borderRadius: '50%',
+                        backgroundColor: 'rgba(255, 255, 255, 0.92)',
+                        border: '1px solid #E8E2D9',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+                        zIndex: 2,
+                        transition: 'transform 0.15s ease',
+                      }}
+                      title="Next Photo"
+                    >
+                      <i className="fa-solid fa-chevron-right" style={{ color: '#121316', fontSize: '13px' }}></i>
+                    </button>
+
+                    <div
+                      style={{
+                        position: 'absolute',
+                        bottom: '12px',
+                        right: '12px',
+                        backgroundColor: 'rgba(18, 19, 22, 0.78)',
+                        backdropFilter: 'blur(6px)',
+                        color: '#FAF8F5',
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        padding: '4px 10px',
+                        borderRadius: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        zIndex: 2,
+                      }}
+                    >
+                      <i className="fa-regular fa-image" style={{ color: '#C4A46C' }}></i>
+                      <span>{currentImgIndex + 1} / {imageList.length} Photos</span>
+                    </div>
+                  </>
                 )}
               </div>
 

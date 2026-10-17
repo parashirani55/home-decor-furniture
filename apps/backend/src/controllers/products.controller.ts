@@ -165,6 +165,7 @@ export const getProductByIdOrSlug = async (req: Request, res: Response): Promise
       ...product,
       variants,
       image: primaryImage,
+      images: product.images.map((img) => img.url),
       rating: parseFloat(avgRating.toFixed(1)),
       reviewCount: totalReviews,
     },
