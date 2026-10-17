@@ -268,6 +268,42 @@ app.get('/health', (req, res) => {
   });
 });
 
+// Live Database Diagnostic Endpoint
+app.get('/api/v1/db-status', async (req, res) => {
+  try {
+    const rawUrl = process.env.DATABASE_URL || '';
+    let host = 'not-configured';
+    let database = 'not-configured';
+    try {
+      const u = new URL(rawUrl.replace(/^mysql:\/\//, 'http://'));
+      host = u.host;
+      database = u.pathname.replace(/^\//, '');
+    } catch {}
+
+    const { prisma } = await import('./lib/prisma.js');
+    const count = await Promise.race([
+      prisma.product.count(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Database query timed out (5s)')), 5000)),
+    ]);
+
+    res.json({
+      success: true,
+      status: 'connected',
+      dbHost: host,
+      database,
+      productCount: count,
+    });
+  } catch (err: any) {
+    res.status(500).json({
+      success: false,
+      status: 'error',
+      message: err.message,
+      configuredDbHost: process.env.DATABASE_URL ? (process.env.DATABASE_URL.split('@')[1] || '').split('?')[0] : 'none',
+    });
+  }
+});
+
+
 // API Documentation Metadata
 app.get('/api/v1', (req, res) => {
   res.json({
