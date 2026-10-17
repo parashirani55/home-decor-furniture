@@ -324,8 +324,8 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   });
 });
 
-// Start Server
-if (process.env.NODE_ENV !== 'test') {
+// Start Server (only when not in Vercel serverless environment and not in test)
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(config.port, () => {
     console.log(`✨ Varina Furniture REST API running on http://localhost:${config.port}`);
     console.log(`📦 Health check: http://localhost:${config.port}/health`);
