@@ -89,11 +89,17 @@ export default function ProductCard({ product }: ProductCardProps) {
         <img
           src={product.image || '/images/furniture-placeholder.jpg'}
           alt={product.title}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
+          style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '8px', transition: 'transform 0.5s ease', backgroundColor: '#FFFFFF' }}
           className="product-img"
           loading="lazy"
           onError={(e) => {
-            (e.currentTarget as HTMLImageElement).src = '/images/furniture-placeholder.jpg';
+            const target = e.currentTarget as HTMLImageElement;
+            if (!target.dataset.fallback && product.image && product.image.startsWith('/uploads/')) {
+              target.dataset.fallback = 'true';
+              target.src = `https://varina-api.onrender.com${product.image}`;
+            } else {
+              target.src = '/images/furniture-placeholder.jpg';
+            }
           }}
         />
 

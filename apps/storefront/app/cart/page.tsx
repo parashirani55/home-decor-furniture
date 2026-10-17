@@ -140,9 +140,18 @@ export default function CartPage() {
                       }}
                     >
                       <img
-                        src={item.image}
+                        src={item.image || '/images/furniture-placeholder.jpg'}
                         alt={item.title}
-                        style={{ width: '100px', height: '80px', objectFit: 'cover', borderRadius: '6px', backgroundColor: '#F8F6F2' }}
+                        style={{ width: '100px', height: '80px', objectFit: 'contain', padding: '4px', borderRadius: '6px', backgroundColor: '#FFFFFF' }}
+                        onError={(e) => {
+                          const target = e.currentTarget as HTMLImageElement;
+                          if (!target.dataset.fallback && item.image && item.image.startsWith('/uploads/')) {
+                            target.dataset.fallback = 'true';
+                            target.src = `https://varina-api.onrender.com${item.image}`;
+                          } else {
+                            target.src = '/images/furniture-placeholder.jpg';
+                          }
+                        }}
                       />
 
                       <div style={{ flex: 1 }}>

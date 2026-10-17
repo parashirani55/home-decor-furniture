@@ -12,6 +12,10 @@ const nextConfig = {
         source: '/api/:path*',
         destination: 'https://varina-api.onrender.com/api/:path*',
       },
+      {
+        source: '/uploads/:path*',
+        destination: 'https://varina-api.onrender.com/uploads/:path*',
+      },
     ];
   },
 };

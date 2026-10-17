@@ -696,7 +696,16 @@ export default function ProductDetailPage() {
                 <img
                   src={selectedImage || '/images/furniture-placeholder.jpg'}
                   alt={product.title}
-                  style={{ width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#FFFFFF' }}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '16px', backgroundColor: '#FFFFFF' }}
+                  onError={(e) => {
+                    const target = e.currentTarget as HTMLImageElement;
+                    if (!target.dataset.fallback && selectedImage && selectedImage.startsWith('/uploads/')) {
+                      target.dataset.fallback = 'true';
+                      target.src = `https://varina-api.onrender.com${selectedImage}`;
+                    } else {
+                      target.src = '/images/furniture-placeholder.jpg';
+                    }
+                  }}
                 />
 
                 {originalPrice && originalPrice > currentPrice && (
@@ -743,7 +752,20 @@ export default function ProductDetailPage() {
                         transition: 'all 0.2s ease',
                       }}
                     >
-                      <img src={img} alt={`${product.title} ${idx}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img
+                        src={img}
+                        alt={`${product.title} ${idx}`}
+                        style={{ width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#FFFFFF' }}
+                        onError={(e) => {
+                          const target = e.currentTarget as HTMLImageElement;
+                          if (!target.dataset.fallback && img && img.startsWith('/uploads/')) {
+                            target.dataset.fallback = 'true';
+                            target.src = `https://varina-api.onrender.com${img}`;
+                          } else {
+                            target.src = '/images/furniture-placeholder.jpg';
+                          }
+                        }}
+                      />
                     </button>
                   ))}
                 </div>

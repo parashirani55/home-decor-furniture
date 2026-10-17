@@ -379,7 +379,20 @@ export default function CheckoutPage() {
               <div style={{ maxHeight: '240px', overflowY: 'auto', marginBottom: '20px' }}>
                 {cartItems.map((it, idx) => (
                   <div key={idx} style={{ display: 'flex', gap: '12px', marginBottom: '12px', alignItems: 'center' }}>
-                    <img src={it.image} alt="" style={{ width: '50px', height: '42px', objectFit: 'cover', borderRadius: '4px', backgroundColor: '#F8F6F2' }} />
+                    <img
+                      src={it.image || '/images/furniture-placeholder.jpg'}
+                      alt={it.title}
+                      style={{ width: '50px', height: '42px', objectFit: 'contain', padding: '2px', borderRadius: '4px', backgroundColor: '#FFFFFF' }}
+                      onError={(e) => {
+                        const target = e.currentTarget as HTMLImageElement;
+                        if (!target.dataset.fallback && it.image && it.image.startsWith('/uploads/')) {
+                          target.dataset.fallback = 'true';
+                          target.src = `https://varina-api.onrender.com${it.image}`;
+                        } else {
+                          target.src = '/images/furniture-placeholder.jpg';
+                        }
+                      }}
+                    />
                     <div style={{ flex: 1, fontSize: '13px' }}>
                       <div style={{ fontWeight: 700, color: '#14161B' }}>{it.title}</div>
                       <div style={{ color: '#717680' }}>Qty: {it.quantity || 1} • {it.variantTitle || 'Standard'}</div>

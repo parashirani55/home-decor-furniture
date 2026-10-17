@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Varina Furniture - Mobile App Live Test</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #110e12;
+      color: #f4ece8;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .card {
+      background: linear-gradient(145deg, #1c151c 0%, #261b24 100%);
+      border: 1px solid #4a3446;
+      border-radius: 24px;
+      padding: 40px 32px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(129, 24, 18, 0.2);
+    }
+    .logo-container {
+      margin-bottom: 20px;
+    }
+    .logo-container img {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(212, 180, 131, 0.15);
+      color: #f2d3a0;
+      border: 1px solid rgba(212, 180, 131, 0.35);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 24px;
+      color: #ffffff;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    p.tagline {
+      color: #d4b483;
+      font-size: 13px;
+      font-style: italic;
+      margin-bottom: 6px;
+    }
+    p.sub {
+      color: #a49f98;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+    .qr-container {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      border: 4px solid #d4b483;
+    }
+    .qr-container img {
+      width: 230px;
+      height: 230px;
+      display: block;
+    }
+    .url-box {
+      background: #110e12;
+      border: 1px solid #4a3446;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: monospace;
+      color: #f2d3a0;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 24px;
+      word-break: break-all;
+    }
+    .steps {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .steps h3 {
+      font-size: 13px;
+      color: #d4b483;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #e5e7eb;
+    }
+    .step-num {
+      background: linear-gradient(135deg, #811812, #b0302b);
+      color: #fff;
+      font-weight: bold;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      margin-right: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .footer-info {
+      font-size: 11px;
+      color: #888;
+      line-height: 1.5;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-container">
+      <img src="/uploads/varina-logo.png" alt="Varina Furniture">
+    </div>
+    <div class="badge">Since 1977 • Rajkot, Gujarat</div>
+    <h1>Mobile App Live Testing</h1>
+    <p class="tagline">"We furnish your dream..."</p>
+    <p class="sub">Scan below to load the live Varina catalog directly in Expo Go</p>
+    
+    <div class="qr-container">
+      <img src="/uploads/expo-qr.png" alt="Expo Go QR Code">
+    </div>
+
+    <div class="url-box">
+      exp://192.168.1.32:8081
+    </div>
+
+    <div class="steps">
+      <h3>Testing Instructions</h3>
+      <div class="step-item">
+        <span class="step-num">1</span>
+        <span>Connect phone to the same Wi-Fi: <strong>Eliteinfotec_4G</strong></span>
+      </div>
+      <div class="step-item">
+        <span class="step-num">2</span>
+        <span>Open <strong>Expo Go</strong> app on your Android or iPhone</span>
+      </div>
+      <div class="step-item">
+        <span class="step-num">3</span>
+        <span>Scan QR code above, or enter manually: <code>exp://192.168.1.32:8081</code></span>
+      </div>
+    </div>
+
+    <div class="footer-info">
+      <strong>Varina Furniture</strong><br>
+      Khad Pith Grass Market, Opp. Shiv Krupa Weigh Bridge, Bapu Nagar, Rajkot, Gujarat 360002<br>
+      Call / WhatsApp: +91 76003 20003 • varinafurniture@gmail.com • varinafurniture.in
+    </div>
+  </div>
+</body>
+</html>
