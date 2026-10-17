@@ -1,0 +1,6 @@
+{
+  "appId": "com.varina.storefront",
+  "appName": "storefront",
+  "webDir": "out",
+  "bundledWebRuntime": false
+}

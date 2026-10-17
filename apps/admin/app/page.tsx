@@ -1,0 +1,4407 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import Swal from 'sweetalert2';
+import { API_BASE } from './config';
+
+// Varina Luxury SweetAlert Helper Utilities
+const showToast = (title: string, icon: 'success' | 'info' | 'warning' | 'error' = 'success') => {
+  Swal.fire({
+    toast: true,
+    position: 'top-end',
+    icon,
+    title,
+    showConfirmButton: false,
+    timer: 2500,
+    timerProgressBar: true,
+    background: '#1A1C23',
+    color: '#F8F6F2',
+    iconColor: icon === 'success' ? '#247A50' : icon === 'error' ? '#811812' : '#C4A46C',
+  });
+};
+
+const showSuccessAlert = (title: string, text?: string) => {
+  return Swal.fire({
+    icon: 'success',
+    title,
+    text,
+    confirmButtonColor: '#811812',
+    background: '#FFFFFF',
+    color: '#1D2026',
+    confirmButtonText: 'Done',
+  });
+};
+
+const showErrorAlert = (title: string, text?: string) => {
+  return Swal.fire({
+    icon: 'error',
+    title,
+    text,
+    confirmButtonColor: '#811812',
+    background: '#FFFFFF',
+    color: '#1D2026',
+    confirmButtonText: 'Understood',
+  });
+};
+
+const showConfirmDialog = async (title: string, text: string, confirmText: string = 'Yes, Proceed') => {
+  return Swal.fire({
+    title,
+    text,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#811812',
+    cancelButtonColor: '#6B7280',
+    confirmButtonText: confirmText,
+    cancelButtonText: 'Cancel',
+    background: '#FFFFFF',
+    color: '#1D2026',
+  });
+};
+
+export default function AdminDashboardPage() {
+  const router = useRouter();
+
+  // Collapsable & Mobile Sidebar states
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Active navigation tab
+  const [activeTab, setActiveTab] = useState<
+    | 'overview'
+    | 'products'
+    | 'categories'
+    | 'customers'
+    | 'orders'
+    | 'invoices'
+    | 'quotations'
+    | 'inventory'
+    | 'members'
+    | 'roles'
+    | 'deliveries'
+    | 'warranty'
+    | 'coupons'
+    | 'cms'
+    | 'settings'
+  >('overview');
+
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Data states from MySQL
+  const [dashboardStats, setDashboardStats] = useState<any>(null);
+  const [products, setProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [quotations, setQuotations] = useState<any[]>([]);
+  const [inventory, setInventory] = useState<any[]>([]);
+  const [movements, setMovements] = useState<any[]>([]);
+  const [members, setMembers] = useState<any[]>([]);
+  const [roles, setRoles] = useState<any[]>([]);
+
+  // Search queries
+  const [productSearch, setProductSearch] = useState('');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [invoiceSearch, setInvoiceSearch] = useState('');
+  const [customerSearch, setCustomerSearch] = useState('');
+
+  // Pagination states
+  const [productPage, setProductPage] = useState(1);
+  const [productLimit, setProductLimit] = useState(15);
+  const [orderPage, setOrderPage] = useState(1);
+  const [orderLimit, setOrderLimit] = useState(15);
+  const [customerPage, setCustomerPage] = useState(1);
+  const [customerLimit, setCustomerLimit] = useState(15);
+
+  // Modals for CRUD operations
+  const [showProductModal, setShowProductModal] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<any>(null);
+
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<any>(null);
+
+  const [showCustomerModal, setShowCustomerModal] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState<any>(null);
+
+  const [showQuoteModal, setShowQuoteModal] = useState(false);
+  const [editingQuote, setEditingQuote] = useState<any>(null);
+
+  const [showMemberModal, setShowMemberModal] = useState(false);
+  const [editingMember, setEditingMember] = useState<any>(null);
+
+  const [showStockModal, setShowStockModal] = useState(false);
+
+  const [invoiceOrder, setInvoiceOrder] = useState<any>(null);
+  const [invoiceData, setInvoiceData] = useState<any>(null);
+
+  // Local file upload state
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadedPreview, setUploadedPreview] = useState<string>('');
+  const [uploadTab, setUploadTab] = useState<'file' | 'url'>('file');
+
+  // Form states
+  const [productForm, setProductForm] = useState({
+    title: '',
+    slug: '',
+    sku: '',
+    basePrice: '',
+    salePrice: '',
+    material: 'SAAGWOOD',
+    woodType: '100% Solid Aged Saagwood',
+    finish: 'Warm Walnut Satin',
+    dimensions: '72in L x 36in W x 30in H',
+    categoryId: '',
+    description: '',
+    shortDescription: '',
+    image: '',
+    stockQuantity: '10',
+    warrantyYears: '5',
+    isFeatured: false,
+    isBestseller: false,
+    isNewArrival: true,
+  });
+
+  const [categoryForm, setCategoryForm] = useState({
+    name: '',
+    slug: '',
+    description: '',
+    imageUrl: '',
+  });
+
+  const [customerForm, setCustomerForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: 'Customer@123',
+    companyName: '',
+    gstNumber: '',
+    city: 'Rajkot',
+    state: 'Gujarat',
+    status: 'ACTIVE',
+  });
+
+  const [quoteForm, setQuoteForm] = useState({
+    customerName: '',
+    customerEmail: '',
+    customerPhone: '',
+    roomType: 'Living Room',
+    woodType: 'SAAGWOOD',
+    finish: 'Natural Honey Matte',
+    dimensions: '84in L x 42in W x 30in H',
+    estimatedBudget: '',
+    estimatedPrice: '',
+    notes: '',
+    status: 'SUBMITTED',
+  });
+
+  const [memberForm, setMemberForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    roleId: '',
+    department: 'Store Operations',
+    branchId: 'Jaipur HQ',
+  });
+
+  const [stockForm, setStockForm] = useState({
+    inventoryId: '',
+    type: 'INWARD',
+    quantity: '5',
+    reason: 'Artisan workshop kiln arrival from Jaipur atelier',
+  });
+
+  // Auth check & data load
+  useEffect(() => {
+    const token = localStorage.getItem('varina_admin_token');
+    const userStr = localStorage.getItem('varina_admin_user');
+
+    if (!token) {
+      router.push('/login');
+      return;
+    }
+
+    if (userStr) {
+      try {
+        setCurrentUser(JSON.parse(userStr));
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    loadAllData(token);
+  }, [router]);
+
+  const isSuperAdmin =
+    currentUser?.role === 'SUPER_ADMIN' || currentUser?.email === 'admin@varinafurniture.in';
+  const isEditor =
+    currentUser?.role === 'EDITOR' || currentUser?.email === 'editor@varinafurniture.in';
+
+  const loadAllData = async (token: string) => {
+    setLoading(true);
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      Pragma: 'no-cache',
+    };
+    const t = Date.now();
+
+    try {
+      const fetches: Promise<any>[] = [
+        fetch(`${API_BASE}/api/v1/reports/dashboard?_t=${t}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE}/api/v1/products?limit=all&_t=${t}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE}/api/v1/categories?_t=${t}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE}/api/v1/users/customers?limit=all&_t=${t}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE}/api/v1/orders?limit=all&_t=${t}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE}/api/v1/quotations?limit=all&_t=${t}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE}/api/v1/inventory?limit=all&_t=${t}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE}/api/v1/inventory/movements?_t=${t}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE}/api/v1/roles?_t=${t}`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE}/api/v1/members?limit=all&_t=${t}`, { headers, cache: 'no-store' }),
+      ];
+
+      const results = await Promise.allSettled(fetches);
+
+      const getJson = async (idx: number) => {
+        const r = results[idx];
+        if (r.status === 'fulfilled' && r.value.ok) {
+          const res = await r.value.json();
+          return res.data;
+        }
+        return null;
+      };
+
+      const dashData = await getJson(0);
+      const prodsData = await getJson(1);
+      const catsData = await getJson(2);
+      const custData = await getJson(3);
+      const ordersData = await getJson(4);
+      const quotesData = await getJson(5);
+      const invData = await getJson(6);
+      const movData = await getJson(7);
+      const rolesData = await getJson(8);
+      const membersData = await getJson(9);
+
+      if (dashData) setDashboardStats(dashData);
+      if (prodsData) setProducts(prodsData || []);
+      if (catsData) setCategories(catsData || []);
+      if (custData) setCustomers(custData || []);
+      if (ordersData) setOrders(ordersData || []);
+      if (quotesData) setQuotations(quotesData || []);
+      if (invData) setInventory(invData || []);
+      if (movData) setMovements(movData || []);
+      if (rolesData) setRoles(rolesData || []);
+      if (membersData) setMembers(membersData || []);
+    } catch (e) {
+      console.error('Error fetching admin data:', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('varina_admin_token');
+    localStorage.removeItem('varina_admin_user');
+    router.push('/login');
+  };
+
+  // --- Product Image Upload (File / Drag & Drop) ---
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingFile(true);
+    const reader = new FileReader();
+
+    reader.onload = async () => {
+      const base64Data = reader.result as string;
+      setUploadedPreview(base64Data);
+
+      const token = localStorage.getItem('varina_admin_token');
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/upload`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            file: base64Data,
+            filename: file.name,
+            folder: 'catalog',
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'File upload failed');
+
+        setProductForm((prev) => ({
+          ...prev,
+          image: data.data.url,
+        }));
+      } catch (err: any) {
+        setProductForm((prev) => ({
+          ...prev,
+          image: base64Data,
+        }));
+      } finally {
+        setUploadingFile(false);
+      }
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  // =========================================================
+  // CRUD 1: PRODUCTS (Create, Update, Delete)
+  // =========================================================
+  const handleSaveProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = localStorage.getItem('varina_admin_token');
+    const finalImage =
+      productForm.image ||
+      uploadedPreview ||
+      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80';
+
+    try {
+      const isEditing = Boolean(editingProduct);
+      const url = isEditing
+        ? `${API_BASE}/api/v1/products/${editingProduct.id}`
+        : `${API_BASE}/api/v1/products`;
+      const method = isEditing ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          title: productForm.title,
+          slug:
+            productForm.slug ||
+            productForm.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
+          sku: productForm.sku || `VAR-${Math.floor(1000 + Math.random() * 9000)}`,
+          basePrice: parseFloat(productForm.basePrice),
+          salePrice: productForm.salePrice ? parseFloat(productForm.salePrice) : null,
+          material: productForm.material,
+          woodType: productForm.woodType,
+          finish: productForm.finish,
+          dimensions: productForm.dimensions,
+          categoryId: productForm.categoryId || categories[0]?.id,
+          shortDescription:
+            productForm.shortDescription || `${productForm.title} handcrafted in solid timber.`,
+          description:
+            productForm.description ||
+            `${productForm.title} handcrafted by master artisans with authentic solid wood.`,
+          warrantyYears: parseInt(productForm.warrantyYears || '5', 10),
+          isFeatured: productForm.isFeatured,
+          isBestseller: productForm.isBestseller,
+          isNewArrival: productForm.isNewArrival,
+          images: [finalImage],
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Product save failed');
+
+      setShowProductModal(false);
+      setEditingProduct(null);
+      setUploadedPreview('');
+
+      // Immediately synchronize local products state
+      if (data.data) {
+        if (isEditing) {
+          setProducts((prev) => prev.map((p) => (p.id === data.data.id ? { ...p, ...data.data } : p)));
+        } else {
+          setProducts((prev) => [data.data, ...prev]);
+        }
+      }
+
+      await loadAllData(token!);
+
+      showSuccessAlert(
+        isEditing ? 'Product Updated Successfully!' : 'Product Published to Catalog!',
+        'All changes have been synchronized with the live storefront and workshop catalog.'
+      );
+    } catch (err: any) {
+      showErrorAlert('Product Save Failed', err.message);
+    }
+  };
+
+  const handleEditProductClick = (prod: any) => {
+    setEditingProduct(prod);
+    setProductForm({
+      title: prod.title || '',
+      slug: prod.slug || '',
+      sku: prod.sku || '',
+      basePrice: String(prod.basePrice || ''),
+      salePrice: prod.salePrice ? String(prod.salePrice) : '',
+      material: prod.material || 'SAAGWOOD',
+      woodType: prod.woodType || '100% Solid Aged Saagwood',
+      finish: prod.finish || 'Warm Walnut Satin',
+      dimensions: prod.dimensions || '72in L x 36in W x 30in H',
+      categoryId: prod.categoryId || prod.category?.id || (categories.length > 0 ? categories[0].id : ''),
+      description: prod.description || '',
+      shortDescription: prod.shortDescription || '',
+      image: prod.image || prod.images?.[0] || '',
+      stockQuantity: '10',
+      warrantyYears: String(prod.warrantyYears || '5'),
+      isFeatured: Boolean(prod.isFeatured),
+      isBestseller: Boolean(prod.isBestseller),
+      isNewArrival: Boolean(prod.isNewArrival),
+    });
+    setUploadedPreview(prod.image || prod.images?.[0] || '');
+    setShowProductModal(true);
+  };
+
+  const handleDeleteProduct = async (id: string, title: string) => {
+    const confirm = await showConfirmDialog(
+      'Archive Product?',
+      `Are you sure you want to delete/archive "${title}"? It will no longer appear on the live storefront.`,
+      'Yes, Archive It'
+    );
+    if (!confirm.isConfirmed) return;
+
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/products/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to delete product');
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+      showToast(`Product "${title}" archived.`, 'success');
+      loadAllData(token!);
+    } catch (err: any) {
+      showErrorAlert('Archive Failed', err.message);
+    }
+  };
+
+  // =========================================================
+  // CRUD 2: CATEGORIES (Create, Update, Delete)
+  // =========================================================
+  const handleSaveCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const isEditing = Boolean(editingCategory);
+      const url = isEditing
+        ? `${API_BASE}/api/v1/categories/${editingCategory.id}`
+        : `${API_BASE}/api/v1/categories`;
+      const method = isEditing ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(categoryForm),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Category save failed');
+
+      setShowCategoryModal(false);
+      setEditingCategory(null);
+      setCategoryForm({ name: '', slug: '', description: '', imageUrl: '' });
+      await loadAllData(token!);
+      showSuccessAlert(isEditing ? 'Category Updated!' : 'Category Created!', 'Category list synchronized.');
+    } catch (err: any) {
+      showErrorAlert('Category Save Failed', err.message);
+    }
+  };
+
+  const handleEditCategoryClick = (cat: any) => {
+    setEditingCategory(cat);
+    setCategoryForm({
+      name: cat.name || '',
+      slug: cat.slug || '',
+      description: cat.description || '',
+      imageUrl: cat.imageUrl || '',
+    });
+    setShowCategoryModal(true);
+  };
+
+  const handleDeleteCategory = async (id: string, name: string) => {
+    const confirm = await showConfirmDialog('Remove Category?', `Are you sure you want to remove category "${name}"?`, 'Yes, Remove');
+    if (!confirm.isConfirmed) return;
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/categories/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to delete category');
+      setCategories((prev) => prev.filter((c) => c.id !== id));
+      showToast(`Category "${name}" removed.`, 'success');
+      loadAllData(token!);
+    } catch (err: any) {
+      showErrorAlert('Delete Failed', err.message);
+    }
+  };
+
+  // =========================================================
+  // CRUD 3: WEBSITE USERS / CUSTOMERS (Create, Update, Delete)
+  // =========================================================
+  const handleSaveCustomer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const isEditing = Boolean(editingCustomer);
+      const url = isEditing
+        ? `${API_BASE}/api/v1/users/customers/${editingCustomer.id}`
+        : `${API_BASE}/api/v1/users/customers`;
+      const method = isEditing ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(customerForm),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Customer save failed');
+
+      setShowCustomerModal(false);
+      setEditingCustomer(null);
+      setCustomerForm({
+        name: '',
+        email: '',
+        phone: '',
+        password: 'Customer@123',
+        companyName: '',
+        gstNumber: '',
+        city: 'Rajkot',
+        state: 'Gujarat',
+        status: 'ACTIVE',
+      });
+      await loadAllData(token!);
+      showSuccessAlert(isEditing ? 'Customer Details Updated!' : 'Website User Registered Successfully!');
+    } catch (err: any) {
+      showErrorAlert('Customer Save Failed', err.message);
+    }
+  };
+
+  const handleEditCustomerClick = (c: any) => {
+    setEditingCustomer(c);
+    setCustomerForm({
+      name: c.name || '',
+      email: c.email || '',
+      phone: c.phone || '',
+      password: '',
+      companyName: c.companyName || '',
+      gstNumber: c.gstNumber || '',
+      city: c.addresses?.[0]?.city || 'Rajkot',
+      state: c.addresses?.[0]?.state || 'Gujarat',
+      status: c.status || 'ACTIVE',
+    });
+    setShowCustomerModal(true);
+  };
+
+  const handleDeleteCustomer = async (id: string, name: string) => {
+    const confirm = await showConfirmDialog('Delete User?', `Are you sure you want to delete website user "${name}"?`, 'Yes, Delete');
+    if (!confirm.isConfirmed) return;
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/users/customers/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Delete failed');
+      setCustomers((prev) => prev.filter((c) => c.id !== id));
+      showToast(data.message || 'Customer deleted.', 'success');
+      loadAllData(token!);
+    } catch (err: any) {
+      showErrorAlert('Delete Failed', err.message);
+    }
+  };
+
+  const handleToggleCustomerStatus = async (c: any) => {
+    const newStatus = c.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/users/customers/${c.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (!res.ok) throw new Error('Status update failed');
+      setCustomers((prev) => prev.map((cust) => (cust.id === c.id ? { ...cust, status: newStatus } : cust)));
+      showToast(`User ${c.name} status set to ${newStatus}`, 'success');
+      loadAllData(token!);
+    } catch (err: any) {
+      showErrorAlert('Status Update Failed', err.message);
+    }
+  };
+
+  // =========================================================
+  // CRUD 4: ORDERS & INVOICES (Update, Delete, Invoice)
+  // =========================================================
+  const handleUpdateOrderStatus = async (orderId: string, newStatus: string) => {
+    const token = localStorage.getItem('varina_admin_token');
+    // Immediate UI synchronization
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o)));
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          status: newStatus,
+          comment: `Status updated to ${newStatus} by ${currentUser?.name || 'Staff'}`,
+        }),
+      });
+      if (!res.ok) throw new Error('Status transition failed');
+      showToast(`Order status updated to ${newStatus}`, 'success');
+      loadAllData(token!);
+    } catch (err: any) {
+      showErrorAlert('Status Transition Failed', err.message);
+      loadAllData(token!);
+    }
+  };
+
+  const handleDeleteOrder = async (id: string, orderNumber: string) => {
+    const confirm = await showConfirmDialog('Delete Order?', `Are you sure you want to permanently delete order ${orderNumber}?`, 'Yes, Delete');
+    if (!confirm.isConfirmed) return;
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/orders/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Delete order failed');
+      setOrders((prev) => prev.filter((o) => o.id !== id));
+      showToast(data.message || 'Order deleted.', 'success');
+      loadAllData(token!);
+    } catch (err: any) {
+      showErrorAlert('Delete Failed', err.message);
+    }
+  };
+
+  const handleViewInvoice = async (order: any) => {
+    setInvoiceOrder(order);
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/orders/${order.id}/invoice`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setInvoiceData(json.data);
+      }
+    } catch (err) {
+      console.error('Invoice fetch error:', err);
+    }
+  };
+
+  // =========================================================
+  // CRUD 5: CUSTOM ORDERS / QUOTATIONS (Create, Update, Delete)
+  // =========================================================
+  const handleSaveQuotation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const isEditing = Boolean(editingQuote);
+      const url = isEditing
+        ? `${API_BASE}/api/v1/quotations/${editingQuote.id}`
+        : `${API_BASE}/api/v1/quotations`;
+      const method = isEditing ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(quoteForm),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Quote save failed');
+
+      setShowQuoteModal(false);
+      setEditingQuote(null);
+      await loadAllData(token!);
+      showSuccessAlert(isEditing ? 'Custom Inquiry Updated!' : 'Custom Quote Created!');
+    } catch (err: any) {
+      showErrorAlert('Quotation Save Failed', err.message);
+    }
+  };
+
+  const handleEditQuoteClick = (q: any) => {
+    setEditingQuote(q);
+    setQuoteForm({
+      customerName: q.customerName || '',
+      customerEmail: q.customerEmail || '',
+      customerPhone: q.customerPhone || '',
+      roomType: q.roomType || 'Living Room',
+      woodType: q.woodType || 'SAAGWOOD',
+      finish: q.finish || 'Natural Honey Matte',
+      dimensions: q.dimensions || '84in L x 42in W x 30in H',
+      estimatedBudget: q.estimatedBudget ? String(q.estimatedBudget) : '',
+      estimatedPrice: q.estimatedPrice ? String(q.estimatedPrice) : '',
+      notes: q.notes || '',
+      status: q.status || 'SUBMITTED',
+    });
+    setShowQuoteModal(true);
+  };
+
+  const handleDeleteQuotation = async (id: string, quoteNumber: string) => {
+    const confirm = await showConfirmDialog('Delete Quotation?', `Are you sure you want to delete quotation ${quoteNumber}?`, 'Yes, Delete');
+    if (!confirm.isConfirmed) return;
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/quotations/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to delete quotation');
+      setQuotations((prev) => prev.filter((q) => q.id !== id));
+      showToast(data.message || 'Quotation deleted.', 'success');
+      loadAllData(token!);
+    } catch (err: any) {
+      showErrorAlert('Delete Failed', err.message);
+    }
+  };
+
+  const handleConvertQuoteToOrder = async (quoteId: string) => {
+    const confirm = await showConfirmDialog('Convert to Order?', 'This will convert this quote into an active sales order and register the customer.', 'Yes, Convert to Order');
+    if (!confirm.isConfirmed) return;
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/quotations/${quoteId}/convert-to-order`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Conversion failed');
+      await loadAllData(token!);
+      showSuccessAlert('Order Created!', data.message || 'Quote converted to live sales order.');
+    } catch (err: any) {
+      showErrorAlert('Conversion Failed', err.message);
+    }
+  };
+
+  // =========================================================
+  // CRUD 6: STAFF MEMBERS (Create, Update, Delete)
+  // =========================================================
+  const handleSaveMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const isEditing = Boolean(editingMember);
+      const url = isEditing
+        ? `${API_BASE}/api/v1/members/${editingMember.id}`
+        : `${API_BASE}/api/v1/members`;
+      const method = isEditing ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(memberForm),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Staff member save failed');
+
+      setShowMemberModal(false);
+      setEditingMember(null);
+      await loadAllData(token!);
+      showSuccessAlert(isEditing ? 'Staff Member Updated!' : 'Staff Member Account Created!');
+    } catch (err: any) {
+      showErrorAlert('Member Save Failed', err.message);
+    }
+  };
+
+  const handleDeleteMember = async (id: string, name: string) => {
+    const confirm = await showConfirmDialog('Remove Staff Member?', `Are you sure you want to remove staff member ${name}?`, 'Yes, Remove');
+    if (!confirm.isConfirmed) return;
+    const token = localStorage.getItem('varina_admin_token');
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/members/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to delete member');
+      setMembers((prev) => prev.filter((m) => m.id !== id));
+      showToast(data.message || 'Staff member removed.', 'success');
+      loadAllData(token!);
+    } catch (err: any) {
+      showErrorAlert('Remove Failed', err.message);
+    }
+  };
+
+  // Filtered queries
+  const filteredProducts = products.filter(
+    (p) =>
+      p.title?.toLowerCase().includes(productSearch.toLowerCase()) ||
+      p.sku?.toLowerCase().includes(productSearch.toLowerCase()) ||
+      p.material?.toLowerCase().includes(productSearch.toLowerCase())
+  );
+
+  const productTotalPages = Math.ceil(filteredProducts.length / (productLimit === -1 ? 1 : productLimit)) || 1;
+  const paginatedProducts = productLimit === -1
+    ? filteredProducts
+    : filteredProducts.slice((productPage - 1) * productLimit, productPage * productLimit);
+
+  const filteredCustomers = customers.filter(
+    (c) =>
+      c.name?.toLowerCase().includes(customerSearch.toLowerCase()) ||
+      c.email?.toLowerCase().includes(customerSearch.toLowerCase()) ||
+      c.phone?.toLowerCase().includes(customerSearch.toLowerCase()) ||
+      c.companyName?.toLowerCase().includes(customerSearch.toLowerCase())
+  );
+
+  const filteredOrders = orders.filter(
+    (o) =>
+      o.orderNumber?.toLowerCase().includes(orderSearch.toLowerCase()) ||
+      o.user?.name?.toLowerCase().includes(orderSearch.toLowerCase()) ||
+      o.user?.email?.toLowerCase().includes(orderSearch.toLowerCase()) ||
+      o.status?.toLowerCase().includes(orderSearch.toLowerCase())
+  );
+
+  const filteredInvoices = orders.filter(
+    (o) =>
+      o.orderNumber?.toLowerCase().includes(invoiceSearch.toLowerCase()) ||
+      o.user?.name?.toLowerCase().includes(invoiceSearch.toLowerCase())
+  );
+
+  // Navigation Items using Font Awesome Icons
+  const navItems = [
+    { id: 'overview', label: 'Dashboard Overview', iconClass: 'fa-solid fa-chart-pie' },
+    { id: 'products', label: 'Products & Upload', iconClass: 'fa-solid fa-couch' },
+    { id: 'categories', label: 'Categories', iconClass: 'fa-solid fa-layer-group' },
+    { id: 'customers', label: 'Website Users', iconClass: 'fa-solid fa-users' },
+    { id: 'orders', label: 'Orders & Fulfillment', iconClass: 'fa-solid fa-box-open' },
+    { id: 'invoices', label: 'Tax Invoices', iconClass: 'fa-solid fa-file-invoice' },
+    { id: 'quotations', label: 'Custom Orders', iconClass: 'fa-solid fa-compass-drafting' },
+    { id: 'inventory', label: 'Inventory & Stock', iconClass: 'fa-solid fa-warehouse' },
+  ];
+
+  if (isSuperAdmin) {
+    navItems.push(
+      { id: 'members', label: 'Internal Staff', iconClass: 'fa-solid fa-id-badge' },
+      { id: 'roles', label: 'Roles & Security', iconClass: 'fa-solid fa-shield-halved' }
+    );
+  }
+
+  return (
+    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#121316' }}>
+      {/* Mobile Drawer Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="mobile-backdrop"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* =========================================================
+          COLLAPSABLE & MOBILE DRAWER SIDEBAR NAVIGATION
+          ========================================================= */}
+      <aside
+        className={`sidebar-container ${sidebarCollapsed ? 'sidebar-collapsed' : 'sidebar-expanded'} ${mobileMenuOpen ? 'mobile-open' : ''}`}
+        style={{
+          backgroundColor: '#16181E',
+          borderRight: '1px solid #2B303C',
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          zIndex: 20,
+          overflow: 'hidden',
+        }}
+      >
+        {/* Brand Header with Bigger Logo, Collapse & Mobile Close Button */}
+        <div
+          style={{
+            padding: sidebarCollapsed ? '16px 8px' : '20px 18px',
+            borderBottom: '1px solid #2B303C',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: sidebarCollapsed ? 'center' : 'space-between',
+            backgroundColor: '#13151A',
+          }}
+        >
+          {!sidebarCollapsed ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <img
+                src="/images/varina-logo-light.png"
+                alt="Varina Furniture Since 1977"
+                className="sidebar-logo-img"
+              />
+              <span
+                style={{
+                  fontSize: '10px',
+                  color: '#C4A46C',
+                  fontWeight: 800,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                Since 1977 • Jaipur Atelier
+              </span>
+            </div>
+          ) : (
+            <img
+              src="/images/varina-icon-light.png"
+              alt="Varina"
+              className="sidebar-logo-icon"
+              title="Varina Luxury Furniture"
+            />
+          )}
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            {/* Desktop Collapse Button */}
+            <button
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              className="hide-on-mobile"
+              style={{
+                color: '#C4A46C',
+                padding: '6px 8px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(196, 164, 108, 0.1)',
+                display: sidebarCollapsed ? 'none' : 'block',
+              }}
+              title={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+            >
+              <i className="fa-solid fa-angles-left"></i>
+            </button>
+
+            {/* Mobile Drawer Close Button */}
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              className="mobile-close-btn"
+              style={{
+                color: '#9CA3AF',
+                padding: '6px 10px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                fontSize: '13px',
+              }}
+              title="Close Navigation"
+            >
+              <i className="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        {/* Floating toggle for collapsed state */}
+        {sidebarCollapsed && (
+          <div style={{ textAlign: 'center', padding: '8px 0', borderBottom: '1px solid #2B303C' }}>
+            <button
+              onClick={() => setSidebarCollapsed(false)}
+              style={{
+                color: '#C4A46C',
+                padding: '6px 10px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(196, 164, 108, 0.1)',
+                fontSize: '12px',
+              }}
+              title="Expand Sidebar"
+            >
+              <i className="fa-solid fa-angles-right"></i>
+            </button>
+          </div>
+        )}
+
+        {/* User Identity Pill */}
+        <div
+          style={{
+            padding: sidebarCollapsed ? '10px 6px' : '12px 16px',
+            backgroundColor: isSuperAdmin ? 'rgba(129, 24, 18, 0.2)' : 'rgba(196, 164, 108, 0.12)',
+            borderBottom: '1px solid #2B303C',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+            gap: '10px',
+          }}
+        >
+          <div
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              backgroundColor: isSuperAdmin ? '#811812' : '#C4A46C',
+              color: isSuperAdmin ? '#FFFFFF' : '#121316',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 800,
+              fontSize: '13px',
+              flexShrink: 0,
+            }}
+            title={currentUser?.name}
+          >
+            <i className={isSuperAdmin ? 'fa-solid fa-crown' : 'fa-solid fa-pen-nib'}></i>
+          </div>
+
+          {!sidebarCollapsed && (
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  color: '#FAF8F5',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {currentUser?.name || 'Varina Staff'}
+              </div>
+              <div
+                style={{
+                  fontSize: '11px',
+                  color: isSuperAdmin ? '#FCA5A5' : '#C4A46C',
+                  fontWeight: 700,
+                }}
+              >
+                {isSuperAdmin ? 'Static Super Admin' : 'Store & Catalog Editor'}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Navigation Items */}
+        <nav
+          style={{
+            flex: 1,
+            padding: sidebarCollapsed ? '12px 6px' : '14px 10px',
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '4px',
+          }}
+        >
+          {navItems.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActiveTab(item.id as any);
+                  setMobileMenuOpen(false);
+                }}
+                title={sidebarCollapsed ? item.label : undefined}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+                  gap: '12px',
+                  padding: sidebarCollapsed ? '12px' : '10px 14px',
+                  borderRadius: '8px',
+                  fontSize: '13px',
+                  fontWeight: isActive ? 700 : 500,
+                  color: isActive ? '#FFFFFF' : '#A0A7B5',
+                  backgroundColor: isActive ? '#811812' : 'transparent',
+                  backgroundImage: isActive
+                    ? 'linear-gradient(135deg, #811812 0%, #63110C 100%)'
+                    : 'none',
+                  textAlign: 'left',
+                  width: '100%',
+                  border: isActive
+                    ? '1px solid rgba(255, 255, 255, 0.15)'
+                    : '1px solid transparent',
+                  boxShadow: isActive ? '0 4px 14px rgba(129, 24, 18, 0.4)' : 'none',
+                  transition: 'all 0.18s ease',
+                }}
+              >
+                <i
+                  className={item.iconClass}
+                  style={{
+                    fontSize: '16px',
+                    color: isActive ? '#FFFFFF' : '#8891A0',
+                    width: '18px',
+                    textAlign: 'center',
+                  }}
+                ></i>
+                {!sidebarCollapsed && <span>{item.label}</span>}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Footer Logout */}
+        <div
+          style={{
+            padding: '12px 14px',
+            borderTop: '1px solid #2B303C',
+            backgroundColor: '#13151A',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: sidebarCollapsed ? 'center' : 'space-between',
+          }}
+        >
+          {!sidebarCollapsed && (
+            <div style={{ fontSize: '11px', color: '#6B7280' }}>
+              Varina Atelier v2.4
+            </div>
+          )}
+          <button
+            onClick={handleLogout}
+            style={{
+              color: '#EF4444',
+              padding: '6px 10px',
+              borderRadius: '6px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '12px',
+              fontWeight: 600,
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+            }}
+            title="Sign Out"
+          >
+            <i className="fa-solid fa-arrow-right-from-bracket"></i>
+            {!sidebarCollapsed && <span>Exit</span>}
+          </button>
+        </div>
+      </aside>
+
+      {/* =========================================================
+          MAIN CONTENT AREA
+          ========================================================= */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {/* Header */}
+        <header
+          className="admin-header"
+          style={{
+            height: '66px',
+            backgroundColor: '#16181E',
+            borderBottom: '1px solid #2B303C',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '0 28px',
+            position: 'sticky',
+            top: 0,
+            zIndex: 10,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <button
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+                  setMobileMenuOpen(!mobileMenuOpen);
+                } else {
+                  setSidebarCollapsed(!sidebarCollapsed);
+                }
+              }}
+              style={{
+                color: '#C4A46C',
+                padding: '8px 10px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(196, 164, 108, 0.1)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              title="Toggle Menu"
+            >
+              <i className="fa-solid fa-bars"></i>
+            </button>
+
+            <span className="hide-on-mobile" style={{ fontSize: '13px', color: '#9CA3AF' }}>
+              Active Section:
+            </span>
+            <span
+              style={{
+                fontSize: '14px',
+                fontWeight: 700,
+                color: '#C4A46C',
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+              }}
+            >
+              {activeTab}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* Quick Upload Product (desktop/tablet) */}
+            <button
+              onClick={() => {
+                setEditingProduct(null);
+                setProductForm({
+                  title: '',
+                  slug: '',
+                  sku: '',
+                  basePrice: '',
+                  salePrice: '',
+                  material: 'SAAGWOOD',
+                  woodType: '100% Solid Aged Saagwood',
+                  finish: 'Warm Walnut Satin',
+                  dimensions: '72in L x 36in W x 30in H',
+                  categoryId: '',
+                  description: '',
+                  shortDescription: '',
+                  image: '',
+                  stockQuantity: '10',
+                  warrantyYears: '5',
+                  isFeatured: false,
+                  isBestseller: false,
+                  isNewArrival: true,
+                });
+                setUploadedPreview('');
+                setShowProductModal(true);
+              }}
+              className="btn-primary-burgundy hide-on-mobile"
+              style={{ padding: '8px 14px', fontSize: '12px' }}
+            >
+              <i className="fa-solid fa-cloud-arrow-up"></i>
+              <span>Upload Product</span>
+            </button>
+
+            {/* Live Sync Button */}
+            <button
+              onClick={async () => {
+                const token = localStorage.getItem('varina_admin_token');
+                if (token) {
+                  await loadAllData(token);
+                  showToast('Live synchronization complete!', 'success');
+                }
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 14px',
+                backgroundColor: 'rgba(196, 164, 108, 0.12)',
+                borderRadius: '8px',
+                color: '#C4A46C',
+                border: '1px solid rgba(196, 164, 108, 0.35)',
+                fontWeight: 600,
+                fontSize: '12px',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+              }}
+              title="Synchronize Live with Backend"
+            >
+              <i className={`fa-solid fa-arrows-rotate ${loading ? 'fa-spin' : ''}`}></i>
+              <span className="hide-on-mobile">Live Sync</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Content Body */}
+        <main className="admin-main-content" style={{ padding: '26px', flex: 1, backgroundColor: '#121316' }}>
+          {/* =========================================================
+              TAB: OVERVIEW
+              ========================================================= */}
+          {activeTab === 'overview' && (
+            <div>
+              {/* Banner */}
+              <div
+                className="mobile-stack"
+                style={{
+                  backgroundColor: '#181A22',
+                  border: '1px solid #2C3240',
+                  borderRadius: '16px',
+                  padding: '24px 28px',
+                  marginBottom: '26px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '16px',
+                  background:
+                    'linear-gradient(135deg, rgba(129, 24, 18, 0.25) 0%, rgba(26, 29, 36, 1) 60%)',
+                }}
+              >
+                <div>
+                  <h2 style={{ fontSize: '22px', fontWeight: 700, color: '#FAF8F5' }}>
+                    Welcome, {currentUser?.name || 'Administrator'}
+                  </h2>
+                  <p style={{ fontSize: '13px', color: '#9CA3AF', marginTop: '4px' }}>
+                    {isSuperAdmin
+                      ? 'Single Static Super Admin — Full authority over products, orders, invoices, staff members, and registered customers.'
+                      : 'Store Editor — Full management of products, media uploads, orders, custom commissions, and invoices.'}
+                  </p>
+                </div>
+
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <button
+                    onClick={() => {
+                      setEditingProduct(null);
+                      setShowProductModal(true);
+                    }}
+                    className="btn-primary-burgundy"
+                  >
+                    <i className="fa-solid fa-plus"></i>
+                    <span>Upload New Product</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Metric Cards */}
+              <div
+                className="stats-grid-responsive"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                  gap: '16px',
+                  marginBottom: '26px',
+                }}
+              >
+                <div style={{ backgroundColor: '#1A1D24', border: '1px solid #2C313E', borderRadius: '12px', padding: '18px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '11px', color: '#9CA3AF', textTransform: 'uppercase', fontWeight: 700 }}>
+                      Live Products
+                    </span>
+                    <i className="fa-solid fa-couch" style={{ color: '#C4A46C', fontSize: '16px' }}></i>
+                  </div>
+                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#FAF8F5', marginTop: '8px' }}>
+                    {products.length}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#22C55E', marginTop: '4px' }}>
+                    <i className="fa-solid fa-circle-check"></i> Live in Catalog
+                  </div>
+                </div>
+
+                <div style={{ backgroundColor: '#1A1D24', border: '1px solid #2C313E', borderRadius: '12px', padding: '18px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '11px', color: '#9CA3AF', textTransform: 'uppercase', fontWeight: 700 }}>
+                      Website Users
+                    </span>
+                    <i className="fa-solid fa-users" style={{ color: '#C4A46C', fontSize: '16px' }}></i>
+                  </div>
+                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#FAF8F5', marginTop: '8px' }}>
+                    {customers.length}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#38BDF8', marginTop: '4px' }}>
+                    Registered customers
+                  </div>
+                </div>
+
+                <div style={{ backgroundColor: '#1A1D24', border: '1px solid #2C313E', borderRadius: '12px', padding: '18px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '11px', color: '#9CA3AF', textTransform: 'uppercase', fontWeight: 700 }}>
+                      Orders Received
+                    </span>
+                    <i className="fa-solid fa-box-open" style={{ color: '#C4A46C', fontSize: '16px' }}></i>
+                  </div>
+                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#FAF8F5', marginTop: '8px' }}>
+                    {orders.length}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#C4A46C', marginTop: '4px' }}>
+                    Invoicing available
+                  </div>
+                </div>
+
+                <div style={{ backgroundColor: '#1A1D24', border: '1px solid #2C313E', borderRadius: '12px', padding: '18px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '11px', color: '#9CA3AF', textTransform: 'uppercase', fontWeight: 700 }}>
+                      Total Revenue
+                    </span>
+                    <i className="fa-solid fa-indian-rupee-sign" style={{ color: '#22C55E', fontSize: '16px' }}></i>
+                  </div>
+                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#FAF8F5', marginTop: '8px' }}>
+                    ₹{orders.reduce((acc, o) => acc + (o.totalAmount || 0), 0).toLocaleString('en-IN')}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#22C55E', marginTop: '4px' }}>
+                    Storefront checkouts
+                  </div>
+                </div>
+              </div>
+
+              {/* Recent Orders Overview */}
+              <div
+                style={{
+                  backgroundColor: '#1A1D24',
+                  border: '1px solid #2C313E',
+                  borderRadius: '14px',
+                  padding: '20px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#FAF8F5' }}>
+                    Recent Orders & GST Invoices
+                  </h3>
+                  <button
+                    onClick={() => setActiveTab('orders')}
+                    style={{ fontSize: '12px', color: '#C4A46C', fontWeight: 700 }}
+                  >
+                    View All Orders <i className="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr>
+                        <th className="table-header">Order No</th>
+                        <th className="table-header">Customer</th>
+                        <th className="table-header">Total Amount</th>
+                        <th className="table-header">Status</th>
+                        <th className="table-header">Invoice</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {orders.slice(0, 5).map((ord) => (
+                        <tr key={ord.id} className="table-row">
+                          <td className="table-cell" style={{ fontWeight: 700, color: '#C4A46C' }}>
+                            {ord.orderNumber}
+                          </td>
+                          <td className="table-cell">{ord.user?.name || 'Customer'}</td>
+                          <td className="table-cell" style={{ fontWeight: 700 }}>
+                            ₹{ord.totalAmount?.toLocaleString('en-IN')}
+                          </td>
+                          <td className="table-cell">
+                            <span
+                              style={{
+                                fontSize: '11px',
+                                padding: '3px 8px',
+                                borderRadius: '9999px',
+                                backgroundColor:
+                                  ord.status === 'DELIVERED'
+                                    ? 'rgba(34, 197, 94, 0.15)'
+                                    : 'rgba(56, 189, 248, 0.15)',
+                                color: ord.status === 'DELIVERED' ? '#4ADE80' : '#38BDF8',
+                                fontWeight: 700,
+                              }}
+                            >
+                              {ord.status}
+                            </span>
+                          </td>
+                          <td className="table-cell">
+                            <button
+                              onClick={() => handleViewInvoice(ord)}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                padding: '5px 10px',
+                                borderRadius: '6px',
+                                backgroundColor: 'rgba(129, 24, 18, 0.25)',
+                                color: '#FCA5A5',
+                                fontSize: '11px',
+                                fontWeight: 600,
+                                border: '1px solid rgba(129, 24, 18, 0.5)',
+                              }}
+                            >
+                              <i className="fa-solid fa-print"></i>
+                              <span>Invoice</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================
+              TAB: PRODUCTS & UPLOAD (Full CRUD: Add, Update, Delete)
+              ========================================================= */}
+          {activeTab === 'products' && (
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '20px',
+                  flexWrap: 'wrap',
+                  gap: '12px',
+                }}
+              >
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#FAF8F5' }}>
+                    Product Catalog & Media Upload
+                  </h2>
+                  <p style={{ fontSize: '13px', color: '#9CA3AF' }}>
+                    Upload local images, add new products, edit specifications, or delete pieces.
+                  </p>
+                </div>
+
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                  <div style={{ position: 'relative' }}>
+                    <i
+                      className="fa-solid fa-magnifying-glass"
+                      style={{
+                        position: 'absolute',
+                        left: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        color: '#6B7280',
+                        fontSize: '13px',
+                      }}
+                    ></i>
+                    <input
+                      type="text"
+                      placeholder="Search title, SKU, material..."
+                      value={productSearch}
+                      onChange={(e) => setProductSearch(e.target.value)}
+                      style={{
+                        padding: '9px 12px 9px 34px',
+                        backgroundColor: '#1A1D24',
+                        border: '1px solid #2C313E',
+                        borderRadius: '8px',
+                        color: '#FAF8F5',
+                        fontSize: '13px',
+                        width: '260px',
+                      }}
+                    />
+                  </div>
+
+                  <button
+                    onClick={() => {
+                      setEditingProduct(null);
+                      setProductForm({
+                        title: '',
+                        slug: '',
+                        sku: '',
+                        basePrice: '',
+                        salePrice: '',
+                        material: 'SAAGWOOD',
+                        woodType: '100% Solid Aged Saagwood',
+                        finish: 'Warm Walnut Satin',
+                        dimensions: '72in L x 36in W x 30in H',
+                        categoryId: categories.length > 0 ? categories[0].id : '',
+                        description: '',
+                        shortDescription: '',
+                        image: '',
+                        stockQuantity: '10',
+                        warrantyYears: '5',
+                        isFeatured: false,
+                        isBestseller: false,
+                        isNewArrival: true,
+                      });
+                      setUploadedPreview('');
+                      setShowProductModal(true);
+                    }}
+                    className="btn-primary-burgundy"
+                  >
+                    <i className="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Upload Product</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Products Table */}
+              <div
+                style={{
+                  backgroundColor: '#1A1D24',
+                  border: '1px solid #2C313E',
+                  borderRadius: '14px',
+                  overflow: 'hidden',
+                }}
+              >
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr>
+                        <th className="table-header">Product</th>
+                        <th className="table-header">SKU</th>
+                        <th className="table-header">Category</th>
+                        <th className="table-header">Timber Specie & Polish</th>
+                        <th className="table-header">Price (INR)</th>
+                        <th className="table-header">Stock</th>
+                        <th className="table-header" style={{ textAlign: 'right' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paginatedProducts.map((p) => (
+                        <tr key={p.id} className="table-row">
+                          <td className="table-cell">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                              <img
+                                src={
+                                  p.image ||
+                                  p.images?.[0] ||
+                                  'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=150&q=80'
+                                }
+                                alt={p.title}
+                                style={{
+                                  width: '48px',
+                                  height: '48px',
+                                  borderRadius: '8px',
+                                  objectFit: 'cover',
+                                  border: '1px solid #2C313E',
+                                }}
+                              />
+                              <div>
+                                <div style={{ fontWeight: 700, color: '#FAF8F5' }}>{p.title}</div>
+                                <div style={{ fontSize: '11px', color: '#9CA3AF' }}>{p.dimensions}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="table-cell" style={{ color: '#C4A46C', fontWeight: 600 }}>
+                            {p.sku}
+                          </td>
+                          <td className="table-cell">{p.category?.name || 'Living Room'}</td>
+                          <td className="table-cell">
+                            <div>{p.woodType || p.material}</div>
+                            <div style={{ fontSize: '11px', color: '#9CA3AF' }}>{p.finish || 'Matte Satin'}</div>
+                          </td>
+                          <td className="table-cell">
+                            <div style={{ fontWeight: 700 }}>₹{p.basePrice?.toLocaleString('en-IN')}</div>
+                            {p.salePrice && (
+                              <div style={{ fontSize: '11px', color: '#22C55E' }}>
+                                Sale: ₹{p.salePrice.toLocaleString('en-IN')}
+                              </div>
+                            )}
+                          </td>
+                          <td className="table-cell">
+                            <span
+                              style={{
+                                padding: '3px 8px',
+                                borderRadius: '9999px',
+                                backgroundColor: 'rgba(34, 197, 94, 0.15)',
+                                color: '#4ADE80',
+                                fontSize: '11px',
+                                fontWeight: 700,
+                              }}
+                            >
+                              In Stock
+                            </span>
+                          </td>
+                          <td className="table-cell" style={{ textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', gap: '8px' }}>
+                              <button
+                                onClick={() => handleEditProductClick(p)}
+                                className="btn-action-icon"
+                                style={{ backgroundColor: 'rgba(196, 164, 108, 0.15)', color: '#C4A46C' }}
+                                title="Edit Product"
+                              >
+                                <i className="fa-solid fa-pen-to-square"></i>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteProduct(p.id, p.title)}
+                                className="btn-action-icon"
+                                style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#EF4444' }}
+                                title="Delete Product"
+                              >
+                                <i className="fa-solid fa-trash-can"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  {/* Pagination Controls Bar */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '16px 20px',
+                      backgroundColor: '#171A21',
+                      borderTop: '1px solid #2B303D',
+                      flexWrap: 'wrap',
+                      gap: '12px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px', color: '#9CA3AF' }}>
+                      <span>
+                        Showing{' '}
+                        <strong style={{ color: '#FAF8F5' }}>
+                          {filteredProducts.length === 0 ? 0 : (productPage - 1) * (productLimit === -1 ? filteredProducts.length : productLimit) + 1}
+                        </strong>{' '}
+                        to{' '}
+                        <strong style={{ color: '#FAF8F5' }}>
+                          {productLimit === -1 ? filteredProducts.length : Math.min(productPage * productLimit, filteredProducts.length)}
+                        </strong>{' '}
+                        of <strong style={{ color: '#C4A46C' }}>{filteredProducts.length}</strong> items
+                      </span>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>Per page:</span>
+                        <select
+                          value={productLimit}
+                          onChange={(e) => {
+                            setProductLimit(parseInt(e.target.value, 10));
+                            setProductPage(1);
+                          }}
+                          style={{
+                            backgroundColor: '#1F242F',
+                            border: '1px solid #374151',
+                            color: '#FAF8F5',
+                            borderRadius: '6px',
+                            padding: '4px 8px',
+                            fontSize: '12px',
+                          }}
+                        >
+                          <option value={10}>10</option>
+                          <option value={15}>15</option>
+                          <option value={25}>25</option>
+                          <option value={50}>50</option>
+                          <option value={-1}>All ({filteredProducts.length})</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {productTotalPages > 1 && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <button
+                          onClick={() => setProductPage((p) => Math.max(1, p - 1))}
+                          disabled={productPage <= 1}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: '6px',
+                            backgroundColor: productPage <= 1 ? '#1F242F' : '#2D3342',
+                            color: productPage <= 1 ? '#6B7280' : '#FAF8F5',
+                            border: '1px solid #374151',
+                            cursor: productPage <= 1 ? 'not-allowed' : 'pointer',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                          }}
+                        >
+                          <i className="fa-solid fa-chevron-left" style={{ marginRight: '4px' }}></i> Prev
+                        </button>
+
+                        {Array.from({ length: productTotalPages }, (_, i) => i + 1)
+                          .filter((p) => p === 1 || p === productTotalPages || (p >= productPage - 2 && p <= productPage + 2))
+                          .map((p, idx, arr) => {
+                            const prev = arr[idx - 1];
+                            const hasGap = prev && p - prev > 1;
+                            return (
+                              <React.Fragment key={p}>
+                                {hasGap && <span style={{ color: '#6B7280', padding: '0 4px' }}>...</span>}
+                                <button
+                                  onClick={() => setProductPage(p)}
+                                  style={{
+                                    padding: '6px 11px',
+                                    borderRadius: '6px',
+                                    backgroundColor: productPage === p ? '#C4A46C' : '#1F242F',
+                                    color: productPage === p ? '#0F1115' : '#FAF8F5',
+                                    border: `1px solid ${productPage === p ? '#C4A46C' : '#374151'}`,
+                                    cursor: 'pointer',
+                                    fontSize: '12px',
+                                    fontWeight: productPage === p ? 700 : 500,
+                                  }}
+                                >
+                                  {p}
+                                </button>
+                              </React.Fragment>
+                            );
+                          })}
+
+                        <button
+                          onClick={() => setProductPage((p) => Math.min(productTotalPages, p + 1))}
+                          disabled={productPage >= productTotalPages}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: '6px',
+                            backgroundColor: productPage >= productTotalPages ? '#1F242F' : '#2D3342',
+                            color: productPage >= productTotalPages ? '#6B7280' : '#FAF8F5',
+                            border: '1px solid #374151',
+                            cursor: productPage >= productTotalPages ? 'not-allowed' : 'pointer',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                          }}
+                        >
+                          Next <i className="fa-solid fa-chevron-right" style={{ marginLeft: '4px' }}></i>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================
+              TAB: CATEGORIES (Full CRUD: Add, Update, Delete)
+              ========================================================= */}
+          {activeTab === 'categories' && (
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '20px',
+                }}
+              >
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#FAF8F5' }}>
+                    Catalog Categories
+                  </h2>
+                  <p style={{ fontSize: '13px', color: '#9CA3AF' }}>
+                    Create, edit, or remove catalog categories synchronized with storefront navigation.
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setEditingCategory(null);
+                    setCategoryForm({ name: '', slug: '', description: '', imageUrl: '' });
+                    setShowCategoryModal(true);
+                  }}
+                  className="btn-primary-burgundy"
+                >
+                  <i className="fa-solid fa-plus"></i>
+                  <span>Add Category</span>
+                </button>
+              </div>
+
+              {/* Categories Grid */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                  gap: '16px',
+                }}
+              >
+                {categories.map((c) => (
+                  <div
+                    key={c.id}
+                    style={{
+                      backgroundColor: '#1A1D24',
+                      border: '1px solid #2C313E',
+                      borderRadius: '12px',
+                      padding: '20px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      gap: '14px',
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ fontSize: '16px', fontWeight: 700, color: '#FAF8F5' }}>{c.name}</div>
+                        <span style={{ fontSize: '11px', color: '#C4A46C', fontWeight: 600 }}>
+                          /{c.slug}
+                        </span>
+                      </div>
+                      <p style={{ fontSize: '12px', color: '#9CA3AF', marginTop: '6px' }}>
+                        {c.description || 'Solid wood furniture collection handcrafted in Jaipur.'}
+                      </p>
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid #2C313E', paddingTop: '10px' }}>
+                      <button
+                        onClick={() => handleEditCategoryClick(c)}
+                        className="btn-action-icon"
+                        style={{ backgroundColor: 'rgba(196, 164, 108, 0.15)', color: '#C4A46C' }}
+                        title="Edit Category"
+                      >
+                        <i className="fa-solid fa-pen-to-square"></i>
+                      </button>
+                      <button
+                        onClick={() => handleDeleteCategory(c.id, c.name)}
+                        className="btn-action-icon"
+                        style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#EF4444' }}
+                        title="Delete Category"
+                      >
+                        <i className="fa-solid fa-trash-can"></i>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================
+              TAB: WEBSITE USERS / CUSTOMERS (Full CRUD: Add, Update, Delete)
+              ========================================================= */}
+          {activeTab === 'customers' && (
+            <div>
+              <div
+                className="toolbar-responsive"
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '20px',
+                  flexWrap: 'wrap',
+                  gap: '12px',
+                }}
+              >
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#FAF8F5' }}>
+                    Storefront Website Customers
+                  </h2>
+                  <p style={{ fontSize: '13px', color: '#9CA3AF' }}>
+                    Registered shoppers and clients. View order count, total spend, edit details, or manage accounts.
+                  </p>
+                </div>
+
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
+                    <i
+                      className="fa-solid fa-magnifying-glass"
+                      style={{
+                        position: 'absolute',
+                        left: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        color: '#6B7280',
+                        fontSize: '13px',
+                      }}
+                    ></i>
+                    <input
+                      type="text"
+                      placeholder="Search website users..."
+                      value={customerSearch}
+                      onChange={(e) => setCustomerSearch(e.target.value)}
+                      className="mobile-w-full"
+                      style={{
+                        padding: '9px 12px 9px 34px',
+                        backgroundColor: '#1A1D24',
+                        border: '1px solid #2C313E',
+                        borderRadius: '8px',
+                        color: '#FAF8F5',
+                        fontSize: '13px',
+                        width: '260px',
+                      }}
+                    />
+                  </div>
+
+                  <button
+                    onClick={() => {
+                      setEditingCustomer(null);
+                      setCustomerForm({
+                        name: '',
+                        email: '',
+                        phone: '',
+                        password: 'Customer@123',
+                        companyName: '',
+                        gstNumber: '',
+                        city: 'Rajkot',
+                        state: 'Gujarat',
+                        status: 'ACTIVE',
+                      });
+                      setShowCustomerModal(true);
+                    }}
+                    className="btn-primary-burgundy"
+                  >
+                    <i className="fa-solid fa-user-plus"></i>
+                    <span>Register User</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Customers Table */}
+              <div
+                style={{
+                  backgroundColor: '#1A1D24',
+                  border: '1px solid #2C313E',
+                  borderRadius: '14px',
+                  overflow: 'hidden',
+                }}
+              >
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr>
+                        <th className="table-header">Client Name</th>
+                        <th className="table-header">Contact & Email</th>
+                        <th className="table-header">Company / GSTIN</th>
+                        <th className="table-header">Orders</th>
+                        <th className="table-header">Total Spend</th>
+                        <th className="table-header">Status</th>
+                        <th className="table-header" style={{ textAlign: 'right' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredCustomers.map((c) => (
+                        <tr key={c.id} className="table-row">
+                          <td className="table-cell">
+                            <div style={{ fontWeight: 700, color: '#FAF8F5' }}>{c.name}</div>
+                            <div style={{ fontSize: '11px', color: '#6B7280' }}>
+                              Joined: {new Date(c.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            </div>
+                          </td>
+                          <td className="table-cell">
+                            <div style={{ color: '#FAF8F5' }}>{c.email}</div>
+                            <div style={{ fontSize: '11px', color: '#9CA3AF' }}>{c.phone || '—'}</div>
+                          </td>
+                          <td className="table-cell">
+                            <div>{c.companyName || 'Individual Shopper'}</div>
+                            {c.gstNumber && (
+                              <div style={{ fontSize: '11px', color: '#C4A46C', fontWeight: 600 }}>
+                                GST: {c.gstNumber}
+                              </div>
+                            )}
+                          </td>
+                          <td className="table-cell" style={{ fontWeight: 700 }}>
+                            {c.ordersCount || 0} Orders
+                          </td>
+                          <td className="table-cell" style={{ fontWeight: 800, color: '#22C55E' }}>
+                            ₹{c.totalSpent?.toLocaleString('en-IN') || '0'}
+                          </td>
+                          <td className="table-cell">
+                            <span
+                              style={{
+                                fontSize: '11px',
+                                padding: '3px 8px',
+                                borderRadius: '9999px',
+                                backgroundColor:
+                                  c.status === 'ACTIVE'
+                                    ? 'rgba(34, 197, 94, 0.15)'
+                                    : 'rgba(239, 68, 68, 0.15)',
+                                color: c.status === 'ACTIVE' ? '#4ADE80' : '#F87171',
+                                fontWeight: 700,
+                              }}
+                            >
+                              {c.status}
+                            </span>
+                          </td>
+                          <td className="table-cell" style={{ textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', gap: '8px' }}>
+                              <button
+                                onClick={() => handleToggleCustomerStatus(c)}
+                                className="btn-action-icon"
+                                style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', color: '#FAF8F5' }}
+                                title={c.status === 'ACTIVE' ? 'Suspend User' : 'Activate User'}
+                              >
+                                <i className={c.status === 'ACTIVE' ? 'fa-solid fa-user-slash' : 'fa-solid fa-user-check'}></i>
+                              </button>
+                              <button
+                                onClick={() => handleEditCustomerClick(c)}
+                                className="btn-action-icon"
+                                style={{ backgroundColor: 'rgba(196, 164, 108, 0.15)', color: '#C4A46C' }}
+                                title="Edit Customer"
+                              >
+                                <i className="fa-solid fa-pen-to-square"></i>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteCustomer(c.id, c.name)}
+                                className="btn-action-icon"
+                                style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#EF4444' }}
+                                title="Delete Customer"
+                              >
+                                <i className="fa-solid fa-trash-can"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================
+              TAB: ORDERS & INVOICES (Full CRUD: Update, Delete, Invoice)
+              ========================================================= */}
+          {activeTab === 'orders' && (
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '20px',
+                  flexWrap: 'wrap',
+                  gap: '12px',
+                }}
+              >
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#FAF8F5' }}>
+                    Orders & Fulfillment Pipeline
+                  </h2>
+                  <p style={{ fontSize: '13px', color: '#9CA3AF' }}>
+                    Live orders placed on website. Update fulfillment stages, delete orders, or print GST invoices.
+                  </p>
+                </div>
+
+                <div style={{ position: 'relative' }}>
+                  <i
+                    className="fa-solid fa-magnifying-glass"
+                    style={{
+                      position: 'absolute',
+                      left: '12px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      color: '#6B7280',
+                      fontSize: '13px',
+                    }}
+                  ></i>
+                  <input
+                    type="text"
+                    placeholder="Search by order #, customer, status..."
+                    value={orderSearch}
+                    onChange={(e) => setOrderSearch(e.target.value)}
+                    style={{
+                      padding: '9px 12px 9px 34px',
+                      backgroundColor: '#1A1D24',
+                      border: '1px solid #2C313E',
+                      borderRadius: '8px',
+                      color: '#FAF8F5',
+                      fontSize: '13px',
+                      width: '280px',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Orders Table */}
+              <div
+                style={{
+                  backgroundColor: '#1A1D24',
+                  border: '1px solid #2C313E',
+                  borderRadius: '14px',
+                  overflow: 'hidden',
+                }}
+              >
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr>
+                        <th className="table-header">Order Number</th>
+                        <th className="table-header">Client Name</th>
+                        <th className="table-header">Items</th>
+                        <th className="table-header">Total Amount</th>
+                        <th className="table-header">Fulfillment Status</th>
+                        <th className="table-header">Payment</th>
+                        <th className="table-header" style={{ textAlign: 'right' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredOrders.map((ord) => (
+                        <tr key={ord.id} className="table-row">
+                          <td className="table-cell" style={{ fontWeight: 700, color: '#C4A46C' }}>
+                            {ord.orderNumber}
+                            <div style={{ fontSize: '11px', color: '#6B7280' }}>
+                              {new Date(ord.createdAt).toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </div>
+                          </td>
+                          <td className="table-cell">
+                            <div style={{ fontWeight: 600, color: '#FAF8F5' }}>
+                              {ord.user?.name || 'Customer'}
+                            </div>
+                            <div style={{ fontSize: '11px', color: '#9CA3AF' }}>{ord.user?.email}</div>
+                          </td>
+                          <td className="table-cell">
+                            <span style={{ fontWeight: 600 }}>{ord.items?.length || 1} Products</span>
+                          </td>
+                          <td className="table-cell">
+                            <div style={{ fontWeight: 700, fontSize: '14px', color: '#FAF8F5' }}>
+                              ₹{ord.totalAmount?.toLocaleString('en-IN')}
+                            </div>
+                          </td>
+                          <td className="table-cell">
+                            <select
+                              value={ord.status}
+                              onChange={(e) => handleUpdateOrderStatus(ord.id, e.target.value)}
+                              style={{
+                                padding: '5px 10px',
+                                borderRadius: '6px',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                backgroundColor: '#13151A',
+                                border: '1px solid #2C313E',
+                                color:
+                                  ord.status === 'DELIVERED'
+                                    ? '#4ADE80'
+                                    : ord.status === 'CONFIRMED'
+                                    ? '#38BDF8'
+                                    : '#FACC15',
+                              }}
+                            >
+                              <option value="PENDING_PAYMENT">PENDING_PAYMENT</option>
+                              <option value="CONFIRMED">CONFIRMED</option>
+                              <option value="PROCESSING">PROCESSING</option>
+                              <option value="READY_FOR_DISPATCH">READY_FOR_DISPATCH</option>
+                              <option value="SHIPPED">SHIPPED</option>
+                              <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
+                              <option value="DELIVERED">DELIVERED</option>
+                              <option value="CANCELLED">CANCELLED</option>
+                            </select>
+                          </td>
+                          <td className="table-cell">
+                            <span
+                              style={{
+                                fontSize: '11px',
+                                padding: '3px 8px',
+                                borderRadius: '9999px',
+                                backgroundColor:
+                                  ord.paymentStatus === 'PAID'
+                                    ? 'rgba(34, 197, 94, 0.15)'
+                                    : 'rgba(234, 179, 8, 0.15)',
+                                color: ord.paymentStatus === 'PAID' ? '#4ADE80' : '#FACC15',
+                                fontWeight: 700,
+                              }}
+                            >
+                              {ord.paymentStatus || 'PAID'}
+                            </span>
+                          </td>
+                          <td className="table-cell" style={{ textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', gap: '8px' }}>
+                              <button
+                                onClick={() => handleViewInvoice(ord)}
+                                className="btn-primary-burgundy"
+                                style={{ padding: '6px 12px', fontSize: '12px' }}
+                              >
+                                <i className="fa-solid fa-print"></i>
+                                <span>Invoice</span>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteOrder(ord.id, ord.orderNumber)}
+                                className="btn-action-icon"
+                                style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#EF4444' }}
+                                title="Delete Order"
+                              >
+                                <i className="fa-solid fa-trash-can"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================
+              TAB: TAX INVOICES (Printable Records)
+              ========================================================= */}
+          {activeTab === 'invoices' && (
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '20px',
+                  flexWrap: 'wrap',
+                  gap: '12px',
+                }}
+              >
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#FAF8F5' }}>
+                    GST Tax Invoices & Records
+                  </h2>
+                  <p style={{ fontSize: '13px', color: '#9CA3AF' }}>
+                    Tax-compliant invoices with GSTIN, HSN codes, and Varina branding.
+                  </p>
+                </div>
+
+                <div style={{ position: 'relative' }}>
+                  <i
+                    className="fa-solid fa-magnifying-glass"
+                    style={{
+                      position: 'absolute',
+                      left: '12px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      color: '#6B7280',
+                      fontSize: '13px',
+                    }}
+                  ></i>
+                  <input
+                    type="text"
+                    placeholder="Search invoices by order or client..."
+                    value={invoiceSearch}
+                    onChange={(e) => setInvoiceSearch(e.target.value)}
+                    style={{
+                      padding: '9px 12px 9px 34px',
+                      backgroundColor: '#1A1D24',
+                      border: '1px solid #2C313E',
+                      borderRadius: '8px',
+                      color: '#FAF8F5',
+                      fontSize: '13px',
+                      width: '280px',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Invoices List */}
+              <div
+                style={{
+                  backgroundColor: '#1A1D24',
+                  border: '1px solid #2C313E',
+                  borderRadius: '14px',
+                  overflow: 'hidden',
+                }}
+              >
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr>
+                        <th className="table-header">Invoice Number</th>
+                        <th className="table-header">Order Reference</th>
+                        <th className="table-header">Client Name</th>
+                        <th className="table-header">Date</th>
+                        <th className="table-header">Taxable Amount</th>
+                        <th className="table-header">GST (18%)</th>
+                        <th className="table-header">Grand Total</th>
+                        <th className="table-header" style={{ textAlign: 'right' }}>Print Invoice</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredInvoices.map((ord) => {
+                        const rawDigits = ord.orderNumber.replace(/[^0-9]/g, '');
+                        const invoiceNo = `INV-2026-${rawDigits ? rawDigits.slice(-4).padStart(4, '0') : '1001'}`;
+                        const tax = ord.taxAmount || parseFloat((ord.subtotal * 0.18).toFixed(2));
+                        return (
+                          <tr key={ord.id} className="table-row">
+                            <td className="table-cell" style={{ fontWeight: 700, color: '#C4A46C' }}>
+                              <i className="fa-solid fa-file-invoice" style={{ marginRight: '6px' }}></i>
+                              {invoiceNo}
+                            </td>
+                            <td className="table-cell">{ord.orderNumber}</td>
+                            <td className="table-cell" style={{ fontWeight: 600 }}>
+                              {ord.user?.name || 'Client'}
+                            </td>
+                            <td className="table-cell" style={{ color: '#9CA3AF' }}>
+                              {new Date(ord.createdAt).toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </td>
+                            <td className="table-cell">₹{ord.subtotal?.toLocaleString('en-IN')}</td>
+                            <td className="table-cell" style={{ color: '#22C55E' }}>
+                              ₹{tax?.toLocaleString('en-IN')}
+                            </td>
+                            <td className="table-cell" style={{ fontWeight: 700, color: '#FAF8F5' }}>
+                              ₹{ord.totalAmount?.toLocaleString('en-IN')}
+                            </td>
+                            <td className="table-cell" style={{ textAlign: 'right' }}>
+                              <button
+                                onClick={() => handleViewInvoice(ord)}
+                                className="btn-primary-burgundy"
+                                style={{ padding: '6px 12px', fontSize: '12px' }}
+                              >
+                                <i className="fa-solid fa-print"></i>
+                                <span>Print Invoice</span>
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================
+              TAB: CUSTOM ORDERS (Full CRUD: Add, Update, Delete)
+              ========================================================= */}
+          {activeTab === 'quotations' && (
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '20px',
+                }}
+              >
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#FAF8F5' }}>
+                    Custom Bespoke Orders & Quotations
+                  </h2>
+                  <p style={{ fontSize: '13px', color: '#9CA3AF' }}>
+                    Inquiries submitted from the Storefront Bespoke Studio. Review, estimate prices, convert to orders, or delete.
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setEditingQuote(null);
+                    setQuoteForm({
+                      customerName: '',
+                      customerEmail: '',
+                      customerPhone: '',
+                      roomType: 'Living Room',
+                      woodType: 'SAAGWOOD',
+                      finish: 'Natural Honey Matte',
+                      dimensions: '84in L x 42in W x 30in H',
+                      estimatedBudget: '',
+                      estimatedPrice: '',
+                      notes: '',
+                      status: 'SUBMITTED',
+                    });
+                    setShowQuoteModal(true);
+                  }}
+                  className="btn-primary-burgundy"
+                >
+                  <i className="fa-solid fa-plus"></i>
+                  <span>Add Custom Inquiry</span>
+                </button>
+              </div>
+
+              {/* Quotations Table */}
+              <div
+                style={{
+                  backgroundColor: '#1A1D24',
+                  border: '1px solid #2C313E',
+                  borderRadius: '14px',
+                  overflow: 'hidden',
+                }}
+              >
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr>
+                        <th className="table-header">Quote Number</th>
+                        <th className="table-header">Customer</th>
+                        <th className="table-header">Room & Wood</th>
+                        <th className="table-header">Dimensions</th>
+                        <th className="table-header">Est. Price</th>
+                        <th className="table-header">Status</th>
+                        <th className="table-header" style={{ textAlign: 'right' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {quotations.map((q) => (
+                        <tr key={q.id} className="table-row">
+                          <td className="table-cell" style={{ fontWeight: 700, color: '#C4A46C' }}>
+                            {q.quoteNumber}
+                          </td>
+                          <td className="table-cell">
+                            <div style={{ fontWeight: 600, color: '#FAF8F5' }}>{q.customerName}</div>
+                            <div style={{ fontSize: '11px', color: '#9CA3AF' }}>{q.customerEmail}</div>
+                          </td>
+                          <td className="table-cell">
+                            <div>{q.roomType}</div>
+                            <div style={{ fontSize: '11px', color: '#C4A46C' }}>
+                              {q.woodType} • {q.finish || 'Matte Wax'}
+                            </div>
+                          </td>
+                          <td className="table-cell">{q.dimensions}</td>
+                          <td className="table-cell">
+                            {q.estimatedPrice ? (
+                              <div style={{ fontWeight: 700, color: '#22C55E' }}>
+                                ₹{q.estimatedPrice.toLocaleString('en-IN')}
+                              </div>
+                            ) : (
+                              <div style={{ color: '#9CA3AF' }}>
+                                Budget: ₹{q.estimatedBudget?.toLocaleString('en-IN') || 'Pending'}
+                              </div>
+                            )}
+                          </td>
+                          <td className="table-cell">
+                            <span
+                              style={{
+                                fontSize: '11px',
+                                padding: '3px 8px',
+                                borderRadius: '9999px',
+                                backgroundColor:
+                                  q.status === 'CONVERTED_TO_ORDER'
+                                    ? 'rgba(34, 197, 94, 0.15)'
+                                    : 'rgba(56, 189, 248, 0.15)',
+                                color: q.status === 'CONVERTED_TO_ORDER' ? '#4ADE80' : '#38BDF8',
+                                fontWeight: 700,
+                              }}
+                            >
+                              {q.status}
+                            </span>
+                          </td>
+                          <td className="table-cell" style={{ textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', gap: '8px' }}>
+                              {q.status !== 'CONVERTED_TO_ORDER' && (
+                                <button
+                                  onClick={() => handleConvertQuoteToOrder(q.id)}
+                                  className="btn-gold"
+                                  style={{ padding: '5px 10px', fontSize: '11px' }}
+                                >
+                                  Convert
+                                </button>
+                              )}
+                              <button
+                                onClick={() => handleEditQuoteClick(q)}
+                                className="btn-action-icon"
+                                style={{ backgroundColor: 'rgba(196, 164, 108, 0.15)', color: '#C4A46C' }}
+                                title="Edit Quotation"
+                              >
+                                <i className="fa-solid fa-pen-to-square"></i>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteQuotation(q.id, q.quoteNumber)}
+                                className="btn-action-icon"
+                                style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#EF4444' }}
+                                title="Delete Quotation"
+                              >
+                                <i className="fa-solid fa-trash-can"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================
+              TAB: INVENTORY & STOCK
+              ========================================================= */}
+          {activeTab === 'inventory' && (
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '20px',
+                }}
+              >
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#FAF8F5' }}>
+                    Artisan Inventory & Warehouses
+                  </h2>
+                  <p style={{ fontSize: '13px', color: '#9CA3AF' }}>
+                    Stock levels at Jaipur Central Atelier and distribution hubs.
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => setShowStockModal(true)}
+                  className="btn-primary-burgundy"
+                >
+                  <i className="fa-solid fa-dolly"></i>
+                  <span>Record Stock Inward</span>
+                </button>
+              </div>
+
+              {/* Inventory Table */}
+              <div
+                style={{
+                  backgroundColor: '#1A1D24',
+                  border: '1px solid #2C313E',
+                  borderRadius: '14px',
+                  overflow: 'hidden',
+                }}
+              >
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr>
+                        <th className="table-header">Product & Specie</th>
+                        <th className="table-header">SKU</th>
+                        <th className="table-header">Warehouse Hub</th>
+                        <th className="table-header">Quantity Available</th>
+                        <th className="table-header">Reserved</th>
+                        <th className="table-header">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {inventory.map((inv) => (
+                        <tr key={inv.id} className="table-row">
+                          <td className="table-cell" style={{ fontWeight: 600 }}>{inv.productTitle}</td>
+                          <td className="table-cell" style={{ color: '#C4A46C' }}>{inv.sku}</td>
+                          <td className="table-cell">{inv.warehouseName}</td>
+                          <td className="table-cell" style={{ fontWeight: 800, fontSize: '14px' }}>
+                            {inv.quantityAvailable} Units
+                          </td>
+                          <td className="table-cell" style={{ color: '#9CA3AF' }}>
+                            {inv.quantityReserved} Units
+                          </td>
+                          <td className="table-cell">
+                            <span
+                              style={{
+                                fontSize: '11px',
+                                padding: '3px 8px',
+                                borderRadius: '9999px',
+                                backgroundColor:
+                                  inv.quantityAvailable > 3
+                                    ? 'rgba(34, 197, 94, 0.15)'
+                                    : 'rgba(239, 68, 68, 0.15)',
+                                color: inv.quantityAvailable > 3 ? '#4ADE80' : '#F87171',
+                                fontWeight: 700,
+                              }}
+                            >
+                              {inv.quantityAvailable > 3 ? 'Healthy Stock' : 'Low Stock Alert'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================
+              TAB: INTERNAL STAFF (Super Admin Only)
+              ========================================================= */}
+          {activeTab === 'members' && isSuperAdmin && (
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '20px',
+                }}
+              >
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#FAF8F5' }}>
+                    Internal Staff & Management Access
+                  </h2>
+                  <p style={{ fontSize: '13px', color: '#9CA3AF' }}>
+                    Primary Super Admin is static and permanent. Editors manage orders, catalog, and invoices.
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setEditingMember(null);
+                    setMemberForm({
+                      name: '',
+                      email: '',
+                      phone: '',
+                      password: '',
+                      roleId: '',
+                      department: 'Store Operations',
+                      branchId: 'Jaipur HQ',
+                    });
+                    setShowMemberModal(true);
+                  }}
+                  className="btn-primary-burgundy"
+                >
+                  <i className="fa-solid fa-user-shield"></i>
+                  <span>Create Staff Account</span>
+                </button>
+              </div>
+
+              {/* Members Table */}
+              <div
+                style={{
+                  backgroundColor: '#1A1D24',
+                  border: '1px solid #2C313E',
+                  borderRadius: '14px',
+                  overflow: 'hidden',
+                }}
+              >
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr>
+                        <th className="table-header">Staff Member</th>
+                        <th className="table-header">Role & Authority</th>
+                        <th className="table-header">Department</th>
+                        <th className="table-header">Status</th>
+                        <th className="table-header" style={{ textAlign: 'right' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {members.map((m) => {
+                        const isMemberSuperAdmin =
+                          m.roleName === 'SUPER_ADMIN' || m.email === 'admin@varinafurniture.in';
+                        return (
+                          <tr key={m.id} className="table-row">
+                            <td className="table-cell">
+                              <div style={{ fontWeight: 700, color: '#FAF8F5' }}>{m.name}</div>
+                              <div style={{ fontSize: '11px', color: '#9CA3AF' }}>{m.email}</div>
+                            </td>
+                            <td className="table-cell">
+                              {isMemberSuperAdmin ? (
+                                <span
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    backgroundColor: 'rgba(129, 24, 18, 0.3)',
+                                    color: '#FCA5A5',
+                                    border: '1px solid rgba(129, 24, 18, 0.6)',
+                                    padding: '3px 10px',
+                                    borderRadius: '6px',
+                                    fontSize: '11px',
+                                    fontWeight: 800,
+                                  }}
+                                >
+                                  <i className="fa-solid fa-crown" style={{ fontSize: '10px' }}></i>
+                                  <span>Static Super Admin</span>
+                                </span>
+                              ) : (
+                                <span
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    backgroundColor: 'rgba(196, 164, 108, 0.15)',
+                                    color: '#C4A46C',
+                                    border: '1px solid rgba(196, 164, 108, 0.35)',
+                                    padding: '3px 10px',
+                                    borderRadius: '6px',
+                                    fontSize: '11px',
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  <i className="fa-solid fa-pen-nib" style={{ fontSize: '10px' }}></i>
+                                  <span>{m.roleTitle || m.roleName}</span>
+                                </span>
+                              )}
+                            </td>
+                            <td className="table-cell">{m.department || 'Operations'}</td>
+                            <td className="table-cell">
+                              <span
+                                style={{
+                                  fontSize: '11px',
+                                  padding: '3px 8px',
+                                  borderRadius: '9999px',
+                                  backgroundColor:
+                                    m.status === 'ACTIVE'
+                                      ? 'rgba(34, 197, 94, 0.15)'
+                                      : 'rgba(239, 68, 68, 0.15)',
+                                  color: m.status === 'ACTIVE' ? '#4ADE80' : '#F87171',
+                                  fontWeight: 700,
+                                }}
+                              >
+                                {m.status}
+                              </span>
+                            </td>
+                            <td className="table-cell" style={{ textAlign: 'right' }}>
+                              {isMemberSuperAdmin ? (
+                                <span style={{ fontSize: '11px', color: '#6B7280', fontStyle: 'italic' }}>
+                                  Immutable System Owner
+                                </span>
+                              ) : (
+                                <div style={{ display: 'inline-flex', gap: '8px' }}>
+                                  <button
+                                    onClick={() => handleDeleteMember(m.id, m.name)}
+                                    className="btn-action-icon"
+                                    style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#EF4444' }}
+                                    title="Delete Staff"
+                                  >
+                                    <i className="fa-solid fa-trash-can"></i>
+                                  </button>
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* =========================================================
+          MODAL 1: PRODUCT ADD / UPDATE
+          ========================================================= */}
+      {showProductModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.78)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100,
+            padding: '20px',
+          }}
+        >
+          <div
+            className="modal-content-responsive"
+            style={{
+              backgroundColor: '#1A1D24',
+              border: '1px solid #363C4C',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '680px',
+              padding: '30px',
+              maxHeight: '92vh',
+              overflowY: 'auto',
+              boxShadow: '0 25px 60px rgba(0,0,0,0.8)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <div>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#FAF8F5' }}>
+                  {editingProduct ? 'Update Catalog Product' : 'Upload New Luxury Product'}
+                </h3>
+                <p style={{ fontSize: '12px', color: '#9CA3AF' }}>
+                  {editingProduct ? 'Modify product specifications and pricing' : 'Upload photo from computer or URL to publish in luxury catalog'}
+                </p>
+              </div>
+              <button onClick={() => setShowProductModal(false)} style={{ color: '#9CA3AF' }}>
+                <i className="fa-solid fa-xmark" style={{ fontSize: '18px' }}></i>
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveProduct}>
+              {/* Product Photo Upload Section */}
+              <div
+                style={{
+                  marginBottom: '20px',
+                  padding: '16px',
+                  backgroundColor: '#13151B',
+                  borderRadius: '12px',
+                  border: '1px solid #2B303C',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#C4A46C', textTransform: 'uppercase' }}>
+                    Product Photo Upload *
+                  </label>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setUploadTab('file')}
+                      style={{
+                        fontSize: '11px',
+                        padding: '4px 10px',
+                        borderRadius: '4px',
+                        backgroundColor: uploadTab === 'file' ? '#811812' : 'transparent',
+                        color: uploadTab === 'file' ? '#FFFFFF' : '#9CA3AF',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <i className="fa-solid fa-upload"></i> Upload File
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUploadTab('url')}
+                      style={{
+                        fontSize: '11px',
+                        padding: '4px 10px',
+                        borderRadius: '4px',
+                        backgroundColor: uploadTab === 'url' ? '#811812' : 'transparent',
+                        color: uploadTab === 'url' ? '#FFFFFF' : '#9CA3AF',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <i className="fa-solid fa-link"></i> Image URL
+                    </button>
+                  </div>
+                </div>
+
+                {uploadTab === 'file' ? (
+                  <div
+                    style={{
+                      border: '2px dashed #3A4152',
+                      borderRadius: '10px',
+                      padding: '20px',
+                      textAlign: 'center',
+                      backgroundColor: 'rgba(255, 255, 255, 0.02)',
+                    }}
+                  >
+                    <input
+                      type="file"
+                      id="product-file-input"
+                      accept="image/*"
+                      onChange={handleFileUpload}
+                      style={{ display: 'none' }}
+                    />
+                    <label
+                      htmlFor="product-file-input"
+                      style={{
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: '8px',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: '50%',
+                          backgroundColor: 'rgba(129, 24, 18, 0.25)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#FCA5A5',
+                        }}
+                      >
+                        <i className="fa-solid fa-cloud-arrow-up" style={{ fontSize: '18px' }}></i>
+                      </div>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#FAF8F5' }}>
+                        {uploadingFile ? 'Uploading to Server...' : 'Click to select product image from computer'}
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#9CA3AF' }}>
+                        PNG, JPG, or WEBP up to 10MB supported
+                      </div>
+                    </label>
+
+                    {(uploadedPreview || productForm.image) && (
+                      <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '10px', justifyContent: 'center' }}>
+                        <img
+                          src={uploadedPreview || productForm.image}
+                          alt="Preview"
+                          style={{ width: '60px', height: '60px', borderRadius: '6px', objectFit: 'cover' }}
+                        />
+                        <span style={{ fontSize: '12px', color: '#4ADE80', fontWeight: 600 }}>
+                          <i className="fa-solid fa-check"></i> Image loaded & ready
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div>
+                    <input
+                      type="url"
+                      placeholder="https://images.unsplash.com/photo-..."
+                      value={productForm.image}
+                      onChange={(e) => setProductForm({ ...productForm, image: e.target.value })}
+                      style={{
+                        width: '100%',
+                        padding: '10px',
+                        backgroundColor: '#121316',
+                        border: '1px solid #2B303C',
+                        color: '#FAF8F5',
+                        borderRadius: '6px',
+                        fontSize: '13px',
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Form Fields */}
+              <div className="grid-responsive-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
+                <div style={{ gridColumn: 'span 2' }}>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Product Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={productForm.title}
+                    onChange={(e) => setProductForm({ ...productForm, title: e.target.value })}
+                    placeholder="e.g. Royal Maharaja Saagwood Carved Dining Table"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Base Price (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    value={productForm.basePrice}
+                    onChange={(e) => setProductForm({ ...productForm, basePrice: e.target.value })}
+                    placeholder="75000"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Sale Price (Optional)
+                  </label>
+                  <input
+                    type="number"
+                    value={productForm.salePrice}
+                    onChange={(e) => setProductForm({ ...productForm, salePrice: e.target.value })}
+                    placeholder="68000"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Category *
+                  </label>
+                  <select
+                    required
+                    value={productForm.categoryId || (categories.length > 0 ? categories[0].id : '')}
+                    onChange={(e) => setProductForm({ ...productForm, categoryId: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  >
+                    {categories.length === 0 ? (
+                      <option value="">No categories available</option>
+                    ) : (
+                      categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Material Specie
+                  </label>
+                  <select
+                    value={productForm.material}
+                    onChange={(e) => setProductForm({ ...productForm, material: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  >
+                    <option value="SAAGWOOD">Saagwood (Signature Solid Wood)</option>
+                    <option value="TEAK">Authentic CP Teakwood</option>
+                    <option value="SHEESHAM">Indian Rosewood / Sheesham</option>
+                    <option value="FABRIC">Fabric & Velvet Upholstery</option>
+                    <option value="BRASS">Brass & Wood Inlay</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Wood Specie Note
+                  </label>
+                  <input
+                    type="text"
+                    value={productForm.woodType}
+                    onChange={(e) => setProductForm({ ...productForm, woodType: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Finish & Polish
+                  </label>
+                  <input
+                    type="text"
+                    value={productForm.finish}
+                    onChange={(e) => setProductForm({ ...productForm, finish: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Dimensions (LxWxH)
+                  </label>
+                  <input
+                    type="text"
+                    value={productForm.dimensions}
+                    onChange={(e) => setProductForm({ ...productForm, dimensions: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Warranty (Years)
+                  </label>
+                  <input
+                    type="number"
+                    value={productForm.warrantyYears}
+                    onChange={(e) => setProductForm({ ...productForm, warrantyYears: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div style={{ gridColumn: 'span 2' }}>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={productForm.description}
+                    onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '20px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowProductModal(false)}
+                  style={{ padding: '10px 18px', color: '#9CA3AF' }}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary-burgundy">
+                  <i className="fa-solid fa-floppy-disk"></i>
+                  <span>{editingProduct ? 'Save Changes' : 'Publish Product'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MODAL 2: CATEGORY ADD / UPDATE
+          ========================================================= */}
+      {showCategoryModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.78)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100,
+            padding: '20px',
+          }}
+        >
+          <div
+            className="modal-content-responsive"
+            style={{
+              backgroundColor: '#1A1D24',
+              border: '1px solid #363C4C',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '500px',
+              padding: '28px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#FAF8F5' }}>
+                {editingCategory ? 'Update Category' : 'Create Category'}
+              </h3>
+              <button onClick={() => setShowCategoryModal(false)} style={{ color: '#9CA3AF' }}>
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveCategory}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Category Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={categoryForm.name}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
+                    placeholder="e.g. Royal Living Room"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Slug (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={categoryForm.slug}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, slug: e.target.value })}
+                    placeholder="royal-living-room"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={categoryForm.description}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowCategoryModal(false)}
+                  style={{ padding: '8px 16px', color: '#9CA3AF' }}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary-burgundy">
+                  <i className="fa-solid fa-check"></i>
+                  <span>Save Category</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MODAL 3: WEBSITE USER ADD / UPDATE
+          ========================================================= */}
+      {showCustomerModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.78)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100,
+            padding: '20px',
+          }}
+        >
+          <div
+            className="modal-content-responsive"
+            style={{
+              backgroundColor: '#1A1D24',
+              border: '1px solid #363C4C',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '560px',
+              padding: '28px',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#FAF8F5' }}>
+                {editingCustomer ? 'Update Website User Details' : 'Register New Website User'}
+              </h3>
+              <button onClick={() => setShowCustomerModal(false)} style={{ color: '#9CA3AF' }}>
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveCustomer}>
+              <div className="grid-responsive-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '20px' }}>
+                <div style={{ gridColumn: 'span 2' }}>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Client Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={customerForm.name}
+                    onChange={(e) => setCustomerForm({ ...customerForm, name: e.target.value })}
+                    placeholder="e.g. Harshil Singhania"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                {!editingCustomer && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={customerForm.email}
+                      onChange={(e) => setCustomerForm({ ...customerForm, email: e.target.value })}
+                      placeholder="client@example.com"
+                      style={{
+                        width: '100%',
+                        padding: '10px',
+                        backgroundColor: '#121316',
+                        border: '1px solid #2B303C',
+                        color: '#FAF8F5',
+                        borderRadius: '6px',
+                        fontSize: '13px',
+                      }}
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    value={customerForm.phone}
+                    onChange={(e) => setCustomerForm({ ...customerForm, phone: e.target.value })}
+                    placeholder="+91 98250 XXXXX"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Company Name (If B2B)
+                  </label>
+                  <input
+                    type="text"
+                    value={customerForm.companyName}
+                    onChange={(e) => setCustomerForm({ ...customerForm, companyName: e.target.value })}
+                    placeholder="Heritage Living Pvt. Ltd."
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    GSTIN (If Corporate)
+                  </label>
+                  <input
+                    type="text"
+                    value={customerForm.gstNumber}
+                    onChange={(e) => setCustomerForm({ ...customerForm, gstNumber: e.target.value })}
+                    placeholder="24ABCDE1234F1Z9"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    City
+                  </label>
+                  <input
+                    type="text"
+                    value={customerForm.city}
+                    onChange={(e) => setCustomerForm({ ...customerForm, city: e.target.value })}
+                    placeholder="Rajkot"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Account Status
+                  </label>
+                  <select
+                    value={customerForm.status}
+                    onChange={(e) => setCustomerForm({ ...customerForm, status: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  >
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="SUSPENDED">SUSPENDED</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowCustomerModal(false)}
+                  style={{ padding: '8px 16px', color: '#9CA3AF' }}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary-burgundy">
+                  <i className="fa-solid fa-floppy-disk"></i>
+                  <span>Save User</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MODAL 4: CUSTOM QUOTE ADD / UPDATE
+          ========================================================= */}
+      {showQuoteModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.78)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100,
+            padding: '20px',
+          }}
+        >
+          <div
+            className="modal-content-responsive"
+            style={{
+              backgroundColor: '#1A1D24',
+              border: '1px solid #363C4C',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '580px',
+              padding: '28px',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#FAF8F5' }}>
+                {editingQuote ? 'Update Bespoke Commission' : 'Create Custom Quote Request'}
+              </h3>
+              <button onClick={() => setShowQuoteModal(false)} style={{ color: '#9CA3AF' }}>
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveQuotation}>
+              <div className="grid-responsive-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '20px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Client Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={quoteForm.customerName}
+                    onChange={(e) => setQuoteForm({ ...quoteForm, customerName: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Client Email *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={quoteForm.customerEmail}
+                    onChange={(e) => setQuoteForm({ ...quoteForm, customerEmail: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Client Phone *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={quoteForm.customerPhone}
+                    onChange={(e) => setQuoteForm({ ...quoteForm, customerPhone: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Room Type
+                  </label>
+                  <input
+                    type="text"
+                    value={quoteForm.roomType}
+                    onChange={(e) => setQuoteForm({ ...quoteForm, roomType: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Timber Specie
+                  </label>
+                  <input
+                    type="text"
+                    value={quoteForm.woodType}
+                    onChange={(e) => setQuoteForm({ ...quoteForm, woodType: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Dimensions
+                  </label>
+                  <input
+                    type="text"
+                    value={quoteForm.dimensions}
+                    onChange={(e) => setQuoteForm({ ...quoteForm, dimensions: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Estimated Price (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={quoteForm.estimatedPrice}
+                    onChange={(e) => setQuoteForm({ ...quoteForm, estimatedPrice: e.target.value })}
+                    placeholder="95000"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Status
+                  </label>
+                  <select
+                    value={quoteForm.status}
+                    onChange={(e) => setQuoteForm({ ...quoteForm, status: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  >
+                    <option value="SUBMITTED">SUBMITTED</option>
+                    <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+                    <option value="ESTIMATED">ESTIMATED</option>
+                    <option value="ACCEPTED">ACCEPTED</option>
+                    <option value="CONVERTED_TO_ORDER">CONVERTED_TO_ORDER</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowQuoteModal(false)}
+                  style={{ padding: '8px 16px', color: '#9CA3AF' }}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary-burgundy">
+                  <i className="fa-solid fa-check"></i>
+                  <span>Save Quotation</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MODAL 5: STAFF MEMBER ADD (Super Admin Only)
+          ========================================================= */}
+      {showMemberModal && isSuperAdmin && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.78)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100,
+            padding: '20px',
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#1A1D24',
+              border: '1px solid #363C4C',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '520px',
+              padding: '28px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#FAF8F5' }}>
+                Create Internal Staff Member
+              </h3>
+              <button onClick={() => setShowMemberModal(false)} style={{ color: '#9CA3AF' }}>
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveMember}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={memberForm.name}
+                    onChange={(e) => setMemberForm({ ...memberForm, name: e.target.value })}
+                    placeholder="Staff Member Name"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Work Email *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={memberForm.email}
+                    onChange={(e) => setMemberForm({ ...memberForm, email: e.target.value })}
+                    placeholder="editor@varinafurniture.in"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Password *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={memberForm.password}
+                    onChange={(e) => setMemberForm({ ...memberForm, password: e.target.value })}
+                    placeholder="••••••••"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Role *
+                  </label>
+                  <select
+                    required
+                    value={memberForm.roleId}
+                    onChange={(e) => setMemberForm({ ...memberForm, roleId: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  >
+                    <option value="">Select Staff Role</option>
+                    {roles
+                      .filter((r) => r.name !== 'CUSTOMER' && r.name !== 'SUPER_ADMIN')
+                      .map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.title} ({r.name})
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowMemberModal(false)}
+                  style={{ padding: '8px 16px', color: '#9CA3AF' }}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary-burgundy">
+                  <i className="fa-solid fa-check"></i>
+                  <span>Create Account</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MODAL 6: STOCK INWARD
+          ========================================================= */}
+      {showStockModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.78)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100,
+            padding: '20px',
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#1A1D24',
+              border: '1px solid #363C4C',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '480px',
+              padding: '28px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#FAF8F5' }}>
+                Record Stock Inward Movement
+              </h3>
+              <button onClick={() => setShowStockModal(false)} style={{ color: '#9CA3AF' }}>
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const token = localStorage.getItem('varina_admin_token');
+                try {
+                  const res = await fetch(`${API_BASE}/api/v1/inventory/adjust`, {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify(stockForm),
+                  });
+                  const data = await res.json();
+                  if (!res.ok) throw new Error(data.message || 'Stock adjust failed');
+                  setShowStockModal(false);
+                  await loadAllData(token!);
+                  showSuccessAlert('Inventory Adjusted!', 'Stock movement logged and inventory counts updated.');
+                } catch (err: any) {
+                  showErrorAlert('Adjustment Failed', err.message);
+                }
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Select Inventory Item *
+                  </label>
+                  <select
+                    required
+                    value={stockForm.inventoryId}
+                    onChange={(e) => setStockForm({ ...stockForm, inventoryId: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  >
+                    <option value="">Select Item</option>
+                    {inventory.map((inv) => (
+                      <option key={inv.id} value={inv.id}>
+                        {inv.productTitle} (Available: {inv.quantityAvailable})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Quantity *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    value={stockForm.quantity}
+                    onChange={(e) => setStockForm({ ...stockForm, quantity: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#C4A46C', marginBottom: '4px', fontWeight: 600 }}>
+                    Reason *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={stockForm.reason}
+                    onChange={(e) => setStockForm({ ...stockForm, reason: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      backgroundColor: '#121316',
+                      border: '1px solid #2B303C',
+                      color: '#FAF8F5',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowStockModal(false)}
+                  style={{ padding: '8px 16px', color: '#9CA3AF' }}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary-burgundy">
+                  <i className="fa-solid fa-check"></i>
+                  <span>Commit Stock</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MODAL 7: OFFICIAL PRINTABLE GST TAX INVOICE
+          ========================================================= */}
+      {invoiceOrder && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.85)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 120,
+            padding: '20px',
+          }}
+        >
+          <div
+            className="modal-content-responsive"
+            style={{
+              backgroundColor: '#FFFFFF',
+              color: '#121316',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '820px',
+              maxHeight: '94vh',
+              overflowY: 'auto',
+              boxShadow: '0 25px 60px rgba(0,0,0,0.9)',
+              position: 'relative',
+            }}
+          >
+            {/* Top Toolbar (Non-printable) */}
+            <div
+              className="no-print"
+              style={{
+                padding: '14px 24px',
+                backgroundColor: '#1E222B',
+                borderBottom: '1px solid #2B303C',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                borderTopLeftRadius: '16px',
+                borderTopRightRadius: '16px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#FAF8F5', fontSize: '14px', fontWeight: 700 }}>
+                <i className="fa-solid fa-file-invoice" style={{ color: '#C4A46C' }}></i>
+                <span>GST Tax Invoice Viewer</span>
+              </div>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  onClick={() => window.print()}
+                  className="btn-primary-burgundy"
+                  style={{ padding: '7px 16px', fontSize: '12px' }}
+                >
+                  <i className="fa-solid fa-print"></i>
+                  <span>Print Invoice / Save PDF</span>
+                </button>
+                <button
+                  onClick={() => setInvoiceOrder(null)}
+                  style={{ color: '#9CA3AF', padding: '6px' }}
+                >
+                  <i className="fa-solid fa-xmark" style={{ fontSize: '18px' }}></i>
+                </button>
+              </div>
+            </div>
+
+            {/* Printable Document Sheet */}
+            <div
+              className="invoice-printable-container"
+              style={{
+                padding: '36px',
+                backgroundColor: '#FFFFFF',
+                color: '#1A1D24',
+              }}
+            >
+              {/* Header with Bigger Varina Logo */}
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  borderBottom: '2px solid #811812',
+                  paddingBottom: '20px',
+                  marginBottom: '24px',
+                }}
+              >
+                <div>
+                  <img
+                    src="/images/varina-logo-dark.png"
+                    alt="Varina Furniture Since 1977"
+                    style={{ height: '52px', width: 'auto', marginBottom: '8px' }}
+                  />
+                  <div style={{ fontSize: '14px', fontWeight: 800, color: '#811812' }}>
+                    Varina Luxury Furniture Atelier Pvt. Ltd.
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#4B5563', lineHeight: 1.4 }}>
+                    Plot 45-48, Sitapura Industrial Area, Phase III, Jaipur, Rajasthan - 302022<br />
+                    <strong>GSTIN:</strong> 08AAACV1234F1Z0 | <strong>CIN:</strong> U36100RJ1977PTC012345<br />
+                    <strong>Email:</strong> billing@varinafurniture.in | <strong>Phone:</strong> +91 141 277 8899
+                  </div>
+                </div>
+
+                <div style={{ textAlign: 'right' }}>
+                  <div
+                    style={{
+                      fontSize: '18px',
+                      fontWeight: 800,
+                      color: '#811812',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    TAX INVOICE
+                  </div>
+                  <div style={{ fontSize: '12px', fontWeight: 700, marginTop: '4px', color: '#111827' }}>
+                    Invoice No: {invoiceData?.invoiceNumber || `INV-2026-${invoiceOrder.orderNumber.replace(/[^0-9]/g, '').slice(-4).padStart(4, '0')}`}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#4B5563' }}>
+                    Date: {new Date(invoiceOrder.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#4B5563' }}>
+                    Order No: {invoiceOrder.orderNumber}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#4B5563' }}>
+                    Place of Supply: Rajasthan (State Code: 08)
+                  </div>
+                </div>
+              </div>
+
+              {/* Bill To & Ship To Details */}
+              <div
+                className="grid-responsive-2col"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '24px',
+                  backgroundColor: '#F9FAFB',
+                  padding: '16px',
+                  borderRadius: '8px',
+                  marginBottom: '24px',
+                  border: '1px solid #E5E7EB',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#811812', textTransform: 'uppercase', marginBottom: '4px' }}>
+                    Billed To:
+                  </div>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#111827' }}>
+                    {invoiceOrder.user?.name || 'Valued Client'}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#4B5563' }}>
+                    {invoiceOrder.user?.email}<br />
+                    Phone: {invoiceOrder.user?.phone || '—'}
+                  </div>
+                  {invoiceOrder.user?.customerProfile?.companyName && (
+                    <div style={{ fontSize: '11px', color: '#111827', marginTop: '4px' }}>
+                      <strong>Entity:</strong> {invoiceOrder.user.customerProfile.companyName}<br />
+                      <strong>GSTIN:</strong> {invoiceOrder.user.customerProfile.gstNumber || 'Unregistered'}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#811812', textTransform: 'uppercase', marginBottom: '4px' }}>
+                    Delivered To / Destination:
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#4B5563', lineHeight: 1.4 }}>
+                    {invoiceOrder.shippingAddress && typeof invoiceOrder.shippingAddress === 'string'
+                      ? invoiceOrder.shippingAddress
+                      : 'Bunglow 14, Royal Palms Estate, Rajkot, Gujarat - 360001'}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#6B7280', marginTop: '6px' }}>
+                    Payment Mode: <strong>{invoiceOrder.paymentMethod}</strong> (Status: <strong>{invoiceOrder.paymentStatus}</strong>)
+                  </div>
+                </div>
+              </div>
+
+              {/* Line Items Table */}
+              <table
+                style={{
+                  width: '100%',
+                  borderCollapse: 'collapse',
+                  marginBottom: '24px',
+                  fontSize: '12px',
+                }}
+              >
+                <thead>
+                  <tr style={{ backgroundColor: '#811812', color: '#FFFFFF' }}>
+                    <th style={{ padding: '8px 10px', textAlign: 'left' }}>#</th>
+                    <th style={{ padding: '8px 10px', textAlign: 'left' }}>Description of Goods</th>
+                    <th style={{ padding: '8px 10px', textAlign: 'center' }}>HSN</th>
+                    <th style={{ padding: '8px 10px', textAlign: 'center' }}>Qty</th>
+                    <th style={{ padding: '8px 10px', textAlign: 'right' }}>Rate (₹)</th>
+                    <th style={{ padding: '8px 10px', textAlign: 'right' }}>Taxable Value</th>
+                    <th style={{ padding: '8px 10px', textAlign: 'right' }}>GST Rate</th>
+                    <th style={{ padding: '8px 10px', textAlign: 'right' }}>Total (₹)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(invoiceOrder.items || []).map((it: any, idx: number) => (
+                    <tr
+                      key={it.id || idx}
+                      style={{
+                        borderBottom: '1px solid #E5E7EB',
+                        backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F9FAFB',
+                      }}
+                    >
+                      <td style={{ padding: '10px' }}>{idx + 1}</td>
+                      <td style={{ padding: '10px', fontWeight: 600 }}>
+                        {it.title}
+                        <div style={{ fontSize: '10px', color: '#6B7280', fontWeight: 400 }}>
+                          {it.product?.woodType || 'Solid Saagwood'} • {it.sku}
+                        </div>
+                      </td>
+                      <td style={{ padding: '10px', textAlign: 'center' }}>9403</td>
+                      <td style={{ padding: '10px', textAlign: 'center', fontWeight: 700 }}>
+                        {it.quantity}
+                      </td>
+                      <td style={{ padding: '10px', textAlign: 'right' }}>
+                        ₹{it.unitPrice?.toLocaleString('en-IN')}
+                      </td>
+                      <td style={{ padding: '10px', textAlign: 'right' }}>
+                        ₹{it.totalPrice?.toLocaleString('en-IN')}
+                      </td>
+                      <td style={{ padding: '10px', textAlign: 'right' }}>18%</td>
+                      <td style={{ padding: '10px', textAlign: 'right', fontWeight: 700 }}>
+                        ₹{it.totalPrice?.toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              {/* Tax Summary & Totals */}
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  borderTop: '2px solid #E5E7EB',
+                  paddingTop: '16px',
+                }}
+              >
+                <div style={{ width: '55%', fontSize: '11px', color: '#4B5563' }}>
+                  <div style={{ fontWeight: 700, color: '#811812', marginBottom: '4px' }}>
+                    Warranty & Terms of Sale:
+                  </div>
+                  <div>• Authentic solid aged timber inspected under kiln moisture testing.</div>
+                  <div>• Includes 5-Year Comprehensive Artisan Warranty covering structural integrity.</div>
+                  <div>• White-glove assembly and delivery covered under Varina Concierge Support.</div>
+                </div>
+
+                <div style={{ width: '40%' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: '12px' }}>
+                    <span style={{ color: '#4B5563' }}>Subtotal:</span>
+                    <span style={{ fontWeight: 600 }}>₹{invoiceOrder.subtotal?.toLocaleString('en-IN')}</span>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: '12px' }}>
+                    <span style={{ color: '#4B5563' }}>CGST (9%):</span>
+                    <span>₹{((invoiceOrder.taxAmount || invoiceOrder.subtotal * 0.18) / 2).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: '12px' }}>
+                    <span style={{ color: '#4B5563' }}>SGST (9%):</span>
+                    <span>₹{((invoiceOrder.taxAmount || invoiceOrder.subtotal * 0.18) / 2).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      borderTop: '2px solid #811812',
+                      marginTop: '8px',
+                      paddingTop: '8px',
+                      fontSize: '15px',
+                      fontWeight: 800,
+                      color: '#811812',
+                    }}
+                  >
+                    <span>Grand Total:</span>
+                    <span>₹{invoiceOrder.totalAmount?.toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Authorized Signatory */}
+              <div
+                style={{
+                  marginTop: '36px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'flex-end',
+                }}
+              >
+                <div style={{ fontSize: '11px', color: '#6B7280' }}>
+                  Electronic Computer Generated Tax Invoice.
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div
+                    style={{
+                      width: '120px',
+                      borderBottom: '1px solid #111827',
+                      marginBottom: '4px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      color: '#811812',
+                    }}
+                  >
+                    Varina Atelier
+                  </div>
+                  <div style={{ fontSize: '10px', color: '#4B5563', fontWeight: 600 }}>
+                    Authorized Signatory
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

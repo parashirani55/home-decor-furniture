@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Varina Furniture - Mobile App Live Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #121316;
+      color: #F8F6F2;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .card {
+      background: #181A20;
+      border: 1px solid #2B2F3A;
+      border-radius: 20px;
+      padding: 40px 32px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(184, 156, 125, 0.12);
+    }
+    .logo-container {
+      margin-bottom: 20px;
+    }
+    .logo-container img {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(184, 156, 125, 0.12);
+      color: #B89C7D;
+      border: 1px solid rgba(184, 156, 125, 0.3);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 24px;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    p.tagline {
+      color: #B89C7D;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    p.sub {
+      color: #8E95A2;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+    .qr-container {
+      background: #FFFFFF;
+      padding: 16px;
+      border-radius: 16px;
+      display: inline-block;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      border: 3px solid #B89C7D;
+    }
+    .qr-container img {
+      width: 230px;
+      height: 230px;
+      display: block;
+    }
+    .url-box {
+      background: #14161B;
+      border: 1px solid #2B2F3A;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: monospace;
+      color: #B89C7D;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      word-break: break-all;
+    }
+    .steps {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .steps h3 {
+      font-size: 12px;
+      color: #B89C7D;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #E2DFD8;
+    }
+    .step-num {
+      background: #14161B;
+      color: #B89C7D;
+      border: 1px solid #B89C7D;
+      font-weight: bold;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      margin-right: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .footer-info {
+      font-size: 11px;
+      color: #8E95A2;
+      line-height: 1.5;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-container">
+      <img src="/images/varina-logo-light.png" alt="Varina Furniture Since 1977">
+    </div>
+    <div class="badge">Atelier Mobile Suite</div>
+    <h1>Scan to Launch Mobile App</h1>
+    <p class="tagline">Since 1977 • Khad Pith Grass Market, Rajkot, Gujarat</p>
+    <p class="sub">Open the Expo Go app on your phone and point your camera here.</p>
+
+    <div class="qr-container">
+      <img id="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=exp://192.168.1.32:8081" alt="Expo Metro QR Code">
+    </div>
+
+    <div class="url-box" id="expo-url">exp://192.168.1.32:8081</div>
+
+    <div class="steps">
+      <h3>Quick Connection Instructions</h3>
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div>Ensure your mobile phone is connected to <strong>Eliteinfotec_4G</strong> Wi-Fi.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div>Open the <strong>Expo Go</strong> app on your Android or iOS device.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div>Tap <strong>Scan QR code</strong> (Android) or use your system Camera app (iOS) to launch.</div>
+      </div>
+    </div>
+
+    <div class="footer-info">
+      Varina Furniture • Solid Saagwood & Architectural Teak<br>
+      Rajkot, Gujarat • Direct Artisan Concierge: +91 76003 20003
+    </div>
+  </div>
+</body>
+</html>

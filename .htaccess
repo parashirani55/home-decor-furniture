@@ -1,0 +1,7 @@
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION BEGIN
+PassengerAppRoot "/home/eliteinf/shop.varinafurniture.in"
+PassengerBaseURI "/"
+PassengerNodejs "/home/eliteinf/nodevenv/shop.varinafurniture.in/20/bin/node"
+PassengerAppType node
+PassengerStartupFile server.js
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION END

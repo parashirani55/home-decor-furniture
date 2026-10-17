@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">storefront</string>
+    <string name="title_activity_main">storefront</string>
+    <string name="package_name">com.varina.storefront</string>
+    <string name="custom_url_scheme">com.varina.storefront</string>
+</resources>

@@ -36,3 +36,10 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+*.log
+varina-cpanel-deploy.zip
+deploy-package/
+*.sql
+.env.production
+.env
+

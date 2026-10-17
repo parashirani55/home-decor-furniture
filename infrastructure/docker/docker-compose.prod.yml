@@ -1,0 +1,81 @@
+version: '3.8'
+
+services:
+  # 1. MySQL 8 Database
+  db:
+    image: mysql:8.0
+    container_name: varina-mysql-prod
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-VarinaProdRoot2026!}
+      MYSQL_DATABASE: varina_furniture
+      MYSQL_USER: varina_admin
+      MYSQL_PASSWORD: ${DB_PASSWORD:-VarinaUserPassword2026!}
+    volumes:
+      - mysql_prod_data:/var/lib/mysql
+    ports:
+      - '3306:3306'
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. Central REST API
+  backend:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.backend
+    container_name: varina-backend-prod
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DATABASE_URL: mysql://varina_admin:${DB_PASSWORD:-VarinaUserPassword2026!}@db:3306/varina_furniture
+      JWT_SECRET: ${JWT_SECRET:-varina_prod_jwt_super_secret_key_2026}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-varina_prod_refresh_secret_key_2026}
+      CORS_ORIGIN: https://varinafurniture.in,https://www.varinafurniture.in,https://admin.varinafurniture.in
+    ports:
+      - '5000:5000'
+
+  # 3. Executive Administration Dashboard
+  admin:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.admin
+      args:
+        NEXT_PUBLIC_API_URL: https://api.varinafurniture.in
+    container_name: varina-admin-prod
+    restart: always
+    depends_on:
+      - backend
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      NEXT_PUBLIC_API_URL: https://api.varinafurniture.in
+    ports:
+      - '3001:3001'
+
+  # 4. Customer Luxury Storefront
+  storefront:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.storefront
+      args:
+        NEXT_PUBLIC_API_URL: https://api.varinafurniture.in
+    container_name: varina-storefront-prod
+    restart: always
+    depends_on:
+      - backend
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: https://api.varinafurniture.in
+    ports:
+      - '3000:3000'
+
+volumes:
+  mysql_prod_data:

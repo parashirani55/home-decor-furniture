@@ -1,0 +1,307 @@
+import { Request, Response } from 'express';
+import { prisma } from '../lib/prisma.js';
+
+export const calculateCheckout = async (req: Request, res: Response): Promise<void> => {
+  const { items, couponCode } = req.body;
+
+  if (!Array.isArray(items) || items.length === 0) {
+    res.status(400).json({ success: false, message: 'At least one item is required for checkout calculation.' });
+    return;
+  }
+
+  let subtotal = 0;
+  const verifiedItems = [];
+
+  for (const item of items) {
+    const pId = item.productId || item.id;
+    if (!pId) continue;
+
+    const product = await prisma.product.findUnique({
+      where: { id: pId },
+      include: {
+        variants: true,
+        images: { where: { isPrimary: true } },
+      },
+    });
+
+    if (!product) continue;
+
+    const variant = item.variantId
+      ? product.variants.find((v) => v.id === item.variantId)
+      : product.variants[0];
+    const discount = (product.salePrice && product.salePrice < product.basePrice)
+      ? (product.basePrice - product.salePrice)
+      : 0;
+    let unitPrice = product.salePrice || product.basePrice;
+    if (variant) {
+      if (variant.salePrice && variant.salePrice < variant.price) {
+        unitPrice = variant.salePrice;
+      } else if (discount > 0) {
+        unitPrice = Math.max(0, variant.price - discount);
+      } else {
+        unitPrice = variant.price;
+      }
+    }
+    const quantity = parseInt(String(item.quantity), 10) || 1;
+    const itemTotal = unitPrice * quantity;
+
+    subtotal += itemTotal;
+    verifiedItems.push({
+      productId: product.id,
+      variantId: variant?.id || null,
+      title: product.title,
+      variantTitle: variant?.title || 'Standard',
+      sku: variant?.sku || product.sku,
+      unitPrice,
+      quantity,
+      itemTotal,
+      image: variant?.imageUrl || product.images[0]?.url || '',
+    });
+  }
+
+  // Coupon evaluation
+  let discountAmount = 0;
+  let appliedCoupon: any = null;
+
+  if (couponCode) {
+    const coupon = await prisma.coupon.findUnique({
+      where: { code: String(couponCode).toUpperCase() },
+    });
+
+    if (coupon && coupon.isActive && new Date() <= coupon.validUntil && subtotal >= coupon.minOrderAmount) {
+      if (coupon.discountType === 'PERCENTAGE') {
+        discountAmount = (subtotal * coupon.discountValue) / 100;
+        if (coupon.maxDiscount && discountAmount > coupon.maxDiscount) {
+          discountAmount = coupon.maxDiscount;
+        }
+      } else {
+        discountAmount = coupon.discountValue;
+      }
+      appliedCoupon = {
+        code: coupon.code,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
+      };
+    }
+  }
+
+  const taxableAmount = Math.max(0, subtotal - discountAmount);
+  // No GST & Store Pickup Only (Zero Shipping)
+  const taxAmount = 0;
+  const shippingFee = 0;
+  const totalAmount = parseFloat(taxableAmount.toFixed(2));
+
+  res.json({
+    success: true,
+    data: {
+      items: verifiedItems,
+      subtotal,
+      discountAmount,
+      appliedCoupon,
+      taxAmount,
+      shippingFee,
+      totalAmount,
+      currency: 'INR',
+    },
+  });
+};
+
+export const placeOrder = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const userId = req.user?.id;
+    const {
+      customerName,
+      customerEmail,
+      customerPhone,
+      shippingAddress,
+      paymentMethod = 'TEST_PAY',
+      deliveryNotes,
+      includeAssembly = true,
+      items,
+      couponCode,
+    } = req.body;
+
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      res.status(400).json({ success: false, message: 'No items in order.' });
+      return;
+    }
+
+    if (!shippingAddress) {
+      res.status(400).json({ success: false, message: 'Shipping address is required.' });
+      return;
+    }
+
+    // Resolve or find customer user if guest
+    let orderUserId = userId;
+    if (!orderUserId) {
+      let guestUser = await prisma.user.findUnique({ where: { email: customerEmail } });
+      if (!guestUser) {
+        const guestRole = await prisma.role.findUnique({ where: { name: 'CUSTOMER' } });
+        guestUser = await prisma.user.create({
+          data: {
+            email: customerEmail || `guest_${Date.now()}@varinafurniture.in`,
+            passwordHash: 'GUEST_NO_LOGIN',
+            name: customerName || 'Valued Client',
+            phone: customerPhone,
+            roleId: guestRole!.id,
+          },
+        });
+      }
+      orderUserId = guestUser.id;
+    }
+
+    // Calculate totals server-side
+    let subtotal = 0;
+    const orderItemsData = [];
+
+    for (const item of items) {
+      const pId = item.productId || item.id;
+      if (!pId) continue;
+
+      const product = await prisma.product.findUnique({
+        where: { id: pId },
+        include: {
+          variants: true,
+        },
+      });
+
+      if (!product) continue;
+
+      const variant = item.variantId
+        ? product.variants.find((v) => v.id === item.variantId)
+        : product.variants[0];
+      const discount = (product.salePrice && product.salePrice < product.basePrice)
+        ? (product.basePrice - product.salePrice)
+        : 0;
+      let unitPrice = product.salePrice || product.basePrice;
+      if (variant) {
+        if (variant.salePrice && variant.salePrice < variant.price) {
+          unitPrice = variant.salePrice;
+        } else if (discount > 0) {
+          unitPrice = Math.max(0, variant.price - discount);
+        } else {
+          unitPrice = variant.price;
+        }
+      }
+      const quantity = parseInt(String(item.quantity), 10) || 1;
+      const totalPrice = unitPrice * quantity;
+      subtotal += totalPrice;
+
+      const itemData: any = {
+        productId: product.id,
+        title: product.title,
+        sku: variant?.sku || product.sku,
+        unitPrice,
+        quantity,
+        totalPrice,
+      };
+      if (variant?.id) {
+        itemData.variantId = variant.id;
+      }
+      orderItemsData.push(itemData);
+
+      // Update inventory stock if variant exists
+      if (variant) {
+        await prisma.productVariant.update({
+          where: { id: variant.id },
+          data: {
+            stockQuantity: {
+              decrement: Math.min(variant.stockQuantity, quantity),
+            },
+          },
+        });
+      }
+    }
+
+    // Coupon calculation
+    let discountAmount = 0;
+    let couponId: string | null = null;
+    if (couponCode) {
+      const coupon = await prisma.coupon.findUnique({
+        where: { code: String(couponCode).toUpperCase() },
+      });
+      if (coupon && coupon.isActive && subtotal >= coupon.minOrderAmount) {
+        couponId = coupon.id;
+        discountAmount =
+          coupon.discountType === 'PERCENTAGE'
+            ? Math.min((subtotal * coupon.discountValue) / 100, coupon.maxDiscount || Infinity)
+            : coupon.discountValue;
+
+        await prisma.coupon.update({
+          where: { id: coupon.id },
+          data: { timesUsed: { increment: 1 } },
+        });
+      }
+    }
+
+    const taxable = Math.max(0, subtotal - discountAmount);
+    // No GST & Store Pickup Only (Zero Shipping)
+    const taxAmount = 0;
+    const shippingFee = 0;
+    const totalAmount = parseFloat(taxable.toFixed(2));
+
+    const orderNumber = `VAR-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const order = await prisma.order.create({
+      data: {
+        orderNumber,
+        userId: orderUserId,
+        status: 'CONFIRMED',
+        subtotal,
+        discountAmount,
+        taxAmount,
+        shippingFee,
+        totalAmount,
+        currency: 'INR',
+        paymentMethod,
+        paymentStatus: paymentMethod === 'COD' ? 'PENDING' : 'PAID',
+        transactionId: `TXN_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`,
+        shippingAddress: typeof shippingAddress === 'string' ? shippingAddress : JSON.stringify(shippingAddress),
+        deliveryNotes,
+        includeAssembly,
+        couponId,
+        carrier: 'Varina White-Glove Fleet',
+        estimatedDelivery: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days estimated delivery
+        items: {
+          create: orderItemsData,
+        },
+        statusHistory: {
+          create: [
+            {
+              status: 'CONFIRMED',
+              comment: 'Order placed & payment verified via ' + paymentMethod,
+            },
+          ],
+        },
+        delivery: {
+          create: {
+            deliveryStaffName: 'To be assigned',
+            deliveryStaffPhone: 'Varina Logistics Dispatch',
+            status: 'ASSIGNED',
+            notes: 'Complimentary white-glove inspection scheduled on delivery.',
+          },
+        },
+      },
+      include: {
+        items: true,
+        delivery: true,
+      },
+    });
+
+    // Clear cart if user has a cart
+    if (userId) {
+      const cart = await prisma.cart.findFirst({ where: { userId } });
+      if (cart) {
+        await prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
+      }
+    }
+
+    res.status(201).json({
+      success: true,
+      message: 'Order created successfully!',
+      data: order,
+    });
+  } catch (error: any) {
+    res.status(400).json({ success: false, message: error.message || 'Checkout failed' });
+  }
+};
