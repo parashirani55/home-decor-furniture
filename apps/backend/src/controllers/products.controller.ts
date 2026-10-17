@@ -81,11 +81,19 @@ export const listProducts = async (req: Request, res: Response): Promise<void> =
     const totalReviews = p.reviews.length;
     const avgRating = totalReviews > 0 ? p.reviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews : 5.0;
     const primaryImage = p.images.find((img) => img.isPrimary)?.url || p.images[0]?.url || '';
-    const discount = (p.salePrice && p.salePrice < p.basePrice) ? (p.basePrice - p.salePrice) : 0;
-    const variants = p.variants.map((v) => ({
-      ...v,
-      salePrice: v.salePrice ?? (discount > 0 ? Math.max(0, v.price - discount) : null),
-    }));
+    const minVPrice = p.variants.length > 0 ? p.variants[0].price : p.basePrice;
+    const hasSale = Boolean(p.salePrice && p.salePrice < p.basePrice);
+
+    const variants = p.variants.map((v, idx) => {
+      const delta = idx === 0 ? 0 : Math.max(0, v.price - minVPrice);
+      const finalPrice = p.basePrice + delta;
+      const finalSale = hasSale ? ((p.salePrice as number) + delta) : null;
+      return {
+        ...v,
+        price: finalPrice,
+        salePrice: finalSale,
+      };
+    });
 
     return {
       id: p.id,
@@ -151,13 +159,19 @@ export const getProductByIdOrSlug = async (req: Request, res: Response): Promise
   const totalReviews = product.reviews.length;
   const avgRating = totalReviews > 0 ? product.reviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews : 5.0;
   const primaryImage = product.images.find((img) => img.isPrimary)?.url || product.images[0]?.url || '';
-  const discount = (product.salePrice && product.salePrice < product.basePrice)
-    ? (product.basePrice - product.salePrice)
-    : 0;
-  const variants = product.variants.map((v) => ({
-    ...v,
-    salePrice: v.salePrice ?? (discount > 0 ? Math.max(0, v.price - discount) : null),
-  }));
+  const minVPrice = product.variants.length > 0 ? product.variants[0].price : product.basePrice;
+  const hasSale = Boolean(product.salePrice && product.salePrice < product.basePrice);
+
+  const variants = product.variants.map((v, idx) => {
+    const delta = idx === 0 ? 0 : Math.max(0, v.price - minVPrice);
+    const finalPrice = product.basePrice + delta;
+    const finalSale = hasSale ? ((product.salePrice as number) + delta) : null;
+    return {
+      ...v,
+      price: finalPrice,
+      salePrice: finalSale,
+    };
+  });
 
   res.json({
     success: true,
@@ -363,14 +377,18 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     // 3. Synchronize Variants Price, Sale Price & Image
     const effectiveBase = data.basePrice !== undefined ? data.basePrice : existingProduct.basePrice;
     const effectiveSale = data.salePrice !== undefined ? data.salePrice : existingProduct.salePrice;
-    const discount = (effectiveSale && effectiveSale < effectiveBase) ? (effectiveBase - effectiveSale) : 0;
+    const hasSale = Boolean(effectiveSale !== null && effectiveSale !== undefined && effectiveSale < effectiveBase);
     const primaryImg = updates.images?.[0] || existingProduct.images[0]?.url || null;
 
     if (existingProduct.variants.length > 0) {
+      // Find minimum variant price as the base reference
+      const sortedVariants = [...existingProduct.variants].sort((a, b) => a.price - b.price);
+      const minVariantPrice = sortedVariants[0].price;
+
       for (const v of existingProduct.variants) {
-        const delta = v.price - existingProduct.basePrice;
-        const newPrice = delta === 0 ? effectiveBase : Math.max(0, effectiveBase + delta);
-        const newSalePrice = discount > 0 ? Math.max(0, newPrice - discount) : null;
+        const delta = Math.max(0, v.price - minVariantPrice);
+        const newPrice = delta === 0 ? effectiveBase : (effectiveBase + delta);
+        const newSalePrice = hasSale ? ((effectiveSale as number) + delta) : null;
 
         await prisma.productVariant.update({
           where: { id: v.id },
@@ -389,7 +407,7 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
           sku: `${data.sku || existingProduct.sku}-STD`,
           title: 'Standard',
           price: effectiveBase,
-          salePrice: discount > 0 ? effectiveSale : null,
+          salePrice: hasSale ? effectiveSale : null,
           stockQuantity: 10,
           imageUrl: primaryImg,
         },
@@ -425,10 +443,18 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     const avgRating = totalReviews > 0 ? fullProduct!.reviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews : 5.0;
     const primaryImage = fullProduct?.images.find((img) => img.isPrimary)?.url || fullProduct?.images[0]?.url || '';
 
-    const formattedVariants = (fullProduct?.variants || []).map((v) => ({
-      ...v,
-      salePrice: v.salePrice ?? (discount > 0 ? Math.max(0, v.price - discount) : null),
-    }));
+    const minV = fullProduct?.variants?.[0]?.price || fullProduct?.basePrice || 0;
+    const prodSale = fullProduct?.salePrice;
+    const hasProdSale = Boolean(prodSale && prodSale < (fullProduct?.basePrice || 0));
+
+    const formattedVariants = (fullProduct?.variants || []).map((v, idx) => {
+      const delta = idx === 0 ? 0 : Math.max(0, v.price - minV);
+      return {
+        ...v,
+        price: (fullProduct?.basePrice || 0) + delta,
+        salePrice: hasProdSale ? ((prodSale as number) + delta) : null,
+      };
+    });
 
     res.json({
       success: true,

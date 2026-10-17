@@ -96,33 +96,101 @@ export default function CustomQuotePage() {
               style={{
                 backgroundColor: '#F8F6F2',
                 border: '1px solid #B89C7D',
-                borderRadius: '12px',
-                padding: '48px 36px',
+                borderRadius: '16px',
+                padding: '52px 36px',
                 textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 8px 30px rgba(0,0,0,0.04)',
               }}
             >
-              <i className="fa-solid fa-circle-check" style={{ fontSize: '48px', color: '#2E6B4A', marginBottom: '16px', display: 'block' }}></i>
-              <h2 style={{ fontSize: '26px', color: '#14161B', marginBottom: '10px' }}>
-                Custom Furniture Inquiry Received
+              {/* Centered Check Mark Circular Emblem */}
+              <div
+                style={{
+                  width: '84px',
+                  height: '84px',
+                  borderRadius: '50%',
+                  backgroundColor: 'rgba(46, 107, 74, 0.12)',
+                  border: '2px solid #2E6B4A',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 24px auto',
+                  boxShadow: '0 4px 16px rgba(46, 107, 74, 0.18)',
+                }}
+              >
+                <i
+                  className="fa-solid fa-check"
+                  style={{
+                    fontSize: '40px',
+                    color: '#2E6B4A',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                ></i>
+              </div>
+
+              <span
+                style={{
+                  display: 'inline-block',
+                  backgroundColor: 'rgba(196, 164, 108, 0.15)',
+                  border: '1px solid rgba(196, 164, 108, 0.4)',
+                  color: '#811812',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  padding: '4px 14px',
+                  borderRadius: '20px',
+                  marginBottom: '12px',
+                }}
+              >
+                Inquiry Successfully Submitted
+              </span>
+
+              <h2 style={{ fontSize: '28px', color: '#14161B', fontWeight: 700, marginBottom: '10px', textAlign: 'center' }}>
+                Thank You for Your Custom Furniture Inquiry!
               </h2>
-              <p style={{ fontSize: '15px', color: '#717680', marginBottom: '20px' }}>
-                Inquiry Number:{' '}
-                <strong style={{ color: '#14161B' }}>#{submittedQuote.quoteNumber}</strong>
+
+              <p style={{ fontSize: '15px', color: '#717680', marginBottom: '18px', textAlign: 'center' }}>
+                Inquiry Reference Number:{' '}
+                <strong style={{ color: '#811812', fontSize: '16px', letterSpacing: '0.02em' }}>
+                  #{submittedQuote.quoteNumber}
+                </strong>
               </p>
-              <p style={{ fontSize: '14px', color: '#717680', maxWidth: '520px', margin: '0 auto 28px', lineHeight: 1.6 }}>
-                Our workshop team in Rajkot will review your dimensions and wood specifications. You will receive an official quotation within 24 working hours.
+
+              <p
+                style={{
+                  fontSize: '14px',
+                  color: '#717680',
+                  maxWidth: '540px',
+                  margin: '0 auto 30px auto',
+                  lineHeight: 1.65,
+                  textAlign: 'center',
+                }}
+              >
+                Our master artisans and workshop estimators in Rajkot will review your dimensions, room layout, and solid wood specifications. We will send you an official quotation within 24 working hours.
               </p>
-              <div style={{ display: 'flex', gap: '14px', justifyContent: 'center' }}>
+
+              <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
                 <a
-                  href={`https://wa.me/917600320003?text=${encodeURIComponent(`Hello Varina Furniture! I submitted custom quotation #${submittedQuote.quoteNumber} for ${roomType} (${dimensions}).`)}`}
+                  href={`https://wa.me/917600320003?text=${encodeURIComponent(`Namaste Varina Furniture! I submitted custom quotation #${submittedQuote.quoteNumber} for ${roomType} (${dimensions}). Please confirm receipt.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 24px', fontSize: '14px' }}
                 >
-                  <i className="fa-brands fa-whatsapp" style={{ color: '#25D366' }}></i> Fast-Track on WhatsApp
+                  <i className="fa-brands fa-whatsapp" style={{ color: '#25D366', fontSize: '18px' }}></i>
+                  <span>Fast-Track on WhatsApp</span>
                 </a>
-                <button onClick={() => setSubmittedQuote(null)} className="btn-secondary">
+                <button
+                  onClick={() => setSubmittedQuote(null)}
+                  className="btn-secondary"
+                  style={{ padding: '12px 24px', fontSize: '14px' }}
+                >
                   Submit Another Inquiry
                 </button>
               </div>

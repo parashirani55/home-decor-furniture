@@ -141,31 +141,33 @@ export default function ProductDetailPage() {
     );
   }
 
-  // Determine active sale & pricing
-  const productDiscount = (product.salePrice && product.salePrice < product.basePrice)
-    ? (product.basePrice - product.salePrice)
-    : 0;
+  // Determine active sale & pricing strictly adhering to backend product values
+  const hasProductSale = Boolean(product.salePrice && product.salePrice < product.basePrice);
+  const baseVariant = product.variants?.[0];
+  const isSelectedBase = !selectedVariant || selectedVariant.id === baseVariant?.id;
 
   let currentPrice: number = 0;
   let originalPrice: number | null = null;
 
-  if (selectedVariant) {
-    if (selectedVariant.salePrice && selectedVariant.salePrice < selectedVariant.price) {
-      currentPrice = selectedVariant.salePrice;
-      originalPrice = selectedVariant.price;
-    } else if (productDiscount > 0) {
-      currentPrice = Math.max(0, selectedVariant.price - productDiscount);
-      originalPrice = selectedVariant.price;
+  if (isSelectedBase) {
+    if (hasProductSale) {
+      currentPrice = product.salePrice!;
+      originalPrice = product.basePrice;
     } else {
-      currentPrice = selectedVariant.price;
+      currentPrice = product.basePrice || selectedVariant?.price || 0;
       originalPrice = null;
     }
   } else {
-    if (product.salePrice && product.salePrice < product.basePrice) {
-      currentPrice = product.salePrice;
-      originalPrice = product.basePrice;
+    // Upgraded variant
+    const variantUpgrade = Math.max(0, (selectedVariant.price || 0) - (baseVariant?.price || product.basePrice));
+    if (hasProductSale) {
+      currentPrice = product.salePrice! + variantUpgrade;
+      originalPrice = product.basePrice + variantUpgrade;
+    } else if (selectedVariant.salePrice && selectedVariant.salePrice < selectedVariant.price) {
+      currentPrice = selectedVariant.salePrice;
+      originalPrice = selectedVariant.price;
     } else {
-      currentPrice = product.salePrice || product.basePrice || 0;
+      currentPrice = selectedVariant.price;
       originalPrice = null;
     }
   }
@@ -304,10 +306,13 @@ export default function ProductDetailPage() {
                   </label>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                     {product.variants.map((v: any) => {
-                      const vEffectivePrice = v.salePrice && v.salePrice < v.price
-                        ? v.salePrice
-                        : (productDiscount > 0 ? Math.max(0, v.price - productDiscount) : v.price);
-                      const vHasSale = vEffectivePrice < v.price;
+                      const isVBase = v.id === baseVariant?.id;
+                      const vUpgrade = Math.max(0, (v.price || 0) - (baseVariant?.price || product.basePrice));
+                      const vEffectivePrice = isVBase
+                        ? (hasProductSale ? product.salePrice! : (product.basePrice || v.price))
+                        : (hasProductSale ? (product.salePrice! + vUpgrade) : (v.salePrice || v.price));
+                      const vOriginalPrice = hasProductSale ? (product.basePrice + vUpgrade) : (v.salePrice ? v.price : null);
+                      const vHasSale = Boolean(vOriginalPrice && vOriginalPrice > vEffectivePrice);
 
                       return (
                         <button
@@ -331,9 +336,9 @@ export default function ProductDetailPage() {
                         >
                           <span>{v.title}</span>
                           <span style={{ fontWeight: 700 }}>— ₹{vEffectivePrice.toLocaleString('en-IN')}</span>
-                          {vHasSale && (
+                          {vHasSale && vOriginalPrice && (
                             <span style={{ textDecoration: 'line-through', color: '#9CA3AF', fontSize: '11px' }}>
-                              ₹{v.price.toLocaleString('en-IN')}
+                              ₹{vOriginalPrice.toLocaleString('en-IN')}
                             </span>
                           )}
                         </button>
