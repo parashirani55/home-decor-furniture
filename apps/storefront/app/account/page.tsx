@@ -48,9 +48,39 @@ export default function AccountPage() {
   const [avatar, setAvatar] = useState<string>('');
   const [avatarPreview, setAvatarPreview] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
+  const [ordersRefreshing, setOrdersRefreshing] = useState(false);
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
+  const refreshOrders = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('varina_token') : null;
+    if (!token) return;
+    setOrdersRefreshing(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/orders?_t=${Date.now()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const ord = await res.json();
+        setOrders(ord.data || []);
+      }
+    } catch (e) {
+      console.error('Failed to refresh orders:', e);
+    } finally {
+      setOrdersRefreshing(false);
+    }
+  };
+
   useEffect(() => {
+    // Check if tab is specified in URL query
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      if (tabParam === 'orders' || tabParam === 'quotes' || tabParam === 'profile') {
+        setActiveTab(tabParam as any);
+      }
+    }
+
     async function loadAccountData() {
       try {
         const token = localStorage.getItem('varina_token');
@@ -957,12 +987,45 @@ export default function AccountPage() {
           {/* TAB 2: Orders */}
           {activeTab === 'orders' && (
             <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#1D2026', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <i className="fa-solid fa-box-open" style={{ color: '#811812' }}></i>
+                    <span>Store Pickup Orders ({orders.length})</span>
+                  </h2>
+                  <p style={{ fontSize: '13px', color: '#6B7280', margin: '4px 0 0' }}>
+                    Confirmed reservations for direct customer collection at our Rajkot workshop.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={refreshOrders}
+                  disabled={ordersRefreshing}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '8px 16px',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #D4CFC7',
+                    borderRadius: '6px',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    color: '#811812',
+                    cursor: ordersRefreshing ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  <i className={`fa-solid fa-arrows-rotate ${ordersRefreshing ? 'fa-spin' : ''}`}></i>
+                  <span>{ordersRefreshing ? 'Updating...' : 'Refresh Orders'}</span>
+                </button>
+              </div>
+
               {orders.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '60px 20px', backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E8E2D9' }}>
                   <i className="fa-solid fa-box-open" style={{ fontSize: '42px', color: '#811812', margin: '0 auto 16px', display: 'block' }}></i>
                   <h3 style={{ fontSize: '20px', color: '#1D2026', marginBottom: '8px', fontWeight: 700 }}>No Orders Recorded Yet</h3>
                   <p style={{ color: '#6B7280', marginBottom: '24px', fontSize: '14px' }}>
-                    All your store pickup orders from our Rajkot workshop will be listed here.
+                    All your store pickup reservations placed with your account will appear here.
                   </p>
                   <Link
                     href="/products"
@@ -992,35 +1055,72 @@ export default function AccountPage() {
                         boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #E8E2D9', paddingBottom: '16px', marginBottom: '16px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #E8E2D9', paddingBottom: '16px', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                         <div>
-                          <span style={{ fontSize: '16px', fontWeight: 700, color: '#1D2026' }}>
+                          <span style={{ fontSize: '17px', fontWeight: 700, color: '#1D2026' }}>
                             Order #{ord.orderNumber}
                           </span>
                           <span style={{ fontSize: '13px', color: '#8E95A2', marginLeft: '12px' }}>
                             {new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
                         </div>
-                        {getOrderStatusBadge(ord.status)}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span
+                            style={{
+                              backgroundColor: ord.paymentStatus === 'PAID' ? '#EDF7EE' : '#FEF3F2',
+                              color: ord.paymentStatus === 'PAID' ? '#1E6B37' : '#B42318',
+                              padding: '4px 8px',
+                              borderRadius: '4px',
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              textTransform: 'uppercase',
+                            }}
+                          >
+                            Payment: {ord.paymentStatus || 'PAID'}
+                          </span>
+                          {getOrderStatusBadge(ord.status)}
+                        </div>
                       </div>
 
+                      {/* Items */}
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '16px' }}>
                         {ord.items?.map((it: any) => (
-                          <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
+                          <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', alignItems: 'center' }}>
                             <span style={{ color: '#1D2026', fontWeight: 600 }}>
-                              {it.quantity}x {it.productTitle}
+                              {it.quantity}x {it.title || it.productTitle || 'Handcrafted Solid Wood Furniture'} {it.sku ? <span style={{ color: '#8E95A2', fontSize: '12px' }}>({it.sku})</span> : null}
                             </span>
                             <span style={{ color: '#1D2026', fontWeight: 700 }}>
-                              ₹{(it.price * it.quantity).toLocaleString('en-IN')}
+                              ₹{(it.totalPrice || (it.unitPrice || it.price || 0) * it.quantity).toLocaleString('en-IN')}
                             </span>
                           </div>
                         ))}
                       </div>
 
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #E8E2D9', paddingTop: '16px' }}>
-                        <span style={{ fontSize: '13px', color: '#6B7280' }}>
-                          Pickup Location: <strong>Rajkot Workshop (Free Store Pickup)</strong>
-                        </span>
+                      {/* Store Pickup Notice & WhatsApp Coordination */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #E8E2D9', paddingTop: '16px', flexWrap: 'wrap', gap: '12px' }}>
+                        <div>
+                          <div style={{ fontSize: '12px', color: '#6B7280' }}>
+                            Pickup Location: <strong style={{ color: '#811812' }}>Rajkot Workshop (Free Store Pickup)</strong>
+                          </div>
+                          <a
+                            href={`https://wa.me/917600320003?text=Namaste%20Varina%20Furniture%2C%20I%20am%20enquiring%20about%20my%20Order%20%23${ord.orderNumber}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              marginTop: '6px',
+                              fontSize: '12px',
+                              color: '#25D366',
+                              fontWeight: 700,
+                              textDecoration: 'none',
+                            }}
+                          >
+                            <i className="fa-brands fa-whatsapp"></i>
+                            <span>Coordinate Pickup on WhatsApp</span>
+                          </a>
+                        </div>
                         <span style={{ fontSize: '18px', fontWeight: 800, color: '#811812' }}>
                           Total: ₹{ord.totalAmount?.toLocaleString('en-IN')}
                         </span>

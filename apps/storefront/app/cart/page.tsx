@@ -279,14 +279,22 @@ export default function CartPage() {
                     </span>
                   </div>
 
-                  <Link
-                    href="/checkout"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const token = typeof window !== 'undefined' ? localStorage.getItem('varina_token') : null;
+                      if (!token) {
+                        router.push('/auth/login?redirect=/checkout');
+                      } else {
+                        router.push('/checkout');
+                      }
+                    }}
                     className="btn-primary"
-                    style={{ width: '100%', padding: '16px', fontSize: '14px', justifyContent: 'center' }}
+                    style={{ width: '100%', padding: '16px', fontSize: '14px', justifyContent: 'center', cursor: 'pointer' }}
                   >
                     <span>Proceed to Store Pickup Checkout</span>
                     <i className="fa-solid fa-arrow-right" style={{ marginLeft: '8px' }}></i>
-                  </Link>
+                  </button>
 
                   {/* WhatsApp Quick Chat Assistance */}
                   <a

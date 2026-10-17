@@ -31,6 +31,15 @@ export default function RegisterPage() {
   const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [redirectUrl, setRedirectUrl] = useState<string>('/account');
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const r = params.get('redirect');
+      if (r) setRedirectUrl(r);
+    }
+  }, []);
 
   // Handle Photo Upload
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -133,8 +142,8 @@ export default function RegisterPage() {
       window.dispatchEvent(new Event('authChanged'));
 
       setTimeout(() => {
-        router.push('/account');
-      }, 1500);
+        router.push(redirectUrl);
+      }, 1000);
     } catch (err: any) {
       setError(err.message || 'Registration failed. Please check details.');
       window.scrollTo({ top: 120, behavior: 'smooth' });
@@ -161,6 +170,17 @@ export default function RegisterPage() {
               Register with complete profile details, custom avatar photo, and workshop pickup preferences.
             </p>
           </div>
+
+          {/* Checkout Required Notice */}
+          {redirectUrl.includes('checkout') && (
+            <div style={{ backgroundColor: '#FDF2F1', border: '1.5px solid #811812', color: '#811812', padding: '16px 20px', borderRadius: '8px', marginBottom: '24px', display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+              <i className="fa-solid fa-lock" style={{ fontSize: '18px', color: '#811812', marginTop: '2px' }}></i>
+              <div style={{ flex: 1 }}>
+                <strong style={{ display: 'block', fontSize: '14px', marginBottom: '2px' }}>Account Required for Checkout</strong>
+                <span style={{ fontSize: '13px' }}>Please create your account to finalize your store pickup reservation. Your cart items are saved.</span>
+              </div>
+            </div>
+          )}
 
           {/* ALERT NOTIFICATIONS */}
           {error && (
@@ -450,7 +470,10 @@ export default function RegisterPage() {
 
           <div style={{ textAlign: 'center', marginTop: '24px', fontSize: '13px', color: '#6B7280' }}>
             Already registered?{' '}
-            <Link href="/auth/login" style={{ color: '#811812', fontWeight: 700 }}>
+            <Link
+              href={redirectUrl && redirectUrl !== '/account' ? `/auth/login?redirect=${encodeURIComponent(redirectUrl)}` : '/auth/login'}
+              style={{ color: '#811812', fontWeight: 700 }}
+            >
               Sign In Here
             </Link>
           </div>

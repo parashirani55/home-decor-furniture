@@ -7,10 +7,20 @@ export const listOrders = async (req: Request, res: Response): Promise<void> => 
   const { status, search, paymentStatus, page = '1', limit = '20' } = req.query;
 
   const where: any = {};
+  const andClauses: any[] = [];
 
   if (!isInternal) {
-    // Customers only see their own orders
-    where.userId = userId;
+    // Customers only see their own orders (matching their user ID or their registered email)
+    if (req.user?.email) {
+      andClauses.push({
+        OR: [
+          { userId },
+          { user: { email: req.user.email } },
+        ],
+      });
+    } else if (userId) {
+      andClauses.push({ userId });
+    }
   }
 
   if (status) {
@@ -23,16 +33,22 @@ export const listOrders = async (req: Request, res: Response): Promise<void> => 
 
   if (search) {
     const q = String(search);
-    where.OR = [
-      { orderNumber: { contains: q } },
-      { user: { name: { contains: q } } },
-      { user: { email: { contains: q } } },
-      { trackingNumber: { contains: q } },
-    ];
+    andClauses.push({
+      OR: [
+        { orderNumber: { contains: q } },
+        { user: { name: { contains: q } } },
+        { user: { email: { contains: q } } },
+        { trackingNumber: { contains: q } },
+      ],
+    });
+  }
+
+  if (andClauses.length > 0) {
+    where.AND = andClauses;
   }
 
   const pageNum = parseInt(String(page), 10) || 1;
-  const take = parseInt(String(limit), 10) || 20;
+  const take = limit === 'all' ? 1000 : (parseInt(String(limit), 10) || 20);
   const skip = (pageNum - 1) * take;
 
   const total = await prisma.order.count({ where });
@@ -62,11 +78,27 @@ export const getOrderById = async (req: Request, res: Response): Promise<void> =
   const userId = req.user?.id;
   const isInternal = req.user?.roleName !== 'CUSTOMER';
 
-  const order = await prisma.order.findFirst({
-    where: {
+  const andClauses: any[] = [
+    {
       OR: [{ id }, { orderNumber: id }],
-      ...(!isInternal && userId ? { userId } : {}),
     },
+  ];
+
+  if (!isInternal && userId) {
+    if (req.user?.email) {
+      andClauses.push({
+        OR: [
+          { userId },
+          { user: { email: req.user.email } },
+        ],
+      });
+    } else {
+      andClauses.push({ userId });
+    }
+  }
+
+  const order = await prisma.order.findFirst({
+    where: { AND: andClauses },
     include: {
       user: {
         select: { id: true, name: true, email: true, phone: true },

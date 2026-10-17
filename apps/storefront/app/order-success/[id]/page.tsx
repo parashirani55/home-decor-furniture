@@ -162,7 +162,7 @@ export default function OrderSuccessPage() {
             )}
 
             <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link href="/account" className="btn-primary">
+              <Link href="/account?tab=orders" className="btn-primary">
                 View My Orders
               </Link>
               <Link href="/products" className="btn-outline">

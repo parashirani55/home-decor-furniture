@@ -15,6 +15,9 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [authChecking, setAuthChecking] = useState(true);
+
   // Form fields
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -29,6 +32,12 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     try {
+      const token = localStorage.getItem('varina_token');
+      if (!token) {
+        router.push('/auth/login?redirect=/checkout');
+        return;
+      }
+
       const stored = localStorage.getItem('varina_cart');
       if (stored) {
         const parsed = JSON.parse(stored);
@@ -48,12 +57,53 @@ export default function CheckoutPage() {
       const userStr = localStorage.getItem('varina_user');
       if (userStr) {
         const u = JSON.parse(userStr);
+        setCurrentUser(u);
         setFullName(u.name || '');
         setEmail(u.email || '');
         setPhone(u.phone || '');
       }
+
+      // Verify token with backend & fetch latest profile details
+      fetch(`${API_BASE}/api/v1/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((res) => {
+          if (res.status === 401) {
+            localStorage.removeItem('varina_token');
+            localStorage.removeItem('varina_user');
+            window.dispatchEvent(new Event('authChanged'));
+            router.push('/auth/login?redirect=/checkout');
+            return null;
+          }
+          return res.json();
+        })
+        .then((data) => {
+          if (data && data.success && data.data) {
+            const userData = data.data;
+            setCurrentUser(userData);
+            if (userData.name) setFullName(userData.name);
+            if (userData.email) setEmail(userData.email);
+            if (userData.phone) {
+              const raw = userData.phone.replace(/\D/g, '');
+              setPhone(raw.length >= 10 ? raw.slice(-10) : raw);
+            }
+            const addr = userData.addresses?.find((a: any) => a.isDefault) || userData.addresses?.[0];
+            if (addr) {
+              if (addr.street) setStreet(addr.street);
+              if (addr.landmark) setLandmark(addr.landmark);
+              if (addr.city) setCity(addr.city);
+              if (addr.state) setState(addr.state);
+              if (addr.postalCode) setPostalCode(addr.postalCode);
+            }
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          setAuthChecking(false);
+        });
     } catch (e) {
       console.error(e);
+      setAuthChecking(false);
     }
   }, [router]);
 
@@ -67,6 +117,12 @@ export default function CheckoutPage() {
     e.preventDefault();
     setError('');
     setLoading(true);
+
+    const token = typeof window !== 'undefined' ? localStorage.getItem('varina_token') : null;
+    if (!token) {
+      router.push('/auth/login?redirect=/checkout');
+      return;
+    }
 
     try {
       const orderPayload = {
@@ -94,9 +150,20 @@ export default function CheckoutPage() {
 
       const res = await fetch(`${API_BASE}/api/v1/checkout/place-order`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
         body: JSON.stringify(orderPayload),
       });
+
+      if (res.status === 401) {
+        localStorage.removeItem('varina_token');
+        localStorage.removeItem('varina_user');
+        window.dispatchEvent(new Event('authChanged'));
+        router.push('/auth/login?redirect=/checkout');
+        return;
+      }
 
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -164,6 +231,42 @@ export default function CheckoutPage() {
           {error && (
             <div style={{ backgroundColor: '#FDF2F2', border: '1px solid #F04438', color: '#9E3535', padding: '16px', borderRadius: '8px', marginBottom: '28px' }}>
               {error}
+            </div>
+          )}
+
+          {/* Logged-in Customer Identity Confirmation */}
+          {currentUser && (
+            <div style={{ backgroundColor: '#FDF2F1', border: '1.5px solid #E8D2A6', borderRadius: '10px', padding: '16px 20px', marginBottom: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#811812', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '15px' }}>
+                  {currentUser.name ? currentUser.name[0].toUpperCase() : 'V'}
+                </div>
+                <div>
+                  <div style={{ fontSize: '14px', fontWeight: 700, color: '#14161B' }}>
+                    Authenticated as: <span style={{ color: '#811812' }}>{currentUser.name}</span> ({currentUser.email})
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#6B7280', marginTop: '2px' }}>
+                    ✓ This order will be linked to your account and appear in your Orders tab immediately.
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <Link href="/account?tab=orders" style={{ fontSize: '13px', color: '#811812', fontWeight: 700, textDecoration: 'none' }}>
+                  My Orders Tab →
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem('varina_token');
+                    localStorage.removeItem('varina_user');
+                    window.dispatchEvent(new Event('authChanged'));
+                    router.push('/auth/login?redirect=/checkout');
+                  }}
+                  style={{ fontSize: '12px', color: '#6B7280', background: 'none', border: '1px solid #D4CFC7', padding: '5px 10px', borderRadius: '4px', cursor: 'pointer' }}
+                >
+                  Switch Account
+                </button>
+              </div>
             </div>
           )}
 

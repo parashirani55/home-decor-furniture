@@ -15,6 +15,15 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [redirectUrl, setRedirectUrl] = useState<string>('/account');
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const r = params.get('redirect');
+      if (r) setRedirectUrl(r);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,7 +53,7 @@ export default function LoginPage() {
         throw new Error(data.message || 'Invalid email or password.');
       }
 
-      setSuccessMsg('Sign in successful! Redirecting to your account...');
+      setSuccessMsg('Sign in successful! Redirecting...');
       localStorage.setItem('varina_token', data.data.token);
       localStorage.setItem('varina_user', JSON.stringify(data.data.user));
 
@@ -52,8 +61,8 @@ export default function LoginPage() {
       window.dispatchEvent(new Event('authChanged'));
 
       setTimeout(() => {
-        router.push('/account');
-      }, 900);
+        router.push(redirectUrl);
+      }, 700);
     } catch (err: any) {
       setError(err.message || 'Login failed. Please verify credentials.');
     } finally {
@@ -78,6 +87,17 @@ export default function LoginPage() {
               Access your orders, custom inquiries, and account details.
             </p>
           </div>
+
+          {/* Checkout Required Notice */}
+          {redirectUrl.includes('checkout') && (
+            <div style={{ backgroundColor: '#FDF2F1', border: '1.5px solid #811812', color: '#811812', padding: '14px 16px', borderRadius: '8px', marginBottom: '20px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+              <i className="fa-solid fa-lock" style={{ fontSize: '16px', color: '#811812', marginTop: '2px' }}></i>
+              <div style={{ flex: 1 }}>
+                <strong style={{ display: 'block', fontSize: '13px', marginBottom: '2px' }}>Sign In Required for Checkout</strong>
+                <span style={{ fontSize: '12px' }}>Please sign in to complete your store pickup reservation. Your cart items are saved.</span>
+              </div>
+            </div>
+          )}
 
           {/* Validation & Error Alert */}
           {error && (
@@ -165,7 +185,10 @@ export default function LoginPage() {
 
           <div style={{ textAlign: 'center', marginTop: '20px', fontSize: '13px', color: '#6B7280' }}>
             Need an account?{' '}
-            <Link href="/auth/register" style={{ color: '#811812', fontWeight: 700 }}>
+            <Link
+              href={redirectUrl && redirectUrl !== '/account' ? `/auth/register?redirect=${encodeURIComponent(redirectUrl)}` : '/auth/register'}
+              style={{ color: '#811812', fontWeight: 700 }}
+            >
               Create Account
             </Link>
           </div>
