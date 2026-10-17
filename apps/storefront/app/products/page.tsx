@@ -20,6 +20,7 @@ async function fetchProducts(searchParams: { [key: string]: string | undefined }
   try {
     const res = await fetch(`${API_BASE}/api/v1/products?${query.toString()}`, {
       cache: 'no-store',
+      signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return { data: [], total: 0 };
     return await res.json();
@@ -30,7 +31,10 @@ async function fetchProducts(searchParams: { [key: string]: string | undefined }
 
 async function fetchCategories() {
   try {
-    const res = await fetch(`${API_BASE}/api/v1/categories`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE}/api/v1/categories`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(3000),
+    });
     if (!res.ok) return [];
     const data = await res.json();
     return data.data || [];
