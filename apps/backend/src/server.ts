@@ -12,9 +12,12 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+const helmetFn: any = (helmet as any).default || helmet;
+const rateLimitFn: any = (rateLimit as any).default || (rateLimit as any).rateLimit || rateLimit;
+
 // Security Headers with Helmet
 app.use(
-  helmet({
+  helmetFn({
     crossOriginResourcePolicy: { policy: 'cross-origin' }, // Allows cross-origin image & asset embedding
     crossOriginEmbedderPolicy: false,
   })
@@ -52,7 +55,7 @@ app.use(
 );
 
 // General Rate Limiter (Protects against DDoS / traffic spikes)
-const generalLimiter = rateLimit({
+const generalLimiter = rateLimitFn({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 1000, // max 1000 requests per 15 mins per IP
   standardHeaders: true,
@@ -62,7 +65,7 @@ const generalLimiter = rateLimit({
 app.use('/api', generalLimiter);
 
 // Strict Rate Limiter for Authentication (Brute force protection)
-const authLimiter = rateLimit({
+const authLimiter = rateLimitFn({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 30, // max 30 login/register attempts per 15 mins
   standardHeaders: true,
