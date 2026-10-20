@@ -8,14 +8,14 @@ export default function Loading() {
         <div className={styles.glow} />
       </div>
 
-      {/* Logo */}
-      <div className={styles.logoWrapper}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img 
-          src="/images/varina-logo-light.png" 
-          alt="Varina Furniture Logo" 
-          className={styles.logoImage} 
-        />
+      {/* Direct Luxury Gold Spinner Preloader */}
+      <div className={styles.preloaderWrapper}>
+        <div className={styles.spinnerContainer}>
+          <div className={styles.spinnerOuter} />
+          <div className={styles.spinnerInner} />
+        </div>
+        <div className={styles.brandTitle}>VARINA</div>
+        <div className={styles.brandSubtitle}>LUXURY ATELIER • SINCE 1977</div>
       </div>
 
       {/* Progress Bar */}

@@ -1024,3 +1024,20 @@ nav::-webkit-scrollbar {
   }
 }
 
+/* Global Navigation Preloader Keyframes */
+@keyframes spinClockwise {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes spinCounterClockwise {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes fadeInPreloader {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+

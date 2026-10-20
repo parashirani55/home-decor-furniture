@@ -51,7 +51,9 @@ export const metadata: Metadata = {
   },
 };
 
+import { Suspense } from 'react';
 import MobileBottomNav from './components/MobileBottomNav';
+import NavigationPreloader from './components/NavigationPreloader';
 
 export default function RootLayout({
   children,
@@ -70,6 +72,9 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
       <body>
+        <Suspense fallback={null}>
+          <NavigationPreloader />
+        </Suspense>
         {children}
         <MobileBottomNav />
       </body>
