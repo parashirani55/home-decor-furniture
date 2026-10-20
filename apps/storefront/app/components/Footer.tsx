@@ -163,7 +163,7 @@ export default function Footer() {
         </div>
 
         {/* Copyright */}
-        <div className="container footer-copyright-row" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', marginTop: '42px', paddingTop: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#9B928B', flexWrap: 'wrap', gap: '12px' }}>
+        <div className="container footer-copyright-row" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#9B928B', flexWrap: 'wrap' }}>
           <div>
             © 2026 Varina Furniture. We Furnish Your Dream (Since 1977). All Rights Reserved.
           </div>

@@ -526,8 +526,9 @@ nav::-webkit-scrollbar {
   padding: 56px 20px 36px;
 }
 .footer-copyright-row {
-  margin-top: 42px;
-  padding-top: 22px;
+  margin-top: 20px;
+  padding-top: 14px;
+  gap: 10px;
 }
 
 /* Tablet & Mobile Media Queries */
@@ -607,8 +608,9 @@ nav::-webkit-scrollbar {
   }
 
   .footer-copyright-row {
-    margin-top: 16px !important;
-    padding-top: 12px !important;
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+    gap: 6px !important;
   }
 
   /* Compact Product Details on Mobile */
