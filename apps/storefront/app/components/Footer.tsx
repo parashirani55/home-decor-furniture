@@ -5,10 +5,10 @@ import Link from 'next/link';
 
 export default function Footer() {
   return (
-    <footer style={{ backgroundColor: '#171212', color: '#F7F5F0', marginTop: '80px', borderTop: '3px solid #811812' }}>
+    <footer className="site-footer" style={{ backgroundColor: '#171212', color: '#F7F5F0', borderTop: '3px solid #811812' }}>
       {/* Pillars of Luxury */}
-      <div style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', padding: '38px 20px', backgroundColor: '#1E1616' }}>
-        <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '26px' }}>
+      <div className="footer-pillars" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', backgroundColor: '#1E1616' }}>
+        <div className="container footer-pillars-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '26px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <div style={{ width: '46px', height: '46px', borderRadius: '10px', backgroundColor: '#811812', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 12px rgba(129, 24, 18, 0.35)' }}>
               <i className="fa-solid fa-award" style={{ color: '#FFFFFF', fontSize: '18px' }}></i>
@@ -52,7 +52,7 @@ export default function Footer() {
       </div>
 
       {/* Main Footer Links & Showroom Location */}
-      <div style={{ padding: '56px 20px 36px' }}>
+      <div className="footer-links-section" style={{ padding: '56px 20px 36px' }}>
         <div className="container footer-grid">
           {/* Brand Identity */}
           <div>
@@ -163,7 +163,7 @@ export default function Footer() {
         </div>
 
         {/* Copyright */}
-        <div className="container" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', marginTop: '42px', paddingTop: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#9B928B', flexWrap: 'wrap', gap: '12px' }}>
+        <div className="container footer-copyright-row" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', marginTop: '42px', paddingTop: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#9B928B', flexWrap: 'wrap', gap: '12px' }}>
           <div>
             © 2026 Varina Furniture. We Furnish Your Dream (Since 1977). All Rights Reserved.
           </div>

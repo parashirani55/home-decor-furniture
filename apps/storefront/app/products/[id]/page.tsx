@@ -193,10 +193,10 @@ export default function ProductDetailPage() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#FFFFFF' }}>
       <Navbar />
 
-      <main style={{ flex: 1, padding: '30px 0 80px' }}>
+      <main className="product-page-main" style={{ flex: 1, padding: '30px 0 80px' }}>
         <div className="container">
           {/* Breadcrumb - Normal font, text capitalize */}
-          <div style={{ fontSize: '13px', color: '#6B7280', marginBottom: '24px', textTransform: 'capitalize' }}>
+          <div className="product-breadcrumb" style={{ fontSize: '13px', color: '#6B7280', marginBottom: '24px', textTransform: 'capitalize' }}>
             <Link href="/">Home</Link> / <Link href="/products">Catalog</Link> /{' '}
             {product.category && <Link href={`/products?category=${product.category.slug}`}>{product.category.name} / </Link>}
             <span style={{ color: '#1D2026', fontWeight: 600 }}>{product.title}</span>
@@ -703,7 +703,7 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Assurances List with Proper Spacing & Icons */}
-              <div style={{ borderTop: '1px solid #E8E2D9', paddingTop: '22px', marginBottom: '40px', display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px', color: '#4B5563' }}>
+              <div className="product-detail-assurances" style={{ borderTop: '1px solid #E8E2D9', paddingTop: '22px', marginBottom: '40px', display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px', color: '#4B5563' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <i className="fa-solid fa-store" style={{ color: '#811812', fontSize: '15px', width: '18px' }}></i>
                   <span>Direct Self-Pickup at Rajkot Workshop (Zero Shipping Fees • Arrange Your Vehicle)</span>
@@ -719,7 +719,7 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Tabbed Specifications, Care & Reviews */}
-              <div style={{ borderTop: '1px solid #E8E2D9', paddingTop: '32px' }}>
+              <div className="product-detail-tabs-section" style={{ borderTop: '1px solid #E8E2D9', paddingTop: '32px' }}>
                 <div className="product-detail-tabs" style={{ display: 'flex', gap: '24px', borderBottom: '1px solid #E8E2D9', marginBottom: '28px', overflowX: 'auto', whiteSpace: 'nowrap' }}>
                   <button
                     onClick={() => setActiveTab('specs')}

@@ -515,6 +515,21 @@ nav::-webkit-scrollbar {
   display: none;
 }
 
+/* Base Footer Classes */
+.site-footer {
+  margin-top: 60px;
+}
+.footer-pillars {
+  padding: 38px 20px;
+}
+.footer-links-section {
+  padding: 56px 20px 36px;
+}
+.footer-copyright-row {
+  margin-top: 42px;
+  padding-top: 22px;
+}
+
 /* Tablet & Mobile Media Queries */
 @media (max-width: 992px) {
   .footer-grid {
@@ -566,10 +581,132 @@ nav::-webkit-scrollbar {
     padding-bottom: 64px;
   }
 
+  /* Compact Mobile Vertical Rhythm for Main & Content */
+  main,
+  .product-page-main {
+    padding-top: 14px !important;
+    padding-bottom: 24px !important;
+  }
+
+  /* Compact Footer on Mobile - Eliminates Huge White Gap Above Footer */
+  .site-footer {
+    margin-top: 20px !important;
+  }
+
+  .footer-pillars {
+    padding: 16px 12px !important;
+  }
+
+  .footer-pillars-grid {
+    gap: 12px !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .footer-links-section {
+    padding: 22px 14px 16px !important;
+  }
+
+  .footer-copyright-row {
+    margin-top: 16px !important;
+    padding-top: 12px !important;
+  }
+
+  /* Compact Product Details on Mobile */
+  .product-breadcrumb {
+    margin-bottom: 12px !important;
+  }
+
+  .product-detail-layout {
+    margin-bottom: 18px !important;
+    gap: 16px !important;
+  }
+
+  .product-detail-gallery {
+    margin-bottom: 0 !important;
+  }
+
+  .product-detail-main-img-box {
+    height: 300px !important;
+    margin-bottom: 8px !important;
+    border-radius: 10px !important;
+  }
+
+  .product-detail-assurances {
+    margin-bottom: 18px !important;
+    padding-top: 14px !important;
+    gap: 8px !important;
+  }
+
+  .product-detail-tabs-section {
+    padding-top: 16px !important;
+  }
+
+  .product-detail-tabs {
+    margin-bottom: 16px !important;
+    gap: 14px !important;
+  }
+
+  .product-custom-quote-banner {
+    margin-bottom: 16px !important;
+    padding: 12px 14px !important;
+  }
+
+  /* Compact Homepage Sections on Mobile */
+  .home-promise-section {
+    padding: 16px 0 !important;
+  }
+
+  .home-categories-section {
+    padding: 22px 0 16px !important;
+  }
+
+  .home-categories-section .categories-header-row {
+    margin-bottom: 16px !important;
+  }
+
+  .home-products-section {
+    padding: 22px 0 18px !important;
+  }
+
+  .home-products-section > .container > div:first-child {
+    margin-bottom: 20px !important;
+  }
+
+  .home-bespoke-section {
+    margin: 18px 0 !important;
+  }
+
+  .bespoke-container {
+    padding: 22px 14px !important;
+  }
+
+  .bespoke-title {
+    font-size: 24px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .bespoke-subtitle {
+    font-size: 13px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .bespoke-stats {
+    gap: 10px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .home-testimonials-section {
+    padding: 20px 0 16px !important;
+  }
+
+  .home-testimonials-section > .container > div:first-child {
+    margin-bottom: 18px !important;
+  }
+
   .hero-banner {
     height: auto !important;
-    min-height: 440px !important;
-    padding: 48px 0 40px !important;
+    min-height: 400px !important;
+    padding: 32px 0 24px !important;
   }
 
   .hero-title {
@@ -861,6 +998,11 @@ nav::-webkit-scrollbar {
 
 @media (max-width: 480px) {
   .promise-badges-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .footer-pillars-grid {
     grid-template-columns: 1fr !important;
     gap: 10px !important;
   }

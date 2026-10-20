@@ -147,7 +147,7 @@ export default async function HomePage() {
         </section>
 
         {/* PROMISE BADGES - GUJARAT CUSTOMERS & STORE PICKUP ONLY */}
-        <section style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8E2D9', padding: '32px 0' }}>
+        <section className="home-promise-section" style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8E2D9', padding: '32px 0' }}>
           <div className="container promise-badges-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '28px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#FDF2F1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -259,7 +259,7 @@ export default async function HomePage() {
         </section>
 
         {/* BESTSELLER PRODUCTS SECTION */}
-        <section style={{ padding: '70px 0', backgroundColor: '#FAF8F5', borderTop: '1px solid #E8E2D9' }}>
+        <section className="home-products-section" style={{ padding: '70px 0', backgroundColor: '#FAF8F5', borderTop: '1px solid #E8E2D9' }}>
           <div className="container">
             <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 48px' }}>
               <span style={{ fontSize: '12px', letterSpacing: '0.08em', textTransform: 'capitalize', color: '#811812', fontWeight: 700, display: 'block', marginBottom: '8px' }}>
@@ -290,6 +290,7 @@ export default async function HomePage() {
 
         {/* BESPOKE ATELIER SPOTLIGHT (PREMIUM #811812 GRADIENT PALETTE) */}
         <section
+          className="home-bespoke-section"
           style={{
             margin: '70px 0',
             background: 'linear-gradient(135deg, #1C1213 0%, #2A1416 50%, #170E0F 100%)',
@@ -365,7 +366,7 @@ export default async function HomePage() {
         </section>
 
         {/* CLIENT TESTIMONIALS (WARM ELEVATED LUXURY SURFACE) */}
-        <section style={{ padding: '50px 0 80px', backgroundColor: '#FAF8F5' }}>
+        <section className="home-testimonials-section" style={{ padding: '50px 0 80px', backgroundColor: '#FAF8F5' }}>
           <div className="container">
             <div style={{ textAlign: 'center', maxWidth: '600px', margin: '0 auto 46px' }}>
               <span style={{ fontSize: '12px', letterSpacing: '0.08em', textTransform: 'capitalize', color: '#811812', fontWeight: 700, display: 'block', marginBottom: '8px' }}>
