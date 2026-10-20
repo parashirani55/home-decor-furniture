@@ -141,15 +141,29 @@ export default function NavigationPreloader() {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              backgroundColor: 'rgba(26, 29, 36, 0.92)',
-              border: '1px solid rgba(196, 164, 108, 0.3)',
-              borderRadius: '16px',
-              padding: '24px 36px',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
+              backgroundColor: 'rgba(23, 20, 20, 0.94)',
+              border: '1px solid rgba(196, 164, 108, 0.35)',
+              borderRadius: '20px',
+              padding: '24px 34px',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(196, 164, 108, 0.15)',
             }}
           >
-            {/* Spinning Dual Ring */}
-            <div style={{ position: 'relative', width: '46px', height: '46px', marginBottom: '14px' }}>
+            {/* Official Brand Emblem */}
+            <div style={{ marginBottom: '12px', display: 'flex', justifyContent: 'center' }}>
+              <img
+                src="/images/varina-gold-emblem.png"
+                alt="Varina Furniture"
+                style={{
+                  width: '92px',
+                  height: 'auto',
+                  display: 'block',
+                  filter: 'drop-shadow(0 4px 16px rgba(196, 164, 108, 0.5))',
+                }}
+              />
+            </div>
+
+            {/* Spinning Dual Ring Accent */}
+            <div style={{ position: 'relative', width: '30px', height: '30px', marginBottom: '8px' }}>
               <div
                 style={{
                   position: 'absolute',
@@ -163,7 +177,7 @@ export default function NavigationPreloader() {
               <div
                 style={{
                   position: 'absolute',
-                  inset: '7px',
+                  inset: '5px',
                   border: '2px solid rgba(129, 24, 18, 0.25)',
                   borderBottomColor: '#811812',
                   borderRadius: '50%',
@@ -173,25 +187,12 @@ export default function NavigationPreloader() {
             </div>
             <div
               style={{
-                fontSize: '13px',
-                fontWeight: 800,
-                color: '#FAF8F5',
-                letterSpacing: '0.22em',
-                textTransform: 'uppercase',
-                marginLeft: '0.22em',
-              }}
-            >
-              VARINA
-            </div>
-            <div
-              style={{
                 fontSize: '9px',
                 color: '#C4A46C',
-                letterSpacing: '0.18em',
-                marginTop: '4px',
+                letterSpacing: '0.22em',
                 textTransform: 'uppercase',
                 fontWeight: 700,
-                marginLeft: '0.18em',
+                marginLeft: '0.22em',
               }}
             >
               Loading Atelier...

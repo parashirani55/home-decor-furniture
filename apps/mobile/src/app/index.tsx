@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { StyleSheet, View, Text, Animated, Dimensions, ActivityIndicator } from 'react-native';
+import { StyleSheet, View, Text, Animated, Dimensions, ActivityIndicator, Image } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 
@@ -79,13 +79,23 @@ export default function LoadingScreen() {
         />
       </View>
 
-      {/* Direct Luxury Preloader without blurry image */}
+      {/* Direct Luxury Preloader with Official Brand Emblem */}
       <View style={styles.preloaderBox}>
-        <View style={styles.spinnerWrapper}>
-          <ActivityIndicator size="large" color="#C4A46C" />
-        </View>
+        <Animated.View
+          style={[
+            styles.logoWrapper,
+            {
+              transform: [{ scale: glowScale }],
+            },
+          ]}
+        >
+          <Image
+            source={require('../../assets/images/varina-gold-emblem.png')}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
+        </Animated.View>
 
-        <Text style={styles.brandTitle}>VARINA</Text>
         <Text style={styles.brandSubtitle}>LUXURY ATELIER • SINCE 1977</Text>
 
         {/* Luxury Progress Bar */}
@@ -126,21 +136,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 10,
   },
-  spinnerWrapper: {
-    marginBottom: 20,
-    padding: 12,
-    backgroundColor: 'rgba(26, 29, 36, 0.65)',
-    borderRadius: 40,
-    borderWidth: 1,
-    borderColor: 'rgba(196, 164, 108, 0.25)',
+  logoWrapper: {
+    marginBottom: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  brandTitle: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#FAF8F5',
-    letterSpacing: 6,
-    marginLeft: 6,
-    textTransform: 'uppercase',
+  logoImage: {
+    width: 170,
+    height: 120,
   },
   brandSubtitle: {
     fontSize: 10,
@@ -148,7 +151,7 @@ const styles = StyleSheet.create({
     color: '#C4A46C',
     letterSpacing: 2.5,
     marginLeft: 2.5,
-    marginTop: 6,
+    marginTop: 4,
     textTransform: 'uppercase',
   },
   loaderContainer: {

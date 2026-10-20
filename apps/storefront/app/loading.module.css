@@ -38,30 +38,25 @@
 
 .spinnerContainer {
   position: relative;
-  width: 72px;
-  height: 72px;
-  margin-bottom: 24px;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
 }
 
-.spinnerOuter {
-  position: absolute;
-  inset: 0;
-  border: 2px solid rgba(196, 164, 108, 0.15);
-  border-top-color: #C4A46C;
-  border-right-color: #E2CFAC;
-  border-radius: 50%;
-  animation: spinClockwise 1s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
-  box-shadow: 0 0 16px rgba(196, 164, 108, 0.35);
+.brandEmblemWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
 }
 
-.spinnerInner {
-  position: absolute;
-  inset: 10px;
-  border: 2px solid rgba(129, 24, 18, 0.2);
-  border-bottom-color: #811812;
-  border-left-color: #A32018;
-  border-radius: 50%;
-  animation: spinCounterClockwise 1.4s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
+.brandEmblem {
+  width: 136px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 26px rgba(196, 164, 108, 0.5));
+  animation: emblemBreathe 2.4s ease-in-out infinite;
 }
 
 .brandTitle {
@@ -129,4 +124,15 @@
 @keyframes loadingSlide {
   0% { left: -45%; }
   100% { left: 100%; }
+}
+
+@keyframes emblemBreathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 8px 24px rgba(196, 164, 108, 0.4));
+  }
+  50% {
+    transform: scale(1.03);
+    filter: drop-shadow(0 12px 32px rgba(196, 164, 108, 0.7));
+  }
 }
