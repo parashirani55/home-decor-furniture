@@ -7,6 +7,7 @@ import Footer from '../components/Footer';
 
 export default function DownloadAppPage() {
   const [activeTab, setActiveTab] = useState<'app' | 'test'>('app');
+  const [qrMode, setQrMode] = useState<'apk' | 'expo'>('apk');
   const [downloading, setDownloading] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
 
@@ -175,19 +176,39 @@ export default function DownloadAppPage() {
             {activeTab === 'app' && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '44px', alignItems: 'center' }}>
                 <div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(61, 220, 132, 0.15)', border: '1px solid rgba(61, 220, 132, 0.4)', padding: '6px 14px', borderRadius: '9999px', marginBottom: '18px' }}>
-                    <i className="fa-brands fa-android" style={{ color: '#3DDC84', fontSize: '14px' }}></i>
-                    <span style={{ color: '#3DDC84', fontSize: '12px', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                      Android Edition • in.varinafurniture.app • v1.0.0
-                    </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '18px', marginBottom: '20px' }}>
+                    <div
+                      style={{
+                        width: '78px',
+                        height: '78px',
+                        borderRadius: '20px',
+                        overflow: 'hidden',
+                        boxShadow: '0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(196, 164, 108, 0.65)',
+                        flexShrink: 0,
+                        backgroundColor: '#171212',
+                      }}
+                    >
+                      <img
+                        src="/varina-app-icon.png"
+                        alt="Varina Furniture Official App Icon"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    </div>
+                    <div>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(61, 220, 132, 0.15)', border: '1px solid rgba(61, 220, 132, 0.4)', padding: '5px 12px', borderRadius: '9999px', marginBottom: '8px' }}>
+                        <i className="fa-brands fa-android" style={{ color: '#3DDC84', fontSize: '13px' }}></i>
+                        <span style={{ color: '#3DDC84', fontSize: '11px', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                          Android Edition • in.varinafurniture.app • v1.0.0
+                        </span>
+                      </div>
+                      <h1 style={{ fontSize: 'clamp(24px, 3.8vw, 38px)', fontWeight: 800, lineHeight: 1.15, margin: 0, color: '#FAF8F5' }}>
+                        Varina Furniture for Android
+                      </h1>
+                    </div>
                   </div>
 
-                  <h1 style={{ fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: 800, lineHeight: 1.15, marginBottom: '16px', color: '#FAF8F5' }}>
-                    Varina Furniture for Android
-                  </h1>
-
                   <p style={{ fontSize: '15px', color: '#D1C7BD', lineHeight: 1.6, marginBottom: '26px', maxWidth: '540px' }}>
-                    Run the actual Varina Furniture mobile application directly on your Android phone. Browse 285+ solid Saagwood collections, submit custom furniture quotations, and place Cash on Delivery workshop store pickup orders connected directly to the live cloud backend.
+                    Run the actual Varina Furniture mobile application directly on your Android phone with our brand-new 3D gold embossed icon and luxury dual-ring preloader. Browse 285+ solid Saagwood collections, submit custom furniture quotations, and place Cash on Delivery workshop store pickup orders connected directly to the live cloud backend.
                   </p>
 
                   {/* Primary Mobile Launch Actions */}
@@ -217,13 +238,38 @@ export default function DownloadAppPage() {
                     </button>
 
                     <a
+                      href="https://expo.dev/artifacts/eas/B03VMhlq2RYxsSoFFam2e6-1uIiP3Za5zDJrKLbUAxU.apk"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        backgroundColor: 'rgba(196, 164, 108, 0.15)',
+                        color: '#E5D3B3',
+                        padding: '16px 20px',
+                        borderRadius: '10px',
+                        fontSize: '14px',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        border: '1px solid rgba(196, 164, 108, 0.4)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        transition: 'all 0.2s ease',
+                      }}
+                      onMouseOver={(e) => (e.currentTarget.style.backgroundColor = 'rgba(196, 164, 108, 0.28)')}
+                      onMouseOut={(e) => (e.currentTarget.style.backgroundColor = 'rgba(196, 164, 108, 0.15)')}
+                    >
+                      <i className="fa-solid fa-cloud-arrow-down" style={{ color: '#C4A46C' }}></i>
+                      <span>Cloud CDN Mirror</span>
+                    </a>
+
+                    <a
                       href="#instructions"
                       style={{
                         backgroundColor: 'rgba(255, 255, 255, 0.08)',
                         color: '#FAF8F5',
-                        padding: '16px 22px',
+                        padding: '16px 20px',
                         borderRadius: '10px',
-                        fontSize: '15px',
+                        fontSize: '14px',
                         fontWeight: 600,
                         textDecoration: 'none',
                         border: '1px solid rgba(255, 255, 255, 0.18)',
@@ -290,45 +336,117 @@ export default function DownloadAppPage() {
                       border: '2px solid rgba(61, 220, 132, 0.4)',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '10px' }}>
                       <i className="fa-brands fa-android" style={{ color: '#3DDC84', fontSize: '20px' }}></i>
-                      <span style={{ fontSize: '14px', fontWeight: 800, color: '#171212' }}>Scan & Run Instantly on Mobile</span>
+                      <span style={{ fontSize: '14px', fontWeight: 800, color: '#171212' }}>Scan & Install on Mobile</span>
+                    </div>
+
+                    {/* Toggle QR Mode */}
+                    <div style={{ display: 'flex', background: '#F0ECE6', borderRadius: '8px', padding: '3px', marginBottom: '14px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setQrMode('apk')}
+                        style={{
+                          flex: 1,
+                          padding: '6px 10px',
+                          borderRadius: '6px',
+                          border: 'none',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          backgroundColor: qrMode === 'apk' ? '#811812' : 'transparent',
+                          color: qrMode === 'apk' ? '#FFFFFF' : '#6B7280',
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        Camera APK Scan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQrMode('expo')}
+                        style={{
+                          flex: 1,
+                          padding: '6px 10px',
+                          borderRadius: '6px',
+                          border: 'none',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          backgroundColor: qrMode === 'expo' ? '#811812' : 'transparent',
+                          color: qrMode === 'expo' ? '#FFFFFF' : '#6B7280',
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        Expo Go App
+                      </button>
                     </div>
 
                     <div style={{ padding: '12px', background: '#FAF8F5', borderRadius: '12px', border: '1px solid #E8E2D9', marginBottom: '14px' }}>
                       <img
-                        src="/expo-qr.png"
-                        alt="Scan QR code with Expo Go"
+                        src={qrMode === 'apk' ? '/apk-qr.png' : '/expo-qr.png'}
+                        alt={qrMode === 'apk' ? 'Scan to download APK' : 'Scan QR code with Expo Go'}
                         style={{ width: '220px', height: '220px', display: 'block', margin: '0 auto', objectFit: 'contain' }}
                       />
                     </div>
 
                     <div style={{ fontSize: '12px', color: '#4B5563', lineHeight: 1.5, marginBottom: '14px' }}>
-                      Open <strong>Expo Go</strong> on your Android phone and scan this QR code to launch Varina Furniture with live backend connectivity!
+                      {qrMode === 'apk' ? (
+                        <>
+                          Scan with your <strong>Android Camera</strong> to directly download and install <code>varina-furniture-v1.0.0.apk</code> directly on your device.
+                        </>
+                      ) : (
+                        <>
+                          Open <strong>Expo Go</strong> on your Android phone and scan this QR code to launch Varina Furniture with live backend connectivity!
+                        </>
+                      )}
                     </div>
 
-                    <a
-                      href="https://play.google.com/store/apps/details?id=host.exp.exponent"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '6px',
-                        backgroundColor: '#1E1616',
-                        color: '#FFFFFF',
-                        padding: '10px 16px',
-                        borderRadius: '8px',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        textDecoration: 'none',
-                        width: '100%',
-                      }}
-                    >
-                      <i className="fa-brands fa-google-play" style={{ color: '#3DDC84' }}></i>
-                      <span>Get Free Expo Go on Play Store</span>
-                    </a>
+                    {qrMode === 'apk' ? (
+                      <a
+                        href="/downloads/varina-furniture-v1.0.0.apk"
+                        download="varina-furniture-v1.0.0.apk"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '6px',
+                          backgroundColor: '#811812',
+                          color: '#FFFFFF',
+                          padding: '10px 16px',
+                          borderRadius: '8px',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          textDecoration: 'none',
+                          width: '100%',
+                        }}
+                      >
+                        <i className="fa-solid fa-download" style={{ color: '#3DDC84' }}></i>
+                        <span>Direct File Link (.apk)</span>
+                      </a>
+                    ) : (
+                      <a
+                        href="https://play.google.com/store/apps/details?id=host.exp.exponent"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '6px',
+                          backgroundColor: '#1E1616',
+                          color: '#FFFFFF',
+                          padding: '10px 16px',
+                          borderRadius: '8px',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          textDecoration: 'none',
+                          width: '100%',
+                        }}
+                      >
+                        <i className="fa-brands fa-google-play" style={{ color: '#3DDC84' }}></i>
+                        <span>Get Free Expo Go on Play Store</span>
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
