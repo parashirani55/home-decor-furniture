@@ -5,17 +5,24 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   ActivityIndicator,
   RefreshControl,
   Alert,
+  Modal,
+  BackHandler,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6, FontAwesome } from '@expo/vector-icons';
-import { useAppContext, API_BASE_URL } from '@/context/AppContext';
+import { useAppContext } from '@/context/AppContext';
+import { ordersApi } from '@/services/api';
+import BottomNavBar from '@/components/BottomNavBar';
+import { PrimaryButton, OutlineButton, SecondaryButton } from '@/components/ui/Button';
+import { sweetAlert } from '@/components/ui/SweetAlert';
 
 export default function OrdersScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user, token, setToken } = useAppContext();
 
   const [orders, setOrders] = useState<any[]>([]);
@@ -23,43 +30,35 @@ export default function OrdersScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<'ALL' | 'ACTIVE' | 'DELIVERED'>('ALL');
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/home');
+    }
+  };
+
+  useEffect(() => {
+    const onBack = () => {
+      handleBack();
+      return true;
+    };
+    const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
+    return () => sub.remove();
+  }, []);
+
+  // Invoice modal state
+  const [selectedInvoice, setSelectedInvoice] = useState<any | null>(null);
+  const [loadingInvoice, setLoadingInvoice] = useState(false);
+
   const fetchOrders = async () => {
     try {
-      let authToken = token;
-      // Auto-authenticate customer if token not cached
-      if (!authToken) {
-        try {
-          const authRes = await fetch(`${API_BASE_URL}/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              email: 'customer@example.com',
-              password: 'Customer@123456',
-            }),
-          });
-          const authData = await authRes.json();
-          if (authData.success && authData.data?.token) {
-            authToken = authData.data.token;
-            setToken(authToken);
-          }
-        } catch (authErr) {
-          console.log('Mobile login fallback', authErr);
-        }
-      }
-
-      if (authToken) {
-        const res = await fetch(`${API_BASE_URL}/orders`, {
-          headers: {
-            Authorization: `Bearer ${authToken}`,
-          },
-        });
-        const data = await res.json();
-        if (data.success && Array.isArray(data.data)) {
-          setOrders(data.data);
-          setLoading(false);
-          setRefreshing(false);
-          return;
-        }
+      const data = await ordersApi.getOrders();
+      if (Array.isArray(data)) {
+        setOrders(data);
+        setLoading(false);
+        setRefreshing(false);
+        return;
       }
 
       // Offline / fallback mock orders
@@ -67,7 +66,7 @@ export default function OrdersScreen() {
         {
           id: 'ord-fallback-1',
           orderNumber: 'VAR-2026-9041',
-          status: 'OUT_FOR_DELIVERY',
+          status: 'SHIPPED',
           paymentStatus: 'PAID',
           total: 145000,
           createdAt: new Date().toISOString(),
@@ -99,6 +98,46 @@ export default function OrdersScreen() {
     fetchOrders();
   };
 
+  const handleViewInvoice = async (order: any) => {
+    setLoadingInvoice(true);
+    try {
+      const invoiceData = await ordersApi.getOrderInvoice(order.id);
+      setSelectedInvoice(invoiceData);
+    } catch (e: any) {
+      // Create local invoice deed view if endpoint returns error
+      setSelectedInvoice({
+        orderNumber: order.orderNumber,
+        createdAt: order.createdAt,
+        seller: {
+          legalName: 'Varina Furniture Handcrafted Creations',
+          legalAddress: 'Plot 45-48, Sitapura Industrial Area, Phase III, Jaipur, Rajasthan - 302022',
+          gstin: '08AAACV1234F1Z0',
+          workshop: 'Opp. Shiv Krupa Weigh Bridge, Khad Pith Grass Market, Rajkot, Gujarat',
+        },
+        buyer: {
+          name: order.user?.name || user?.name || 'Valued Client',
+          phone: order.user?.phone || user?.phone || '',
+          email: order.user?.email || user?.email || '',
+        },
+        financials: {
+          subtotal: order.total || 0,
+          taxAmount: Math.round(((order.total || 0) * 18) / 118),
+          totalAmount: order.total || 0,
+        },
+        terms: [
+          'Certified solid wood crafted under strict artisan seasoning.',
+          'Store pickup completed or scheduled at Rajkot workshop (Gujarat).',
+          'No warranty is provided on the furniture products.',
+          'Six months of service support is provided within Rajkot.',
+          'After the included six-month service period, all service requests are chargeable.',
+          'Service support is strictly limited to Rajkot.',
+        ],
+      });
+    } finally {
+      setLoadingInvoice(false);
+    }
+  };
+
   const filteredOrders = orders.filter((o) => {
     if (filter === 'ACTIVE') {
       return ['PENDING_PAYMENT', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY'].includes(
@@ -114,33 +153,38 @@ export default function OrdersScreen() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'DELIVERED':
-        return { text: 'Delivered', bg: '#EDF7EE', color: '#1E6B37' };
+        return { text: 'Picked Up / Delivered', bg: '#EDF7EE', color: '#1E6B37' };
       case 'OUT_FOR_DELIVERY':
-        return { text: 'Out for White-Glove Delivery', bg: '#F8F4EE', color: '#B89C7D' };
+        return { text: 'Ready for White-Glove Pickup', bg: '#FDF2F1', color: '#811812' };
       case 'SHIPPED':
-        return { text: 'Ready for Pickup in Rajkot', bg: '#EFF8FF', color: '#175CD3' };
+        return { text: 'Ready at Rajkot Workshop', bg: '#EFF8FF', color: '#175CD3' };
       case 'PROCESSING':
         return { text: 'In Production at Workshop', bg: '#FDF2FA', color: '#C11574' };
       case 'CONFIRMED':
         return { text: 'Order Confirmed', bg: '#F4F3FF', color: '#5925DC' };
       default:
-        return { text: status.replace('_', ' '), bg: '#F2F4F7', color: '#344054' };
+        return { text: status ? status.replace('_', ' ') : 'Pending', bg: '#F2F4F7', color: '#344054' };
     }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={handleBack}
+          accessibilityRole="button"
+          accessibilityLabel="Back to Home"
+        >
           <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
         </TouchableOpacity>
-        <View>
-          <Text style={styles.headerTitle}>Order History</Text>
-          <Text style={styles.headerSubtitle}>Your Orders & Pickup Status</Text>
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <Text style={styles.headerTitle} numberOfLines={1}>Order History</Text>
+          <Text style={styles.headerSubtitle} numberOfLines={1}>Commissions & Pickup Tracking</Text>
         </View>
         <TouchableOpacity style={styles.refreshBtn} onPress={onRefresh}>
-          <FontAwesome6 name="rotate-right" size={16} color="#B89C7D" />
+          <FontAwesome6 name="rotate-right" size={15} color="#811812" />
         </TouchableOpacity>
       </View>
 
@@ -149,11 +193,20 @@ export default function OrdersScreen() {
         {(['ALL', 'ACTIVE', 'DELIVERED'] as const).map((tab) => (
           <TouchableOpacity
             key={tab}
-            style={[styles.tabBtn, filter === tab && styles.tabBtnActive]}
+            style={[
+              styles.tabBtn,
+              tab === 'ACTIVE' && styles.tabBtnActiveFlex,
+              filter === tab && styles.tabBtnActive,
+            ]}
             onPress={() => setFilter(tab)}
           >
-            <Text style={[styles.tabText, filter === tab && styles.tabTextActive]}>
-              {tab === 'ALL' ? 'All Orders' : tab === 'ACTIVE' ? 'In Transit' : 'Completed'}
+            <Text
+              style={[styles.tabText, filter === tab && styles.tabTextActive]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
+              {tab === 'ALL' ? 'All Orders' : tab === 'ACTIVE' ? 'Active / In Production' : 'Completed'}
             </Text>
           </TouchableOpacity>
         ))}
@@ -161,26 +214,30 @@ export default function OrdersScreen() {
 
       {loading ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#B89C7D" />
+          <ActivityIndicator size="large" color="#811812" />
           <Text style={styles.loadingText}>Retrieving your commissions...</Text>
         </View>
       ) : filteredOrders.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <FontAwesome6 name="box-open" size={54} color="#B89C7D" />
+          <FontAwesome6 name="box-open" size={54} color="#811812" />
           <Text style={styles.emptyTitle}>No Orders Found</Text>
           <Text style={styles.emptySubtitle}>
             You haven't placed any handcrafted furniture commissions in this category yet.
           </Text>
-          <TouchableOpacity style={styles.shopBtn} onPress={() => router.push('/home')}>
-            <Text style={styles.shopBtnText}>Explore Master Collection</Text>
-          </TouchableOpacity>
+          <PrimaryButton
+            title="Explore Master Collection"
+            onPress={() => router.push('/home')}
+            iconName="arrow-right"
+            iconType="fa6"
+            style={{ marginTop: 20 }}
+          />
         </View>
       ) : (
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#B89C7D']} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#811812']} />
           }
         >
           {filteredOrders.map((order) => {
@@ -188,8 +245,8 @@ export default function OrdersScreen() {
             return (
               <View key={order.id} style={styles.orderCard}>
                 <View style={styles.orderCardHeader}>
-                  <View>
-                    <Text style={styles.orderNumber}>{order.orderNumber}</Text>
+                  <View style={{ flex: 1, marginRight: 8, justifyContent: 'center' }}>
+                    <Text style={styles.orderNumber} numberOfLines={1}>{order.orderNumber}</Text>
                     <Text style={styles.orderDate}>
                       {new Date(order.createdAt).toLocaleDateString('en-IN', {
                         day: 'numeric',
@@ -198,22 +255,28 @@ export default function OrdersScreen() {
                       })}
                     </Text>
                   </View>
-                  <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
-                    <Text style={[styles.statusBadgeText, { color: badge.color }]}>
+                  <View style={[styles.statusBadge, { backgroundColor: badge.bg, flexShrink: 0 }]}>
+                    <Text
+                      style={[styles.statusBadgeText, { color: badge.color }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.88}
+                    >
                       {badge.text}
                     </Text>
                   </View>
                 </View>
 
+                {/* Gujarat Workshop Pickup Badge */}
+                <View style={styles.pickupTagRow}>
+                  <FontAwesome6 name="store" size={11} color="#811812" />
+                  <Text style={styles.pickupTagText}>Store Pickup Only: Rajkot Workshop (Gujarat)</Text>
+                </View>
+
                 {/* Progress Pipeline */}
                 <View style={styles.progressContainer}>
                   <View style={styles.progressStep}>
-                    <View
-                      style={[
-                        styles.stepDot,
-                        { backgroundColor: '#14161B' },
-                      ]}
-                    >
+                    <View style={[styles.stepDot, { backgroundColor: '#811812' }]}>
                       <FontAwesome6 name="check" size={10} color="#fff" />
                     </View>
                     <Text style={styles.stepLabel}>Confirmed</Text>
@@ -226,7 +289,7 @@ export default function OrdersScreen() {
                           ['PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(
                             order.status
                           )
-                            ? '#14161B'
+                            ? '#811812'
                             : '#E5E7EB',
                       },
                     ]}
@@ -240,7 +303,7 @@ export default function OrdersScreen() {
                             ['PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(
                               order.status
                             )
-                              ? '#14161B'
+                              ? '#811812'
                               : '#E5E7EB',
                         },
                       ]}
@@ -255,7 +318,7 @@ export default function OrdersScreen() {
                       {
                         backgroundColor:
                           ['SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status)
-                            ? '#14161B'
+                            ? '#811812'
                             : '#E5E7EB',
                       },
                     ]}
@@ -267,21 +330,21 @@ export default function OrdersScreen() {
                         {
                           backgroundColor:
                             ['SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status)
-                              ? '#14161B'
+                              ? '#811812'
                               : '#E5E7EB',
                         },
                       ]}
                     >
-                      <FontAwesome6 name="truck" size={9} color="#fff" />
+                      <FontAwesome6 name="store" size={9} color="#fff" />
                     </View>
-                    <Text style={styles.stepLabel}>Transit</Text>
+                    <Text style={styles.stepLabel}>Workshop</Text>
                   </View>
                   <View
                     style={[
                       styles.stepLine,
                       {
                         backgroundColor:
-                          order.status === 'DELIVERED' ? '#14161B' : '#E5E7EB',
+                          order.status === 'DELIVERED' ? '#811812' : '#E5E7EB',
                       },
                     ]}
                   />
@@ -291,13 +354,13 @@ export default function OrdersScreen() {
                         styles.stepDot,
                         {
                           backgroundColor:
-                            order.status === 'DELIVERED' ? '#247A50' : '#E5E7EB',
+                            order.status === 'DELIVERED' ? '#1E6B37' : '#E5E7EB',
                         },
                       ]}
                     >
                       <FontAwesome6 name="house" size={9} color="#fff" />
                     </View>
-                    <Text style={styles.stepLabel}>Delivered</Text>
+                    <Text style={styles.stepLabel}>Completed</Text>
                   </View>
                 </View>
 
@@ -306,12 +369,14 @@ export default function OrdersScreen() {
                   {order.items?.map((item: any, idx: number) => (
                     <View key={item.id || idx} style={styles.itemRow}>
                       <View style={styles.itemBullet} />
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.itemTitle}>{item.productTitle}</Text>
+                      <View style={{ flex: 1, marginRight: 8 }}>
+                        <Text style={styles.itemTitle} numberOfLines={2} ellipsizeMode="tail">
+                          {item.productTitle || item.title}
+                        </Text>
                         <Text style={styles.itemMeta}>Qty: {item.quantity}</Text>
                       </View>
-                      <Text style={styles.itemPrice}>
-                        ₹{item.price?.toLocaleString('en-IN')}
+                      <Text style={[styles.itemPrice, { flexShrink: 0 }]}>
+                        ₹{(item.totalPrice || item.price || 0).toLocaleString('en-IN')}
                       </Text>
                     </View>
                   ))}
@@ -320,52 +385,141 @@ export default function OrdersScreen() {
                 {/* Tracking & Total Footer */}
                 <View style={styles.cardFooter}>
                   <View>
-                    <Text style={styles.trackingLabel}>White Glove Consignment</Text>
+                    <Text style={styles.trackingLabel}>Consignment Reference</Text>
                     <Text style={styles.trackingVal}>
-                      {order.trackingNumber || 'VAR-WG-49102'}
+                      {order.trackingNumber || 'VAR-WG-RAJ-49102'}
                     </Text>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
                     <Text style={styles.totalLabel}>Total Valuation</Text>
                     <Text style={styles.totalValue}>
-                      ₹{order.total?.toLocaleString('en-IN')}
+                      ₹{(order.totalAmount || order.total || 0).toLocaleString('en-IN')}
                     </Text>
                   </View>
                 </View>
 
                 <View style={styles.actionRow}>
-                  <TouchableOpacity
-                    style={styles.conciergeBtn}
+                  <OutlineButton
+                    title="Help & Support"
+                    size="sm"
+                    iconName="comments"
+                    iconType="fa6"
+                    style={styles.cardActionBtn}
+                    textStyle={styles.cardActionBtnText}
                     onPress={() =>
-                      Alert.alert(
-                        'Varina Furniture Support',
+                      sweetAlert.info(
+                        'Varina Support (Rajkot)',
                         `Order ${order.orderNumber} Support (Rajkot, Gujarat)\n\n• Phone: +91 76003 20003\n• Email: varinafurniture@gmail.com\n• Workshop: Khad Pith Grass Market, Opp. Shiv Krupa Weigh Bridge, Bapu Nagar, Rajkot, Gujarat 360002`
                       )
                     }
-                  >
-                    <FontAwesome6 name="comments" size={14} color="#14161B" />
-                    <Text style={styles.conciergeBtnText}>Help & Support</Text>
-                  </TouchableOpacity>
+                  />
 
-                  <TouchableOpacity
-                    style={styles.detailsBtn}
-                    onPress={() =>
-                      Alert.alert(
-                        'Certificate & Invoice',
-                        `Invoice for ${order.orderNumber} is certified with Lifetime Solid Saagwood Guarantee.`
-                      )
-                    }
-                  >
-                    <FontAwesome6 name="file-lines" size={14} color="#fff" />
-                    <Text style={styles.detailsBtnText}>Warranty Deed</Text>
-                  </TouchableOpacity>
+                  <PrimaryButton
+                    title="Workshop Deed"
+                    size="sm"
+                    iconName="file-lines"
+                    iconType="fa6"
+                    style={styles.cardActionBtn}
+                    textStyle={styles.cardActionBtnText}
+                    onPress={() => handleViewInvoice(order)}
+                  />
                 </View>
               </View>
             );
           })}
         </ScrollView>
       )}
-    </SafeAreaView>
+
+      {/* Invoice / Workshop Deed Modal */}
+      <Modal visible={!!selectedInvoice} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={styles.invoiceBox}>
+            <View style={styles.invoiceHeader}>
+              <View>
+                <Text style={styles.invoiceTitle}>Official Workshop Deed & Invoice</Text>
+                <Text style={styles.invoiceSubtitle}>
+                  Order #{selectedInvoice?.orderNumber || 'VAR-INVOICE'}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={() => setSelectedInvoice(null)}>
+                <FontAwesome6 name="xmark" size={20} color="#14161B" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 380 }} showsVerticalScrollIndicator={false}>
+              {/* Manufacturer Header */}
+              <View style={styles.deedSection}>
+                <Text style={styles.deedHeading}>Crafted By:</Text>
+                <Text style={styles.deedValBold}>
+                  {selectedInvoice?.seller?.legalName || 'Varina Furniture Handcrafted Creations'}
+                </Text>
+                <Text style={styles.deedVal}>
+                  Workshop: Opp. Shiv Krupa Weigh Bridge, Khad Pith Grass Market, Bapu Nagar, Rajkot, Gujarat 360002
+                </Text>
+                <Text style={styles.deedVal}>
+                  GSTIN: {selectedInvoice?.seller?.gstin || '08AAACV1234F1Z0'}
+                </Text>
+              </View>
+
+              {/* Client Info */}
+              <View style={styles.deedSection}>
+                <Text style={styles.deedHeading}>Issued To:</Text>
+                <Text style={styles.deedValBold}>
+                  {selectedInvoice?.buyer?.name || user?.name || 'Valued Client'}
+                </Text>
+                <Text style={styles.deedVal}>{selectedInvoice?.buyer?.phone || user?.phone || ''}</Text>
+              </View>
+
+              {/* Total Summary */}
+              <View style={styles.deedSection}>
+                <View style={styles.invRow}>
+                  <Text style={styles.invLabel}>Subtotal Valuation</Text>
+                  <Text style={styles.invVal}>
+                    ₹{(selectedInvoice?.financials?.subtotal || 0).toLocaleString('en-IN')}
+                  </Text>
+                </View>
+                <View style={styles.invRow}>
+                  <Text style={styles.invLabel}>Workshop Pickup (Rajkot)</Text>
+                  <Text style={[styles.invVal, { color: '#25D366' }]}>FREE / ₹0</Text>
+                </View>
+                <View style={[styles.invRow, { borderTopWidth: 1, borderTopColor: '#E6E1D8', paddingTop: 6, marginTop: 4 }]}>
+                  <Text style={[styles.invLabel, { fontWeight: '700', color: '#14161B' }]}>Total Paid</Text>
+                  <Text style={[styles.invVal, { fontSize: 16, fontWeight: '800', color: '#811812' }]}>
+                    ₹{(selectedInvoice?.financials?.totalAmount || 0).toLocaleString('en-IN')}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Workshop Deed & Service Policy Terms */}
+              <View style={styles.deedTermsBox}>
+                <Text style={styles.deedTermsTitle}>Authenticity & Service Policy Terms:</Text>
+                {(selectedInvoice?.terms || [
+                  'Authentic certified solid wood crafted under strict artisanal seasoning.',
+                  'No warranty is provided on the furniture products.',
+                  'Six months of service support is provided within Rajkot.',
+                  'After the included six-month service period, all service requests are chargeable.',
+                  'Service support is strictly limited to Rajkot.',
+                ]).map((t: string, idx: number) => (
+                  <View key={idx} style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
+                    <Text style={{ color: '#811812', fontWeight: '800' }}>•</Text>
+                    <Text style={styles.deedTermsText}>{t}</Text>
+                  </View>
+                ))}
+              </View>
+            </ScrollView>
+
+            <SecondaryButton
+              title="Close Workshop Deed"
+              onPress={() => setSelectedInvoice(null)}
+              style={{ marginTop: 8 }}
+            />
+          </View>
+        </View>
+      </Modal>
+
+      {/* Universal Bottom Navigation */}
+      <BottomNavBar />
+    </View>
   );
 }
 
@@ -385,9 +539,9 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E6E1D8',
   },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#F8F6F2',
     alignItems: 'center',
     justifyContent: 'center',
@@ -400,42 +554,55 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     fontSize: 11,
-    color: '#B89C7D',
+    color: '#8E95A2',
     textAlign: 'center',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     fontWeight: '600',
+    marginTop: 1,
   },
   refreshBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F8F6F2',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#FDF2F1',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#811812',
   },
   tabContainer: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
     borderBottomColor: '#E6E1D8',
+    gap: 8,
+    alignItems: 'center',
   },
   tabBtn: {
     flex: 1,
+    minHeight: 38,
     paddingVertical: 8,
+    paddingHorizontal: 6,
     alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 20,
-    marginHorizontal: 4,
+    backgroundColor: '#F8F6F2',
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+  },
+  tabBtnActiveFlex: {
+    flex: 1.4,
   },
   tabBtnActive: {
-    backgroundColor: '#14161B',
+    backgroundColor: '#811812',
+    borderColor: '#811812',
   },
   tabText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
     color: '#717680',
+    textAlign: 'center',
   },
   tabTextActive: {
     color: '#fff',
@@ -449,9 +616,8 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 14,
-    fontSize: 14,
-    color: '#B89C7D',
-    fontStyle: 'italic',
+    fontSize: 13,
+    color: '#8E95A2',
   },
   emptyContainer: {
     flex: 1,
@@ -461,7 +627,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#14161B',
     marginTop: 16,
   },
@@ -475,15 +641,15 @@ const styles = StyleSheet.create({
   },
   shopBtn: {
     marginTop: 20,
-    backgroundColor: '#14161B',
+    backgroundColor: '#811812',
     paddingHorizontal: 22,
     paddingVertical: 12,
-    borderRadius: 24,
+    borderRadius: 8,
   },
   shopBtnText: {
     color: '#fff',
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: 13,
   },
   scrollContent: {
     padding: 16,
@@ -491,24 +657,25 @@ const styles = StyleSheet.create({
   },
   orderCard: {
     backgroundColor: '#fff',
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: '#E6E1D8',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
     elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
   },
   orderCardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    paddingBottom: 12,
+    alignItems: 'center',
+    paddingBottom: 10,
     borderBottomWidth: 1,
     borderBottomColor: '#F0ECE4',
+    gap: 8,
   },
   orderNumber: {
     fontSize: 15,
@@ -523,18 +690,38 @@ const styles = StyleSheet.create({
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 12,
+    borderRadius: 14,
+    minHeight: 26,
+    justifyContent: 'center',
+    alignItems: 'center',
+    maxWidth: '54%',
   },
   statusBadgeText: {
     fontSize: 11,
     fontWeight: '700',
+    textAlign: 'center',
+  },
+  pickupTagRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FDF2F1',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+    marginTop: 10,
+  },
+  pickupTagText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#811812',
   },
   progressContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginVertical: 16,
-    paddingHorizontal: 8,
+    marginVertical: 14,
+    paddingHorizontal: 6,
   },
   progressStep: {
     alignItems: 'center',
@@ -560,20 +747,20 @@ const styles = StyleSheet.create({
   },
   itemsList: {
     backgroundColor: '#F8F6F2',
-    borderRadius: 12,
+    borderRadius: 10,
     padding: 12,
     marginVertical: 4,
   },
   itemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 4,
+    paddingVertical: 3,
   },
   itemBullet: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#B89C7D',
+    backgroundColor: '#811812',
     marginRight: 10,
   },
   itemTitle: {
@@ -595,7 +782,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 12,
+    paddingTop: 10,
     marginTop: 8,
     borderTopWidth: 1,
     borderTopColor: '#F0ECE4',
@@ -620,12 +807,30 @@ const styles = StyleSheet.create({
   totalValue: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#811812',
   },
   actionRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: 14,
     gap: 10,
+    width: '100%',
+  },
+  cardActionBtn: {
+    flex: 1,
+    minWidth: 0,
+    height: 40,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardActionBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    textAlign: 'center',
   },
   conciergeBtn: {
     flex: 1,
@@ -633,8 +838,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 9,
+    borderRadius: 8,
     backgroundColor: '#F8F6F2',
     borderWidth: 1,
     borderColor: '#E6E1D8',
@@ -650,13 +855,115 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#14161B',
+    paddingVertical: 9,
+    borderRadius: 8,
+    backgroundColor: '#811812',
   },
   detailsBtnText: {
     fontSize: 12,
     fontWeight: '700',
     color: '#fff',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  invoiceBox: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 18,
+  },
+  invoiceHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E6E1D8',
+    paddingBottom: 10,
+  },
+  invoiceTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#14161B',
+  },
+  invoiceSubtitle: {
+    fontSize: 12,
+    color: '#811812',
+    fontWeight: '700',
+    marginTop: 2,
+  },
+  deedSection: {
+    marginBottom: 12,
+    backgroundColor: '#FAF9F6',
+    padding: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+  },
+  deedHeading: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#8E95A2',
+    textTransform: 'uppercase',
+    marginBottom: 3,
+  },
+  deedValBold: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#14161B',
+  },
+  deedVal: {
+    fontSize: 11,
+    color: '#717680',
+    marginTop: 1,
+  },
+  invRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 3,
+  },
+  invLabel: {
+    fontSize: 12,
+    color: '#717680',
+  },
+  invVal: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#14161B',
+  },
+  deedTermsBox: {
+    backgroundColor: '#FDF2F1',
+    borderRadius: 8,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#811812',
+    marginBottom: 14,
+  },
+  deedTermsTitle: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#811812',
+    marginBottom: 6,
+  },
+  deedTermsText: {
+    fontSize: 11,
+    color: '#4B5563',
+    lineHeight: 15,
+    flex: 1,
+  },
+  closeInvoiceBtn: {
+    backgroundColor: '#14161B',
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  closeInvoiceText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 13,
   },
 });

@@ -1,180 +1,359 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  TextInput,
+  BackHandler,
+} from 'react-native';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FontAwesome6 } from '@expo/vector-icons';
+import { useAppContext } from '@/context/AppContext';
+import { normalizeImageUrl } from '@/services/api';
+import BottomNavBar from '@/components/BottomNavBar';
+import { OutlineButton } from '@/components/ui/Button';
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+/**
+ * Deterministic, verified mapping between category titles/slugs and authentic catalog assets.
+ * Ensures that Sofas shows sofas, Dining Tables shows dining tables, etc.,
+ * regardless of array order or category additions.
+ */
+export function getCategoryFeatureImage(category: any): string {
+  const title = (category?.title || category?.name || '').toLowerCase();
+  const slug = (category?.slug || '').toLowerCase();
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
+  if (slug === 'sofas' || title.includes('sofa') || title.includes('sectional')) {
+    return normalizeImageUrl('/images/catalog/cat_sofas.jpg');
+  }
+  if (slug === 'dining-tables' || title.includes('dining table')) {
+    return normalizeImageUrl('/images/catalog/cat_dining-tables.jpg');
+  }
+  if (slug === 'dining-chairs' || title.includes('dining chair') || title.includes('dinning chair')) {
+    return normalizeImageUrl('/images/catalog/cat_dining-chairs.jpg');
+  }
+  if (slug === 'dining-sets' || title.includes('dining set') || title.includes('dinning set')) {
+    return normalizeImageUrl('/images/catalog/cat_dining-sets.jpg');
+  }
+  if (slug === 'jhullas' || title.includes('jhulla') || title.includes('swing')) {
+    return normalizeImageUrl('/images/catalog/cat_jhullas.jpg');
+  }
+  if (slug === 'center-tables' || title.includes('center') || title.includes('coffee')) {
+    return normalizeImageUrl('/images/catalog/cat_center-tables.jpg');
+  }
+  if (slug === 'benches' || title.includes('bench')) {
+    return normalizeImageUrl('/images/catalog/cat_benches.jpg');
+  }
+  if (slug === 'beds' || title.includes('bed')) {
+    return normalizeImageUrl('/images/catalog/cat_beds.jpg');
+  }
+  if (slug === 'wardrobes' || title.includes('wardrobe') || title.includes('storage')) {
+    return normalizeImageUrl('/images/catalog/cat_wardrobes.jpg');
+  }
+  if (slug === 'custom-furniture' || title.includes('custom')) {
+    return normalizeImageUrl('/images/catalog/cat_custom-furniture.jpg');
+  }
+
+  if (category?.imageUrl && String(category.imageUrl).trim().length > 0) {
+    return normalizeImageUrl(category.imageUrl);
+  }
+  if (category?.image && String(category.image).trim().length > 0) {
+    return normalizeImageUrl(category.image);
+  }
+
+  return normalizeImageUrl('/images/catalog/cat_dining-tables.jpg');
+}
+
+export default function ExploreScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { categories, products } = useAppContext();
+  const [search, setSearch] = useState('');
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/home');
+    }
   };
-  const theme = useTheme();
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
-  });
+  useEffect(() => {
+    const onBack = () => {
+      handleBack();
+      return true;
+    };
+    const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
+    return () => sub.remove();
+  }, []);
+
+  const displayCategories = categories.filter(
+    (c: any) =>
+      c.title !== 'Custom Furniture' &&
+      c.id !== 'custom-furniture' &&
+      c.slug !== 'custom-furniture' &&
+      c.slug !== 'seating' &&
+      c.slug !== 'living-room' &&
+      (c.title.toLowerCase().includes(search.toLowerCase()) ||
+        c.slug?.toLowerCase().includes(search.toLowerCase()))
+  );
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
+    <View style={styles.container}>
+      {/* Top Header */}
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={handleBack}
+          accessibilityRole="button"
+          accessibilityLabel="Back to Home"
+        >
+          <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
+        </TouchableOpacity>
+        <View style={{ flex: 1, marginHorizontal: 10 }}>
+          <Text style={styles.headerTitle} numberOfLines={1}>Explore Categories</Text>
+          <Text style={styles.headerSubtitle} numberOfLines={1}>Artisanal Solid Saagwood Collections</Text>
+        </View>
+        <OutlineButton
+          title="Custom Enquiry"
+          size="sm"
+          iconName="wand-magic-sparkles"
+          iconType="fa6"
+          onPress={() => router.push('/custom-quote' as any)}
+        />
+      </View>
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
+      {/* Search Input */}
+      <View style={styles.searchWrap}>
+        <FontAwesome6 name="magnifying-glass" size={14} color="#8E95A2" style={{ marginRight: 8 }} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Filter furniture categories..."
+          placeholderTextColor="#A0A6B2"
+          value={search}
+          onChangeText={setSearch}
+        />
+        {search ? (
+          <TouchableOpacity onPress={() => setSearch('')}>
+            <FontAwesome6 name="xmark" size={14} color="#8E95A2" />
+          </TouchableOpacity>
+        ) : null}
+      </View>
 
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+      <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom + 80, 100) }]} showsVerticalScrollIndicator={false}>
+        {/* Gujarat Store Workshop Notice */}
+        <View style={styles.noticeBox}>
+          <FontAwesome6 name="store" size={14} color="#811812" />
+          <Text style={styles.noticeText}>
+            Direct Store Workshop Pickup available from Rajkot, Gujarat (Opp. Shiv Krupa Weigh Bridge).
+          </Text>
+        </View>
 
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
-          </Collapsible>
+        {/* Categories Grid */}
+        <View style={styles.grid}>
+          {displayCategories.map((cat: any) => {
+            const count =
+              cat.productCount ||
+              products.filter(
+                (p: any) =>
+                  p.categoryId === cat.id ||
+                  p.category?.toLowerCase() === cat.title?.toLowerCase()
+              ).length ||
+              12;
 
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+            const categoryImageUrl = getCategoryFeatureImage(cat);
 
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+            return (
+              <TouchableOpacity
+                key={cat.id || cat.slug}
+                style={styles.categoryCard}
+                onPress={() => router.push(`/category/${cat.id || cat.slug}` as any)}
+                activeOpacity={0.88}
+              >
+                {/* Contain Image Container */}
+                <View style={styles.imageWrapper}>
+                  <Image
+                    source={{ uri: categoryImageUrl }}
+                    style={styles.categoryImg}
+                    resizeMode="contain"
+                  />
+                  <View style={styles.artisanBadge}>
+                    <Text style={styles.artisanBadgeText}>SAAGWOOD</Text>
+                  </View>
+                </View>
 
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+                {/* Footer Bar */}
+                <View style={styles.cardFooter}>
+                  <View style={{ flex: 1, marginRight: 8 }}>
+                    <Text style={styles.catTitle} numberOfLines={1} ellipsizeMode="tail">{cat.title}</Text>
+                    <Text style={styles.catCount}>{count}+ Handcrafted Pieces</Text>
+                  </View>
+                  <View style={styles.arrowCircle}>
+                    <FontAwesome6 name="arrow-right" size={12} color="#FFFFFF" />
+                  </View>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </ScrollView>
+
+      {/* Universal Bottom Navigation */}
+      <BottomNavBar />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
   container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
+    flex: 1,
+    backgroundColor: '#F8F6F2',
   },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
-  },
-  centerText: {
-    textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
+  header: {
     flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E6E1D8',
+  },
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F8F6F2',
     justifyContent: 'center',
-    gap: Spacing.one,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
   },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#14161B',
   },
-  collapsibleContent: {
+  headerSubtitle: {
+    fontSize: 11,
+    color: '#8E95A2',
+    marginTop: 2,
+  },
+  searchWrap: {
+    flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 16,
+    marginTop: 12,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+    height: 42,
   },
-  imageTutorial: {
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    color: '#14161B',
+    paddingVertical: 0,
+    height: '100%',
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
+  scrollContent: {
+    padding: 16,
+    paddingBottom: 40,
+  },
+  noticeBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FDF2F1',
+    borderWidth: 1,
+    borderColor: '#811812',
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 16,
+  },
+  noticeText: {
+    flex: 1,
+    fontSize: 11,
+    color: '#811812',
+    fontWeight: '600',
+    lineHeight: 15,
+  },
+  grid: {
+    gap: 16,
+  },
+  categoryCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+    overflow: 'hidden',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+  },
+  imageWrapper: {
     width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
+    height: 155,
+    backgroundColor: '#F8F6F2',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+    padding: 8,
   },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
+  categoryImg: {
+    width: '100%',
+    height: '100%',
+  },
+  artisanBadge: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    backgroundColor: 'rgba(20, 22, 27, 0.75)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 4,
+  },
+  artisanBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  cardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#F0ECE4',
+  },
+  catTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#14161B',
+  },
+  catCount: {
+    fontSize: 11,
+    color: '#8E95A2',
+    marginTop: 2,
+    fontWeight: '600',
+  },
+  arrowCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#811812',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

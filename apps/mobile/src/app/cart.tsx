@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   View,
@@ -6,50 +6,73 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
-  SafeAreaView,
   TextInput,
   Alert,
   Linking,
+  BackHandler,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6, FontAwesome } from '@expo/vector-icons';
-import { useAppContext, API_BASE_URL } from '@/context/AppContext';
+import { useAppContext } from '@/context/AppContext';
+import { couponsApi } from '@/services/api';
+import BottomNavBar from '@/components/BottomNavBar';
+import { PrimaryButton, SecondaryButton, WhatsAppButton } from '@/components/ui/Button';
+import { sweetAlert } from '@/components/ui/SweetAlert';
 
 export default function CartScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { cart, updateQuantity, removeFromCart, cartSubtotal, cartCount } = useAppContext();
 
   const [couponCode, setCouponCode] = useState('');
   const [discount, setDiscount] = useState(0);
   const [couponMessage, setCouponMessage] = useState('');
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/home');
+    }
+  };
+
+  useEffect(() => {
+    const onBack = () => {
+      handleBack();
+      return true;
+    };
+    const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
+    return () => sub.remove();
+  }, []);
 
   const handleApplyCoupon = async () => {
     if (!couponCode.trim()) return;
 
+    setValidatingCoupon(true);
+
     try {
-      const res = await fetch(`${API_BASE_URL}/coupons/validate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: couponCode.trim(), cartTotal: cartSubtotal }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setDiscount(data.data.discountAmount);
-        setCouponMessage(`Applied ${data.data.code}: -₹${data.data.discountAmount.toLocaleString('en-IN')}`);
+      const couponData = await couponsApi.validateCoupon(couponCode.trim(), cartSubtotal);
+      if (couponData && couponData.discountAmount) {
+        setDiscount(couponData.discountAmount);
+        setCouponMessage(`Applied ${couponData.code}: -₹${couponData.discountAmount.toLocaleString('en-IN')}`);
+        await sweetAlert.success(
+          'Coupon Applied!',
+          `Code ${couponData.code} applied! You saved ₹${couponData.discountAmount.toLocaleString('en-IN')}.`
+        );
       } else {
-        Alert.alert('Coupon Error', data.message || 'Invalid coupon code');
+        throw new Error('Coupon not applicable for this cart amount.');
       }
-    } catch (e) {
-      if (couponCode.toUpperCase() === 'LUXURY10' && cartSubtotal >= 25000) {
-        const d = (cartSubtotal * 10) / 100;
-        setDiscount(d);
-        setCouponMessage(`Applied LUXURY10: -₹${d.toLocaleString('en-IN')}`);
-      } else if (couponCode.toUpperCase() === 'VARINAWELCOME' && cartSubtotal >= 20000) {
-        setDiscount(2500);
-        setCouponMessage('Applied VARINAWELCOME: -₹2,500');
-      } else {
-        Alert.alert('Coupon', 'Minimum spend not met or code invalid.');
-      }
+    } catch (e: any) {
+      setDiscount(0);
+      setCouponMessage('');
+      await sweetAlert.warning(
+        'Coupon Notice',
+        e.message || 'Invalid coupon code or minimum order requirement not met.'
+      );
+    } finally {
+      setValidatingCoupon(false);
     }
   };
 
@@ -58,30 +81,36 @@ export default function CartScreen() {
   const grandTotal = taxable;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
+        <TouchableOpacity onPress={handleBack} style={styles.backBtn}>
           <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Shopping Bag ({cartCount})</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>Shopping Bag ({cartCount})</Text>
         <View style={{ width: 40 }} />
       </View>
 
       {cart.length === 0 ? (
+        <>
         <View style={styles.emptyContainer}>
-          <FontAwesome6 name="bag-shopping" size={54} color="#B89C7D" />
+          <FontAwesome6 name="bag-shopping" size={54} color="#811812" />
           <Text style={styles.emptyTitle}>Your Shopping Bag is Empty</Text>
           <Text style={styles.emptySubtitle}>Explore our authentic solid Saagwood furniture</Text>
-          <TouchableOpacity style={styles.browseBtn} onPress={() => router.replace('/home')}>
-            <Text style={styles.browseBtnText}>Browse Furniture Catalog</Text>
-          </TouchableOpacity>
+          <PrimaryButton
+            title="Browse Furniture Catalog"
+            size="md"
+            onPress={() => router.replace('/home')}
+            style={{ marginTop: 8 }}
+          />
         </View>
+        <BottomNavBar />
+        </>
       ) : (
-        <ScrollView contentContainerStyle={{ paddingBottom: 130 }}>
+        <ScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom + 110, 140) }}>
           {/* Store Pickup Banner */}
           <View style={styles.perkBanner}>
-            <FontAwesome6 name="store" size={14} color="#B89C7D" />
+            <FontAwesome6 name="store" size={14} color="#811812" />
             <Text style={styles.perkText}>
               Direct Store Pickup from Rajkot Workshop (FREE / ₹0 Pickup Fee)
             </Text>
@@ -91,11 +120,11 @@ export default function CartScreen() {
           <View style={styles.itemsList}>
             {cart.map((item: any) => (
               <View key={item.id} style={styles.itemCard}>
-                <Image source={{ uri: item.image }} style={styles.itemImage} />
+                <Image source={{ uri: item.image }} style={styles.itemImage} resizeMode="contain" />
 
                 <View style={styles.itemDetails}>
                   <Text style={styles.itemTitle} numberOfLines={1}>{item.title}</Text>
-                  <Text style={styles.itemMaterial}>{item.material || 'Saagwood'} {item.size ? `• ${item.size}` : ''}</Text>
+                  <Text style={styles.itemMaterial}>{item.material || 'Solid Saagwood'}</Text>
                   <Text style={styles.itemPrice}>
                     ₹{(item.numericPrice || 10000).toLocaleString('en-IN')}
                   </Text>
@@ -132,15 +161,17 @@ export default function CartScreen() {
             <Text style={styles.sectionHeading}>Discount Coupon Code</Text>
             <View style={styles.couponRow}>
               <TextInput
-                placeholder="Try LUXURY10 or VARINAWELCOME"
+                placeholder="Enter coupon code"
                 value={couponCode}
                 onChangeText={setCouponCode}
                 autoCapitalize="characters"
                 style={styles.couponInput}
               />
-              <TouchableOpacity style={styles.applyBtn} onPress={handleApplyCoupon}>
-                <Text style={styles.applyBtnText}>Apply</Text>
-              </TouchableOpacity>
+              <SecondaryButton
+                title="Apply"
+                size="sm"
+                onPress={handleApplyCoupon}
+              />
             </View>
             {couponMessage ? <Text style={styles.couponSuccess}>{couponMessage}</Text> : null}
           </View>
@@ -173,44 +204,47 @@ export default function CartScreen() {
               <Text style={[styles.totalValue, { color: '#811812' }]}>₹{grandTotal.toLocaleString('en-IN')}</Text>
             </View>
 
+            {/* Warranty & Service Policy Notice */}
+            <View style={{ marginTop: 12, padding: 10, backgroundColor: '#FAF9F6', borderRadius: 8, borderWidth: 1, borderColor: '#E6E1D8' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                <FontAwesome6 name="shield-halved" size={12} color="#811812" />
+                <Text style={{ fontSize: 11, fontWeight: '700', color: '#14161B' }}>Service Policy Notice</Text>
+              </View>
+              <Text style={{ fontSize: 11, color: '#4B5563', lineHeight: 15 }}>
+                No warranty provided on products. 6 months service support provided within Rajkot; chargeable thereafter.
+              </Text>
+            </View>
+
             {/* WhatsApp Assistance Button */}
-            <TouchableOpacity
-              style={{
-                marginTop: 14,
-                flexDirection: 'row',
-                backgroundColor: '#25D366',
-                borderRadius: 8,
-                paddingVertical: 10,
-                paddingHorizontal: 14,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+            <WhatsAppButton
+              title="Inquire on WhatsApp (+91 76003 20003)"
+              size="md"
               onPress={() => Linking.openURL('https://wa.me/917600320003?text=Namaste%20Varina%20Furniture%2C%20I%20have%20an%20enquiry%20regarding%20store%20pickup%20at%20Rajkot%20workshop.')}
-            >
-              <FontAwesome name="whatsapp" size={17} color="#fff" style={{ marginRight: 8 }} />
-              <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Inquire on WhatsApp (+91 76003 20003)</Text>
-            </TouchableOpacity>
+              fullWidth
+              style={{ marginTop: 14 }}
+            />
           </View>
         </ScrollView>
       )}
 
       {/* Floating Bottom Checkout Bar */}
       {cart.length > 0 && (
-        <View style={styles.bottomBar}>
-          <View>
+        <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <View style={{ flex: 1, marginRight: 12 }}>
             <Text style={styles.barLabel}>Total Valuation</Text>
-            <Text style={[styles.barPrice, { color: '#811812' }]}>₹{grandTotal.toLocaleString('en-IN')}</Text>
+            <Text style={[styles.barPrice, { color: '#811812' }]} numberOfLines={1}>₹{grandTotal.toLocaleString('en-IN')}</Text>
           </View>
-          <TouchableOpacity
-            style={[styles.checkoutBtn, { backgroundColor: '#811812' }]}
+          <PrimaryButton
+            title="Store Pickup Checkout"
+            size="md"
+            iconName="arrow-right"
+            iconType="fa6"
+            iconPosition="right"
             onPress={() => router.push('/checkout' as any)}
-          >
-            <Text style={styles.checkoutBtnText}>Store Pickup Checkout</Text>
-            <FontAwesome6 name="arrow-right" size={13} color="#fff" />
-          </TouchableOpacity>
+          />
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -281,7 +315,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(184, 156, 125, 0.14)',
+    backgroundColor: '#FDF2F1',
     marginHorizontal: 16,
     marginTop: 16,
     marginBottom: 8,
@@ -289,7 +323,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(184, 156, 125, 0.35)',
+    borderColor: '#811812',
   },
   perkText: {
     fontSize: 12,
@@ -486,7 +520,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: '#B89C7D',
+    borderColor: '#811812',
   },
   checkoutBtnText: {
     color: '#FFFFFF',

@@ -1,61 +1,126 @@
-import React from 'react';
-import { StyleSheet, View, Text, FlatList, TouchableOpacity, Image, SafeAreaView, Dimensions, Alert } from 'react-native';
+import React, { useEffect } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  Image,
+  Dimensions,
+  Alert,
+  BackHandler,
+} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6, FontAwesome } from '@expo/vector-icons';
 import { CATEGORIES, PRODUCTS } from '@/constants/data';
 import { useAppContext } from '@/context/AppContext';
+import { PrimaryButton } from '@/components/ui/Button';
+import { sweetAlert } from '@/components/ui/SweetAlert';
 
 const { width } = Dimensions.get('window');
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
-  const { addToCart, isFavorite, toggleFavorite, cartCount, products: contextProducts } = useAppContext();
+  const insets = useSafeAreaInsets();
+  const {
+    addToCart,
+    isFavorite,
+    toggleFavorite,
+    cartCount,
+    products: contextProducts,
+    categories: contextCategories,
+  } = useAppContext();
 
-  const category = CATEGORIES.find(c => c.id === id);
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/explore');
+    }
+  };
+
+  useEffect(() => {
+    const onBack = () => {
+      handleBack();
+      return true;
+    };
+    const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
+    return () => sub.remove();
+  }, []);
+
+  const allCategories = contextCategories && contextCategories.length > 0 ? contextCategories : CATEGORIES;
+  const category =
+    allCategories.find((c: any) => c.id === id || c.slug === id) ||
+    CATEGORIES.find((c: any) => c.id === id);
+
   const allProducts = contextProducts && contextProducts.length > 0 ? contextProducts : PRODUCTS;
-  const categoryProducts = allProducts.filter((p: any) => p.categoryId === id);
+  const categoryProducts = allProducts.filter(
+    (p: any) =>
+      p.categoryId === id ||
+      (category && p.categoryId === category.id) ||
+      (category?.title && p.category?.toLowerCase() === category.title.toLowerCase())
+  );
 
-  if (!category) {
-    return (
-      <View style={styles.center}>
-        <Text style={{ color: '#14161B', fontSize: 16 }}>Collection not found</Text>
-      </View>
-    );
-  }
+  const categoryTitle = category?.title || 'Collection';
 
   const handleAddToCart = (product: any) => {
     addToCart(product);
-    Alert.alert("Success", `${product.title} added to your shopping bag!`);
+    sweetAlert.success('Added to Bag', `${product.title} added to your shopping bag!`);
   };
 
   const renderProduct = ({ item }: { item: any }) => (
-    <TouchableOpacity style={styles.productCard} onPress={() => router.push(`/product/${item.id}` as any)} activeOpacity={0.9}>
-      <Image source={{ uri: item.image }} style={styles.productImage} />
-      <TouchableOpacity style={styles.heartBtn} onPress={() => toggleFavorite(item.id)}>
-        <FontAwesome name={isFavorite(item.id) ? "heart" : "heart-o"} size={16} color={isFavorite(item.id) ? "#9E3535" : "#14161B"} />
-      </TouchableOpacity>
+    <TouchableOpacity
+      style={styles.productCard}
+      onPress={() => router.push(`/product/${item.id}` as any)}
+      activeOpacity={0.9}
+    >
+      <View style={styles.imageWrap}>
+        <Image source={{ uri: item.image }} style={styles.productImage} resizeMode="contain" />
+        <TouchableOpacity style={styles.heartBtn} onPress={() => toggleFavorite(item.id)}>
+          <FontAwesome
+            name={isFavorite(item.id) ? 'heart' : 'heart-o'}
+            size={16}
+            color={isFavorite(item.id) ? '#811812' : '#14161B'}
+          />
+        </TouchableOpacity>
+      </View>
       <View style={styles.productInfo}>
-        <Text style={styles.productTitle} numberOfLines={2}>{item.title}</Text>
-        <Text style={styles.productMaterial}>{item.material}</Text>
-        {item.size && <Text style={styles.productSize}>Size: {item.size}</Text>}
+        <Text style={styles.productTitle} numberOfLines={1} ellipsizeMode="tail">
+          {item.title}
+        </Text>
+        <Text style={styles.productMaterial} numberOfLines={1} ellipsizeMode="tail">{item.material || 'Solid Saagwood'}</Text>
+        <View style={styles.storePickupTag}>
+          <FontAwesome6 name="store" size={9} color="#811812" />
+          <Text style={styles.storePickupText} numberOfLines={1} ellipsizeMode="tail">Store Pickup (Rajkot)</Text>
+        </View>
         <View style={styles.productFooter}>
-          <Text style={styles.productPrice}>{item.price}</Text>
-          <TouchableOpacity style={styles.addBtn} onPress={() => handleAddToCart(item)}>
-            <FontAwesome6 name="plus" size={12} color="#fff" />
-          </TouchableOpacity>
+          <Text style={[styles.productPrice, { flexShrink: 0 }]}>{item.price}</Text>
+          <PrimaryButton
+            size="sm"
+            iconName="plus"
+            iconType="fa6"
+            onPress={() => handleAddToCart(item)}
+            style={{ width: 32, minHeight: 32, paddingHorizontal: 0, paddingVertical: 0 }}
+          />
         </View>
       </View>
     </TouchableOpacity>
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+    <View style={styles.container}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={handleBack}
+          accessibilityRole="button"
+          accessibilityLabel="Back to Categories"
+        >
           <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{category.title}</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>{categoryTitle}</Text>
         <TouchableOpacity style={styles.cartBtn} onPress={() => router.push('/cart' as any)}>
           <FontAwesome6 name="bag-shopping" size={18} color="#14161B" />
           {cartCount > 0 && (
@@ -68,15 +133,25 @@ export default function CategoryScreen() {
 
       <FlatList
         data={categoryProducts}
-        keyExtractor={item => item.id}
+        keyExtractor={(item) => item.id}
         renderItem={renderProduct}
         numColumns={2}
-        contentContainerStyle={styles.listContainer}
+        contentContainerStyle={[styles.listContainer, { paddingBottom: Math.max(insets.bottom + 30, 40) }]}
         columnWrapperStyle={styles.row}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={<Text style={styles.emptyText}>No products found in this category.</Text>}
+        ListEmptyComponent={
+          <View style={styles.emptyBox}>
+            <Text style={styles.emptyText}>No products currently found in this collection.</Text>
+            <PrimaryButton
+              title="Browse All Masterpieces"
+              size="md"
+              onPress={() => router.push('/home')}
+              style={{ marginTop: 14 }}
+            />
+          </View>
+        }
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -98,128 +173,140 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   backBtn: {
-    padding: 6,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F8F6F2',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '800',
     color: '#14161B',
   },
   cartBtn: {
-    padding: 6,
-    position: 'relative',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F8F6F2',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   badge: {
     position: 'absolute',
-    top: 0,
-    right: 0,
+    top: -2,
+    right: -2,
     minWidth: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#14161B',
-    borderWidth: 1,
-    borderColor: '#B89C7D',
-    justifyContent: 'center',
+    backgroundColor: '#811812',
     alignItems: 'center',
-    paddingHorizontal: 3,
+    justifyContent: 'center',
   },
   badgeText: {
-    color: '#B89C7D',
+    color: '#fff',
     fontSize: 9,
-    fontWeight: 'bold',
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#F8F6F2',
+    fontWeight: '800',
   },
   listContainer: {
-    padding: 15,
+    padding: 14,
+    paddingBottom: 40,
   },
   row: {
     justifyContent: 'space-between',
   },
   productCard: {
-    width: (width - 45) / 2,
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    marginBottom: 15,
-    padding: 10,
+    width: (width - 40) / 2,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    marginBottom: 14,
     borderWidth: 1,
     borderColor: '#E6E1D8',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
+    overflow: 'hidden',
+  },
+  imageWrap: {
+    position: 'relative',
+    height: 150,
+    backgroundColor: '#F8F6F2',
   },
   productImage: {
     width: '100%',
-    height: 130,
-    borderRadius: 10,
-    marginBottom: 10,
-    backgroundColor: '#F8F6F2',
+    height: '100%',
   },
   heartBtn: {
     position: 'absolute',
-    top: 16,
-    right: 16,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    top: 8,
+    right: 8,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255,255,255,0.9)',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
   },
   productInfo: {
-    flex: 1,
+    padding: 10,
   },
   productTitle: {
     fontSize: 13,
     fontWeight: '700',
     color: '#14161B',
-    marginBottom: 3,
   },
   productMaterial: {
     fontSize: 11,
     color: '#8E95A2',
-    marginBottom: 2,
+    marginTop: 2,
   },
-  productSize: {
-    fontSize: 11,
-    color: '#8E95A2',
-    marginBottom: 6,
+  storePickupTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
+  },
+  storePickupText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#811812',
   },
   productFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 'auto',
-    paddingTop: 4,
+    marginTop: 8,
   },
   productPrice: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#811812',
   },
   addBtn: {
     width: 28,
     height: 28,
-    borderRadius: 8,
-    backgroundColor: '#14161B',
+    borderRadius: 6,
+    backgroundColor: '#811812',
     justifyContent: 'center',
     alignItems: 'center',
   },
+  emptyBox: {
+    padding: 40,
+    alignItems: 'center',
+  },
   emptyText: {
+    fontSize: 13,
+    color: '#717680',
     textAlign: 'center',
-    marginTop: 50,
-    color: '#8E95A2',
-    fontSize: 15,
-  }
+  },
+  browseAllBtn: {
+    marginTop: 14,
+    backgroundColor: '#811812',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  browseAllText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 12,
+  },
 });

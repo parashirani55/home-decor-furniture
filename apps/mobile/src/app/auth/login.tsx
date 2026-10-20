@@ -1,0 +1,348 @@
+import React, { useState, useEffect } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  BackHandler,
+  Image,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FontAwesome6 } from '@expo/vector-icons';
+import { useAppContext } from '@/context/AppContext';
+import { PrimaryButton } from '@/components/ui/Button';
+import { sweetAlert } from '@/components/ui/SweetAlert';
+
+export default function LoginScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { login } = useAppContext();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/home');
+    }
+  };
+
+  useEffect(() => {
+    const onBack = () => {
+      handleBack();
+      return true;
+    };
+    const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
+    return () => sub.remove();
+  }, []);
+
+  const handleLogin = async () => {
+    if (!email.trim() || !password) {
+      setErrorMessage('Please enter both email and password.');
+      return;
+    }
+
+    setLoading(true);
+    setErrorMessage('');
+
+    try {
+      await login(email.trim(), password);
+      await sweetAlert.success('Welcome Back', 'Signed in successfully to Varina Furniture.');
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace('/account' as any);
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Invalid email or password. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1 }}
+      >
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollContent,
+            {
+              paddingTop: Math.max(insets.top + 8, 16),
+              paddingBottom: Math.max(insets.bottom + 20, 40),
+            },
+          ]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity onPress={handleBack} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back">
+              <FontAwesome6 name="arrow-left" size={17} color="#14161B" />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Sign In</Text>
+            <View style={{ width: 38 }} />
+          </View>
+
+          {/* Brand Logo */}
+          <View style={styles.brandContainer}>
+            <Image
+              source={require('../../../assets/varina-logo-dark.png')}
+              style={styles.brandLogo}
+              resizeMode="contain"
+            />
+            <Text style={styles.brandSubtitle}>
+              Rajkot Workshop • Solid Saagwood Heritage (Since 1977)
+            </Text>
+          </View>
+
+          {/* Form Card */}
+          <View style={styles.card}>
+            <Text style={styles.cardHeading}>Sign In to Your Account</Text>
+            <Text style={styles.cardSubheading}>
+              Track workshop orders, access custom quotations, and manage store pickups.
+            </Text>
+
+            {errorMessage ? (
+              <View style={styles.errorBox}>
+                <FontAwesome6 name="circle-exclamation" size={14} color="#811812" />
+                <Text style={styles.errorText}>{errorMessage}</Text>
+              </View>
+            ) : null}
+
+            {/* Email Field */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Email Address</Text>
+              <View style={styles.inputWrap}>
+                <FontAwesome6 name="envelope" size={15} color="#8E95A2" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="name@example.com"
+                  placeholderTextColor="#A0A6B2"
+                  value={email}
+                  onChangeText={(val) => {
+                    setEmail(val);
+                    if (errorMessage) setErrorMessage('');
+                  }}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                />
+              </View>
+            </View>
+
+            {/* Password Field */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Password</Text>
+              <View style={styles.inputWrap}>
+                <FontAwesome6 name="lock" size={15} color="#8E95A2" style={styles.inputIcon} />
+                <TextInput
+                  style={[styles.input, { paddingRight: 40 }]}
+                  placeholder="Enter your password"
+                  placeholderTextColor="#A0A6B2"
+                  value={password}
+                  onChangeText={(val) => {
+                    setPassword(val);
+                    if (errorMessage) setErrorMessage('');
+                  }}
+                  secureTextEntry={!showPassword}
+                />
+                <TouchableOpacity
+                  style={styles.eyeBtn}
+                  onPress={() => setShowPassword(!showPassword)}
+                >
+                  <FontAwesome6
+                    name={showPassword ? 'eye-slash' : 'eye'}
+                    size={14}
+                    color="#8E95A2"
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Submit Button */}
+            <PrimaryButton
+              title="Sign In"
+              onPress={handleLogin}
+              loading={loading}
+              disabled={loading}
+              iconName="arrow-right"
+              iconType="fa6"
+              style={{ width: '100%', marginTop: 8 }}
+            />
+
+            {/* Link to Register */}
+            <View style={styles.registerRow}>
+              <Text style={styles.registerText}>Don't have an account?</Text>
+              <TouchableOpacity onPress={() => router.push('/auth/register' as any)}>
+                <Text style={styles.registerLink}> Create Account</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F8F6F2',
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 40,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 14,
+  },
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#14161B',
+  },
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  brandContainer: {
+    alignItems: 'center',
+    marginTop: 10,
+    marginBottom: 24,
+  },
+  brandLogo: {
+    width: 170,
+    height: 50,
+    marginBottom: 6,
+  },
+  brandSubtitle: {
+    fontSize: 11,
+    color: '#8E95A2',
+    marginTop: 2,
+    textAlign: 'center',
+  },
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+  },
+  cardHeading: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#14161B',
+  },
+  cardSubheading: {
+    fontSize: 12,
+    color: '#717680',
+    marginTop: 4,
+    marginBottom: 16,
+    lineHeight: 18,
+  },
+  errorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FDF2F1',
+    borderWidth: 1,
+    borderColor: '#811812',
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 14,
+    gap: 8,
+  },
+  errorText: {
+    flex: 1,
+    fontSize: 12,
+    color: '#811812',
+    fontWeight: '600',
+  },
+  inputGroup: {
+    marginBottom: 14,
+  },
+  label: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#14161B',
+    marginBottom: 6,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
+  },
+  inputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#D4CFC7',
+    borderRadius: 8,
+    backgroundColor: '#FAF9F6',
+    paddingHorizontal: 12,
+  },
+  inputIcon: {
+    marginRight: 8,
+  },
+  input: {
+    flex: 1,
+    height: 44,
+    fontSize: 14,
+    color: '#14161B',
+  },
+  eyeBtn: {
+    padding: 8,
+  },
+  submitBtn: {
+    flexDirection: 'row',
+    backgroundColor: '#811812',
+    paddingVertical: 13,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  submitBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  registerRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 18,
+  },
+  registerText: {
+    fontSize: 13,
+    color: '#717680',
+  },
+  registerLink: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#811812',
+  },
+});

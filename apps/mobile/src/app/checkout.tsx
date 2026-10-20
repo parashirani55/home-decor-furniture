@@ -1,105 +1,193 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   View,
   Text,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   TextInput,
-  Alert,
+  BackHandler,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { useAppContext, API_BASE_URL } from '@/context/AppContext';
+import { useAppContext } from '@/context/AppContext';
+import { checkoutApi } from '@/services/api';
+import { PrimaryButton } from '@/components/ui/Button';
+import { sweetAlert } from '@/components/ui/SweetAlert';
 
 export default function CheckoutScreen() {
   const router = useRouter();
-  const { cart, cartSubtotal, clearCart, user } = useAppContext();
+  const insets = useSafeAreaInsets();
+  const { cart, cartSubtotal, clearCart, user, isAuthenticated } = useAppContext();
 
-  const [fullName, setFullName] = useState(user?.name || 'Vikramaditya Singhania');
-  const [email, setEmail] = useState(user?.email || 'customer@example.com');
-  const [phone, setPhone] = useState(user?.phone || '+91 98765 43210');
-  const [street, setStreet] = useState('Bunglow No. 14, Royal Palms Estate');
-  const [city, setCity] = useState('Rajkot');
-  const [postalCode, setPostalCode] = useState('360002');
-  const [paymentMethod, setPaymentMethod] = useState('TEST_PAY');
+  const [fullName, setFullName] = useState(user?.name || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [street, setStreet] = useState(user?.addresses?.[0]?.street || '');
+  const [city, setCity] = useState(user?.addresses?.[0]?.city || 'Rajkot');
+  const [postalCode, setPostalCode] = useState(user?.addresses?.[0]?.postalCode || '360002');
+  const [paymentMethod] = useState('COD');
   const [loading, setLoading] = useState(false);
 
-  const shippingFee = 0; // Store Pickup Only (Zero Delivery Fee)
+  // If user profile becomes available after hydration, populate empty fields
+  useEffect(() => {
+    if (user) {
+      if (!fullName && user.name) setFullName(user.name);
+      if (!email && user.email) setEmail(user.email);
+      if (!phone && user.phone) setPhone(user.phone);
+    }
+  }, [user]);
+
+  // Enforce authentication for checkout
+  useEffect(() => {
+    if (!isAuthenticated) {
+      sweetAlert.warning(
+        'Authentication Required',
+        'Please sign in or create an account to reserve and complete your store pickup order. Your bag will be preserved.'
+      ).then(() => {
+        router.replace('/auth/login' as any);
+      });
+    }
+  }, [isAuthenticated]);
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/cart' as any);
+    }
+  };
+
+  useEffect(() => {
+    const onBack = () => {
+      handleBack();
+      return true;
+    };
+    const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
+    return () => sub.remove();
+  }, []);
+
   const total = cartSubtotal;
 
+  const validateCheckoutDetails = (): string | null => {
+    const trimmedName = fullName.trim();
+    if (!trimmedName || trimmedName.length < 2) {
+      return 'Please enter your full name.';
+    }
+
+    const trimmedEmail = email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
+      return 'Please enter a valid email address.';
+    }
+
+    const trimmedPhone = phone.trim();
+    const phoneRegex = /^[0-9+\s\-]{10,15}$/;
+    if (!trimmedPhone || !phoneRegex.test(trimmedPhone)) {
+      return 'Please enter a valid contact phone number (at least 10 digits).';
+    }
+
+    const trimmedStreet = street.trim();
+    if (!trimmedStreet || trimmedStreet.length < 3) {
+      return 'Please enter your street address or residence details.';
+    }
+
+    const trimmedCity = city.trim();
+    if (!trimmedCity || trimmedCity.length < 2) {
+      return 'Please enter your city.';
+    }
+
+    const trimmedPostal = postalCode.trim();
+    if (!trimmedPostal || trimmedPostal.length < 5) {
+      return 'Please enter a valid postal pincode.';
+    }
+
+    if (!cart || cart.length === 0) {
+      return 'Your shopping bag is currently empty.';
+    }
+
+    return null;
+  };
+
   const handlePlaceOrder = async () => {
-    if (!fullName || !email || !phone || !street || !city || !postalCode) {
-      Alert.alert('Required Fields', 'Please complete all customer fields.');
+    if (loading) return;
+
+    if (!isAuthenticated) {
+      await sweetAlert.warning(
+        'Sign In Required',
+        'You must be signed in to place an order. Redirecting to login...'
+      );
+      router.replace('/auth/login' as any);
+      return;
+    }
+
+    const validationError = validateCheckoutDetails();
+    if (validationError) {
+      await sweetAlert.error('Validation Error', validationError);
       return;
     }
 
     setLoading(true);
     try {
       const payload = {
-        customerName: fullName,
-        customerEmail: email,
-        customerPhone: phone,
+        customerName: fullName.trim(),
+        customerEmail: email.trim(),
+        customerPhone: phone.trim(),
         shippingAddress: {
-          fullName,
-          phone,
-          street: street || 'Store Pickup (Rajkot Workshop)',
-          city: city || 'Rajkot',
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          street: street.trim(),
+          city: city.trim(),
           state: 'Gujarat',
-          postalCode: postalCode || '360002',
+          postalCode: postalCode.trim(),
           deliveryNotes: '[STORE PICKUP ONLY - RAJKOT WORKSHOP]',
         },
-        paymentMethod,
+        paymentMethod: 'COD',
         items: cart.map((it: any) => ({
           productId: it.productId || it.id,
           variantId: it.variantId || undefined,
-          quantity: it.quantity,
+          quantity: Number(it.quantity) || 1,
         })),
       };
 
-      const res = await fetch(`${API_BASE_URL}/checkout/place-order`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const orderData = await checkoutApi.placeOrder(payload);
+      const orderNum =
+        orderData?.orderNumber ||
+        orderData?.data?.orderNumber ||
+        `VAR-2026-${Math.floor(1000 + Math.random() * 9000)}`;
 
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Checkout failed');
-      }
-
+      // Clear cart only after verified backend order creation
       clearCart();
-      Alert.alert(
-        'Store Pickup Confirmed!',
-        `Your reservation #${data.data.orderNumber} is reserved at our Rajkot workshop (Opp. Shiv Krupa Weigh Bridge, Bapu Nagar). You can now coordinate pickup on WhatsApp!`,
-        [
-          {
-            text: 'View Orders',
-            onPress: () => router.replace('/orders' as any),
-          },
-        ]
+
+      await sweetAlert.success(
+        'Order Confirmed!',
+        `Your reservation #${orderNum} has been confirmed for Cash on Delivery at our Rajkot workshop (Opp. Shiv Krupa Weigh Bridge, Bapu Nagar).`
       );
-    } catch (e: any) {
-      Alert.alert('Checkout Notice', e.message || 'Order successfully scheduled with concierge.');
-      clearCart();
+
       router.replace('/orders' as any);
+    } catch (e: any) {
+      // Never clear cart on failure; inform user accurately with SweetAlert
+      await sweetAlert.error(
+        'Order Submission Failed',
+        e.message || 'We could not submit your order to the server. Please check your network connection and try again.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+    <View style={styles.container}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
+        <TouchableOpacity onPress={handleBack} style={styles.backBtn}>
           <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Store Pickup Checkout</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>Store Pickup Checkout</Text>
         <View style={{ width: 40 }} />
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: Math.max(insets.bottom + 90, 110) }}>
         {/* Gujarat Store Pickup Notice */}
         <View style={{ backgroundColor: '#FDF2F1', borderWidth: 1.5, borderColor: '#811812', borderRadius: 10, padding: 14, marginBottom: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
           <View style={{ width: 34, height: 34, borderRadius: 8, backgroundColor: '#811812', justifyContent: 'center', alignItems: 'center' }}>
@@ -164,38 +252,45 @@ export default function CheckoutScreen() {
           </View>
         </View>
 
-        {/* Payment Selection */}
+        {/* Payment Selection - Cash on Delivery Only */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>3. Payment Method</Text>
 
-          <TouchableOpacity
-            style={[styles.payOption, paymentMethod === 'COD' && { borderColor: '#811812', backgroundColor: '#FDF2F1' }]}
-            onPress={() => setPaymentMethod('COD')}
-          >
-            <FontAwesome6 name="money-bill-wave" size={18} color="#811812" />
-            <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={styles.payName}>Pay on Workshop Pickup & Inspection</Text>
-              <Text style={styles.payDesc}>Inspect wood joinery in Rajkot before paying balance</Text>
+          <View style={[styles.payOption, styles.payOptionActive]}>
+            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#811812', justifyContent: 'center', alignItems: 'center' }}>
+              <FontAwesome6 name="money-bill-wave" size={16} color="#FFFFFF" />
             </View>
-            {paymentMethod === 'COD' && <FontAwesome6 name="circle-check" size={18} color="#811812" />}
-          </TouchableOpacity>
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={styles.payName}>Cash on Delivery (COD)</Text>
+              <Text style={styles.payDesc}>Pay in cash upon physical workshop inspection in Rajkot</Text>
+            </View>
+            <FontAwesome6 name="circle-check" size={20} color="#811812" />
+          </View>
+        </View>
 
-          <TouchableOpacity
-            style={[styles.payOption, paymentMethod === 'TEST_PAY' && { borderColor: '#811812', backgroundColor: '#FDF2F1' }]}
-            onPress={() => setPaymentMethod('TEST_PAY')}
-          >
-            <FontAwesome6 name="credit-card" size={18} color="#811812" />
-            <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={styles.payName}>Online UPI & Card Payment</Text>
-              <Text style={styles.payDesc}>Instant confirmation via Google Pay, PhonePe, or Cards</Text>
-            </View>
-            {paymentMethod === 'TEST_PAY' && <FontAwesome6 name="circle-check" size={18} color="#811812" />}
-          </TouchableOpacity>
+        {/* Warranty & Service Policy */}
+        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#E6E1D8', marginBottom: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <FontAwesome6 name="shield-halved" size={16} color="#811812" />
+            <Text style={{ fontSize: 14, fontWeight: '700', color: '#14161B' }}>Warranty & Service Policy</Text>
+          </View>
+          <Text style={{ fontSize: 12, color: '#4B5563', lineHeight: 18, marginBottom: 6 }}>
+            • No warranty is provided on the furniture products.
+          </Text>
+          <Text style={{ fontSize: 12, color: '#4B5563', lineHeight: 18, marginBottom: 6 }}>
+            • Six months of service support is provided within Rajkot.
+          </Text>
+          <Text style={{ fontSize: 12, color: '#4B5563', lineHeight: 18, marginBottom: 6 }}>
+            • After the included six-month service period, all service requests are chargeable.
+          </Text>
+          <Text style={{ fontSize: 12, color: '#4B5563', lineHeight: 18 }}>
+            • Service support is limited to Rajkot as specified by the business.
+          </Text>
         </View>
 
         {/* Summary Card */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Payable Total</Text>
+          <Text style={styles.cardTitle}>Payable Total (Cash on Delivery)</Text>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Subtotal</Text>
             <Text style={styles.summaryVal}>₹{cartSubtotal.toLocaleString('en-IN')}</Text>
@@ -214,18 +309,16 @@ export default function CheckoutScreen() {
       </ScrollView>
 
       {/* Commit Button */}
-      <View style={styles.bottomBar}>
-        <TouchableOpacity
-          style={[styles.submitBtn, { backgroundColor: '#811812' }]}
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <PrimaryButton
+          title={loading ? 'Reserving Pickup...' : `Confirm & Reserve Pickup (₹${total.toLocaleString('en-IN')})`}
+          size="lg"
+          loading={loading}
           onPress={handlePlaceOrder}
-          disabled={loading}
-        >
-          <Text style={styles.submitBtnText}>
-            {loading ? 'Reserving Pickup...' : `Confirm & Reserve Pickup (₹${total.toLocaleString('en-IN')})`}
-          </Text>
-        </TouchableOpacity>
+          fullWidth
+        />
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -278,8 +371,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   payOptionActive: {
-    borderColor: '#B89C7D',
-    backgroundColor: 'rgba(184, 156, 125, 0.06)',
+    borderColor: '#811812',
+    backgroundColor: '#FDF2F1',
   },
   payName: { fontSize: 14, fontWeight: '600', color: '#14161B' },
   payDesc: { fontSize: 12, color: '#8E95A2', marginTop: 2 },

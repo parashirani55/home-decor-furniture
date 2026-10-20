@@ -1,33 +1,143 @@
-import React, { useState } from 'react';
-import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image, SafeAreaView, Dimensions, Alert, Linking } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  Dimensions,
+  Alert,
+  Linking,
+  Modal,
+  TextInput,
+  ActivityIndicator,
+  BackHandler,
+} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6, FontAwesome } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { PRODUCTS } from '@/constants/data';
 import { useAppContext } from '@/context/AppContext';
+import { reviewsApi, productsApi, normalizeImageUrl } from '@/services/api';
+import { PrimaryButton, OutlineButton, WhatsAppButton } from '@/components/ui/Button';
+import { sweetAlert } from '@/components/ui/SweetAlert';
 
 const { width } = Dimensions.get('window');
 
 export default function ProductScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
-  const { addToCart, isFavorite, toggleFavorite, products: contextProducts } = useAppContext();
-  const [quantity, setQuantity] = useState(1);
+  const insets = useSafeAreaInsets();
+  const { addToCart, isFavorite, toggleFavorite, products: contextProducts, isAuthenticated } =
+    useAppContext();
 
-  const allProducts = contextProducts && contextProducts.length > 0 ? contextProducts : PRODUCTS;
-  const product = allProducts.find((p: any) => p.id === id);
+  const [quantity, setQuantity] = useState(1);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [liveProduct, setLiveProduct] = useState<any>(null);
+
+  // Reviews State
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const [reviewModalVisible, setReviewModalVisible] = useState(false);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  // Safe Back Navigation with hardware button support
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/home');
+    }
+  };
+
+  useEffect(() => {
+    const onBackPress = () => {
+      handleBack();
+      return true;
+    };
+    const sub = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+    return () => sub.remove();
+  }, []);
+
+  // Fetch full live product from backend to guarantee complete gallery images
+  useEffect(() => {
+    if (id) {
+      productsApi
+        .getProduct(String(id))
+        .then((data) => {
+          if (data) setLiveProduct(data);
+        })
+        .catch((e) => {
+          console.log('Product fetch fallback to context data:', e?.message);
+        });
+    }
+  }, [id]);
+
+  const allProducts: any[] = contextProducts && contextProducts.length > 0 ? contextProducts : PRODUCTS;
+  const contextProduct: any = allProducts.find((p: any) => p.id === id);
+  const product: any = liveProduct || contextProduct;
+
+  // Extract, normalize, and deduplicate all gallery images
+  const rawImages =
+    liveProduct?.images && Array.isArray(liveProduct.images) && liveProduct.images.length > 0
+      ? liveProduct.images
+      : contextProduct?.images && Array.isArray(contextProduct.images) && contextProduct.images.length > 0
+      ? contextProduct.images
+      : product?.image
+      ? [product.image]
+      : [];
+
+  const galleryImages: string[] = Array.from(
+    new Set(
+      rawImages.map((im: any) => normalizeImageUrl(typeof im === 'string' ? im : im?.url))
+    )
+  ).filter((url) => typeof url === 'string' && url.trim().length > 0) as string[];
+
+  if (galleryImages.length === 0 && product?.image) {
+    galleryImages.push(normalizeImageUrl(product.image));
+  }
+
+  useEffect(() => {
+    if (product?.id) {
+      fetchReviews(product.id);
+    }
+  }, [product?.id]);
+
+  const fetchReviews = async (productId: string) => {
+    setLoadingReviews(true);
+    try {
+      const data = await reviewsApi.getReviews(productId);
+      if (Array.isArray(data)) {
+        setReviews(data);
+      }
+    } catch {
+      // Fallback
+    } finally {
+      setLoadingReviews(false);
+    }
+  };
 
   if (!product) {
     return (
       <View style={styles.center}>
-        <Text style={{ color: '#14161B', fontSize: 16 }}>Product not found</Text>
+        <Text style={{ color: '#14161B', fontSize: 16, fontWeight: '700' }}>Product not found</Text>
+        <TouchableOpacity style={styles.backHomeBtn} onPress={() => router.replace('/home')}>
+          <Text style={styles.backHomeText}>Back to Catalog</Text>
+        </TouchableOpacity>
       </View>
     );
   }
 
   const handleAddToCart = () => {
     addToCart(product, quantity);
-    Alert.alert("Added to Cart", `${quantity} x ${product.title} has been added to your shopping bag.`);
+    sweetAlert.success(
+      'Added to Bag',
+      `${quantity} x ${product.title} has been added to your shopping bag.`
+    );
   };
 
   const handleWhatsAppEnquiry = () => {
@@ -35,43 +145,122 @@ export default function ProductScreen() {
     Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent(text)}`);
   };
 
-  const handleIncrease = () => setQuantity(q => q + 1);
-  const handleDecrease = () => setQuantity(q => q > 1 ? q - 1 : 1);
+  const handleOpenReviewModal = async () => {
+    if (!isAuthenticated) {
+      await sweetAlert.warning(
+        'Sign In Required',
+        'Please sign in to share your experience with this piece.'
+      );
+      router.push('/auth/login' as any);
+      return;
+    }
+    setReviewModalVisible(true);
+  };
+
+  const handleSubmitReview = async () => {
+    if (!reviewComment.trim()) {
+      await sweetAlert.warning('Required', 'Please write a brief comment about the furniture.');
+      return;
+    }
+
+    setSubmittingReview(true);
+    try {
+      await reviewsApi.submitReview({
+        productId: product.id,
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+      });
+      setReviewModalVisible(false);
+      setReviewComment('');
+      await sweetAlert.success('Thank You', 'Your review has been recorded.');
+      fetchReviews(product.id);
+    } catch (err: any) {
+      await sweetAlert.error('Submission Error', err.message || 'Failed to submit review.');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  const handleIncrease = () => setQuantity((q) => q + 1);
+  const handleDecrease = () => setQuantity((q) => (q > 1 ? q - 1 : 1));
+
+  const currentImage =
+    galleryImages[activeImageIndex] || galleryImages[0] || normalizeImageUrl(product?.image);
 
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
-        {/* Product Image Section */}
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+        {/* Main Product Image */}
         <View style={styles.imageContainer}>
-          <Image source={{ uri: product.image }} style={styles.image} resizeMode="cover" />
-          
-          <View style={styles.headerButtons}>
-            <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()}>
-              <FontAwesome6 name="chevron-left" size={18} color="#14161B" />
+          <Image
+            source={{ uri: currentImage }}
+            style={styles.image}
+            resizeMode="contain"
+          />
+
+          {/* Navigation and Favorite buttons */}
+          <View style={[styles.headerButtons, { top: Math.max(insets.top + 8, 16) }]}>
+            <TouchableOpacity style={styles.iconBtn} onPress={handleBack} accessibilityLabel="Back">
+              <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
             </TouchableOpacity>
             <TouchableOpacity style={styles.iconBtn} onPress={() => toggleFavorite(product.id)}>
-              <FontAwesome name={isFavorite(product.id) ? "heart" : "heart-o"} size={20} color={isFavorite(product.id) ? "#811812" : "#14161B"} />
+              <FontAwesome
+                name={isFavorite(product.id) ? 'heart' : 'heart-o'}
+                size={19}
+                color={isFavorite(product.id) ? '#811812' : '#14161B'}
+              />
             </TouchableOpacity>
           </View>
         </View>
 
+        {/* Image Gallery Thumbnails Carousel with spacing below */}
+        {galleryImages.length > 1 && (
+          <View style={styles.galleryThumbnailsSection}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.thumbnailContainer}
+            >
+              {galleryImages.map((imgUri, idx) => {
+                const isSelected = idx === activeImageIndex;
+                return (
+                  <TouchableOpacity
+                    key={`thumb-${idx}`}
+                    style={[styles.thumbnailWrap, isSelected && styles.thumbnailWrapActive]}
+                    onPress={() => setActiveImageIndex(idx)}
+                    activeOpacity={0.8}
+                  >
+                    <Image
+                      source={{ uri: imgUri }}
+                      style={styles.thumbnailImg}
+                      resizeMode="contain"
+                    />
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
+
         {/* Product Info Section */}
         <View style={styles.infoContainer}>
           <View style={styles.titleRow}>
-            <Text style={styles.title}>{product.title}</Text>
-            <Text style={[styles.price, { color: '#811812' }]}>{product.price}</Text>
+            <Text style={[styles.title, { flex: 1, marginRight: 12 }]} numberOfLines={2} ellipsizeMode="tail">
+              {product.title}
+            </Text>
+            <Text style={[styles.price, { color: '#811812', flexShrink: 0 }]}>{product.price}</Text>
           </View>
-          
+
           <View style={styles.metaRow}>
             <View style={styles.metaBadge}>
-              <FontAwesome6 name="seedling" size={13} color="#811812" style={{marginRight: 6}}/>
+              <FontAwesome6 name="seedling" size={12} color="#811812" style={{ marginRight: 6 }} />
               <Text style={styles.metaText}>{product.material}</Text>
             </View>
             <View style={styles.metaBadge}>
-              <FontAwesome6 name="shield-halved" size={13} color="#811812" style={{marginRight: 6}}/>
-              <Text style={styles.metaText}>Solid Saagwood Certified</Text>
+              <FontAwesome6 name="wrench" size={12} color="#811812" style={{ marginRight: 6 }} />
+              <Text style={styles.metaText}>6-Mo. Service Support (Rajkot)</Text>
             </View>
           </View>
 
@@ -83,61 +272,197 @@ export default function ProductScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.pickupTitle}>Store Pickup Only (Rajkot Workshop)</Text>
               <Text style={styles.pickupSubtitle}>
-                No home delivery available. Collect order directly from our Rajkot workshop (Opp. Shiv Krupa Weigh Bridge, Bapu Nagar). Arrange your tempo/vehicle for pickup. Zero pickup charges!
+                Zero delivery fee. Inspect joinery and polish directly at our Rajkot workshop (Opp. Shiv Krupa Weigh Bridge, Bapu Nagar).
               </Text>
             </View>
           </View>
 
           {/* WhatsApp Direct Enquiry Row */}
-          <TouchableOpacity style={styles.whatsappRowBtn} onPress={handleWhatsAppEnquiry} activeOpacity={0.85}>
-            <FontAwesome name="whatsapp" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
-            <Text style={styles.whatsappRowText}>Enquire on WhatsApp (+91 76003 20003)</Text>
-          </TouchableOpacity>
+          <WhatsAppButton
+            title="Enquire on WhatsApp (+91 76003 20003)"
+            size="md"
+            onPress={handleWhatsAppEnquiry}
+            fullWidth
+            style={{ marginVertical: 8 }}
+          />
 
-          {/* Size Info */}
-          {product.size && (
-            <View style={styles.variantContainer}>
-              <Text style={styles.sectionTitle}>Dimension Specifications</Text>
-              <View style={styles.sizeOptions}>
-                <View style={[styles.sizeOption, styles.sizeOptionActive]}>
-                  <Text style={[styles.sizeText, styles.sizeTextActive]}>{product.size}</Text>
-                </View>
+          {/* Dimensions */}
+          {product.dimensions && (
+            <View style={styles.sectionWrap}>
+              <Text style={styles.sectionTitle}>Specifications & Dimensions</Text>
+              <View style={styles.specBox}>
+                <Text style={styles.specText}>{product.dimensions}</Text>
               </View>
             </View>
           )}
 
           {/* Description */}
-          <View style={styles.descriptionContainer}>
+          <View style={styles.sectionWrap}>
             <Text style={styles.sectionTitle}>Product Details & Woodwork</Text>
             <Text style={styles.descriptionText}>{product.description}</Text>
-            <Text style={[styles.descriptionText, { color: '#8E95A2', fontSize: 13 }]}>
+            <Text style={[styles.descriptionText, { color: '#8E95A2', fontSize: 12, marginTop: 6 }]}>
               Master Item ID: {product.id} • Handcrafted in Rajkot, Gujarat (Since 1977)
             </Text>
+          </View>
+
+          {/* Warranty & Service Policy */}
+          <View style={styles.sectionWrap}>
+            <Text style={styles.sectionTitle}>Warranty & Service Policy</Text>
+            <View style={{ backgroundColor: '#FAF9F6', borderWidth: 1, borderColor: '#E6E1D8', borderRadius: 10, padding: 14, gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+                <FontAwesome6 name="circle-xmark" size={14} color="#811812" style={{ marginTop: 2 }} />
+                <Text style={{ fontSize: 13, color: '#4B5563', flex: 1, lineHeight: 18 }}>
+                  <Text style={{ fontWeight: '700', color: '#14161B' }}>No Warranty: </Text>
+                  No warranty is provided on the furniture products.
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+                <FontAwesome6 name="clock" size={14} color="#14161B" style={{ marginTop: 2 }} />
+                <Text style={{ fontSize: 13, color: '#4B5563', flex: 1, lineHeight: 18 }}>
+                  <Text style={{ fontWeight: '700', color: '#14161B' }}>6 Months Service Support: </Text>
+                  Six months of service support is provided within Rajkot.
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+                <FontAwesome6 name="location-dot" size={14} color="#811812" style={{ marginTop: 2 }} />
+                <Text style={{ fontSize: 13, color: '#4B5563', flex: 1, lineHeight: 18 }}>
+                  <Text style={{ fontWeight: '700', color: '#14161B' }}>Chargeable After 6 Months: </Text>
+                  After the included six-month service period, all service requests are chargeable. Service support is strictly limited to Rajkot.
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Reviews Section */}
+          <View style={styles.sectionWrap}>
+            <View style={styles.reviewsHeaderRow}>
+              <View style={{ flex: 1, marginRight: 10 }}>
+                <Text style={styles.sectionTitle}>Customer Reviews</Text>
+                <Text style={styles.reviewsSub}>
+                  {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'} from connoisseurs
+                </Text>
+              </View>
+              <OutlineButton
+                title="Write Review"
+                size="sm"
+                iconName="pen"
+                iconType="fa6"
+                onPress={handleOpenReviewModal}
+              />
+            </View>
+
+            {loadingReviews ? (
+              <ActivityIndicator color="#811812" style={{ marginVertical: 10 }} />
+            ) : reviews.length === 0 ? (
+              <View style={styles.noReviewsBox}>
+                <Text style={styles.noReviewsText}>
+                  No reviews yet for this masterpiece. Be the first to review!
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.reviewsList}>
+                {reviews.map((r) => (
+                  <View key={r.id} style={styles.reviewCard}>
+                    <View style={styles.reviewHeader}>
+                      <Text style={styles.reviewerName}>{r.user?.name || 'Verified Client'}</Text>
+                      <View style={styles.starsRow}>
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <FontAwesome
+                            key={s}
+                            name={s <= r.rating ? 'star' : 'star-o'}
+                            size={11}
+                            color="#811812"
+                          />
+                        ))}
+                      </View>
+                    </View>
+                    {r.title ? <Text style={styles.reviewTitle}>{r.title}</Text> : null}
+                    <Text style={styles.reviewComment}>{r.comment}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
           </View>
         </View>
       </ScrollView>
 
       {/* Bottom Action Bar */}
-      <View style={styles.bottomBar}>
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         <View style={styles.quantityContainer}>
           <TouchableOpacity style={styles.quantityBtn} onPress={handleDecrease}>
-            <FontAwesome6 name="minus" size={14} color="#14161B" />
+            <FontAwesome6 name="minus" size={13} color="#14161B" />
           </TouchableOpacity>
           <Text style={styles.quantityText}>{quantity}</Text>
           <TouchableOpacity style={styles.quantityBtn} onPress={handleIncrease}>
-            <FontAwesome6 name="plus" size={14} color="#14161B" />
+            <FontAwesome6 name="plus" size={13} color="#14161B" />
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.whatsappFab} onPress={handleWhatsAppEnquiry}>
-          <FontAwesome name="whatsapp" size={22} color="#FFFFFF" />
+        <TouchableOpacity 
+          style={styles.whatsappFab} 
+          onPress={handleWhatsAppEnquiry}
+          accessibilityRole="button"
+          accessibilityLabel="Enquire on WhatsApp"
+        >
+          <FontAwesome name="whatsapp" size={20} color="#FFFFFF" />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.addToCartBtn} onPress={handleAddToCart}>
-          <FontAwesome6 name="bag-shopping" size={16} color="#fff" style={{marginRight: 8}} />
-          <Text style={styles.addToCartText}>Add to Bag</Text>
-        </TouchableOpacity>
+        <PrimaryButton
+          title="Add to Bag"
+          size="lg"
+          iconName="bag-shopping"
+          iconType="fa6"
+          onPress={handleAddToCart}
+          style={{ flex: 1 }}
+        />
       </View>
+
+      {/* Review Modal */}
+      <Modal visible={reviewModalVisible} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalBox}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Write a Review</Text>
+              <TouchableOpacity onPress={() => setReviewModalVisible(false)}>
+                <FontAwesome6 name="xmark" size={18} color="#14161B" />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.ratingPrompt}>Rate this piece:</Text>
+            <View style={styles.starSelectRow}>
+              {[1, 2, 3, 4, 5].map((s) => (
+                <TouchableOpacity key={s} onPress={() => setReviewRating(s)} style={{ padding: 6 }}>
+                  <FontAwesome
+                    name={s <= reviewRating ? 'star' : 'star-o'}
+                    size={26}
+                    color="#811812"
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Your Feedback & Experience</Text>
+            <TextInput
+              style={styles.modalTextArea}
+              multiline
+              numberOfLines={4}
+              placeholder="Describe the wood finish, joinery, and aesthetics..."
+              placeholderTextColor="#A0A6B2"
+              value={reviewComment}
+              onChangeText={setReviewComment}
+            />
+
+            <PrimaryButton
+              title="Submit Review"
+              size="lg"
+              loading={submittingReview}
+              onPress={handleSubmitReview}
+              fullWidth
+              style={{ marginTop: 12 }}
+            />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -151,6 +476,18 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    padding: 20,
+  },
+  backHomeBtn: {
+    marginTop: 14,
+    backgroundColor: '#811812',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  backHomeText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
   },
   imageContainer: {
     width: width,
@@ -171,30 +508,57 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   iconBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.92)',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-    elevation: 4,
+    elevation: 3,
+  },
+  galleryThumbnailsSection: {
+    backgroundColor: '#FFFFFF',
+    paddingTop: 10,
+    paddingBottom: 22,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E6E1D8',
+  },
+  thumbnailContainer: {
+    paddingHorizontal: 16,
+    gap: 12,
+    alignItems: 'center',
+  },
+  thumbnailWrap: {
+    width: 62,
+    height: 62,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#E6E1D8',
+    backgroundColor: '#F8F6F2',
+    overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  thumbnailWrapActive: {
+    borderColor: '#811812',
+    backgroundColor: '#FFFFFF',
+  },
+  thumbnailImg: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#F8F6F2',
   },
   infoContainer: {
-    padding: 24,
+    padding: 20,
     backgroundColor: '#fff',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    marginTop: -28,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
   },
   titleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   title: {
     fontSize: 20,
@@ -207,124 +571,26 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#811812',
   },
   metaRow: {
     flexDirection: 'row',
-    marginBottom: 22,
+    marginBottom: 16,
     flexWrap: 'wrap',
     gap: 8,
   },
   metaBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(184, 156, 125, 0.12)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    backgroundColor: '#FDF2F1',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
   },
   metaText: {
-    color: '#14161B',
-    fontWeight: '600',
-    fontSize: 12,
-  },
-  variantContainer: {
-    marginBottom: 22,
-  },
-  sectionTitle: {
-    fontSize: 16,
+    color: '#811812',
     fontWeight: '700',
-    color: '#14161B',
-    marginBottom: 10,
-  },
-  sizeOptions: {
-    flexDirection: 'row',
-  },
-  sizeOption: {
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E6E1D8',
-    marginRight: 10,
-  },
-  sizeOptionActive: {
-    borderColor: '#14161B',
-    backgroundColor: '#14161B',
-  },
-  sizeText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#717680',
-  },
-  sizeTextActive: {
-    color: '#fff',
-  },
-  descriptionContainer: {
-    marginBottom: 20,
-  },
-  descriptionText: {
-    fontSize: 14,
-    color: '#555A64',
-    lineHeight: 22,
-    marginBottom: 10,
-  },
-  bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 88,
-    backgroundColor: '#fff',
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    borderTopWidth: 1,
-    borderTopColor: '#E6E1D8',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 8,
-  },
-  quantityContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F8F6F2',
-    borderRadius: 10,
-    padding: 4,
-    marginRight: 14,
-    borderWidth: 1,
-    borderColor: '#E6E1D8',
-  },
-  quantityBtn: {
-    width: 34,
-    height: 34,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 8,
-  },
-  quantityText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#14161B',
-    marginHorizontal: 14,
-  },
-  addToCartBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    backgroundColor: '#811812',
-    height: 48,
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  addToCartText: {
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 11,
   },
   pickupBox: {
     flexDirection: 'row',
@@ -332,57 +598,261 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#811812',
     borderRadius: 10,
-    padding: 14,
-    marginBottom: 16,
-    alignItems: 'flex-start',
-    gap: 12,
+    padding: 12,
+    marginBottom: 14,
+    gap: 10,
   },
   pickupIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 6,
     backgroundColor: '#811812',
     justifyContent: 'center',
     alignItems: 'center',
   },
   pickupTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#811812',
-    marginBottom: 4,
   },
   pickupSubtitle: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#4B5563',
-    lineHeight: 17,
+    marginTop: 2,
+    lineHeight: 16,
   },
   whatsappRowBtn: {
     flexDirection: 'row',
-    backgroundColor: '#25D366',
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
-    shadowColor: '#25D366',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 5,
-    elevation: 3,
+    justifyContent: 'center',
+    backgroundColor: '#25D366',
+    borderRadius: 8,
+    paddingVertical: 11,
+    marginBottom: 18,
   },
   whatsappRowText: {
     color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 13,
   },
+  sectionWrap: {
+    marginBottom: 20,
+  },
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#14161B',
+    marginBottom: 8,
+  },
+  specBox: {
+    backgroundColor: '#FAF9F6',
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+    borderRadius: 8,
+    padding: 12,
+  },
+  specText: {
+    fontSize: 13,
+    color: '#14161B',
+    fontWeight: '600',
+  },
+  descriptionText: {
+    fontSize: 13,
+    color: '#4B5563',
+    lineHeight: 20,
+  },
+  reviewsHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  reviewsSub: {
+    fontSize: 11,
+    color: '#8E95A2',
+    marginTop: 1,
+  },
+  writeReviewBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    backgroundColor: '#FDF2F1',
+    borderWidth: 1,
+    borderColor: '#811812',
+  },
+  writeReviewText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#811812',
+  },
+  noReviewsBox: {
+    backgroundColor: '#FAF9F6',
+    padding: 14,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+    alignItems: 'center',
+  },
+  noReviewsText: {
+    fontSize: 12,
+    color: '#8E95A2',
+  },
+  reviewsList: {
+    gap: 10,
+  },
+  reviewCard: {
+    backgroundColor: '#FAF9F6',
+    borderRadius: 8,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+  },
+  reviewHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  reviewerName: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#14161B',
+  },
+  starsRow: {
+    flexDirection: 'row',
+    gap: 2,
+  },
+  reviewTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#14161B',
+    marginBottom: 2,
+  },
+  reviewComment: {
+    fontSize: 12,
+    color: '#4B5563',
+    lineHeight: 17,
+  },
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E6E1D8',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  quantityContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#D4CFC7',
+    borderRadius: 8,
+    backgroundColor: '#F8F6F2',
+  },
+  quantityBtn: {
+    width: 32,
+    height: 38,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  quantityText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#14161B',
+    paddingHorizontal: 8,
+  },
   whatsappFab: {
-    width: 48,
-    height: 48,
-    borderRadius: 10,
+    width: 44,
+    height: 44,
+    borderRadius: 8,
     backgroundColor: '#25D366',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 10,
+  },
+  addToCartBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: '#811812',
+    height: 44,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addToCartText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 14,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalBox: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 20,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#14161B',
+  },
+  ratingPrompt: {
+    fontSize: 12,
+    color: '#717680',
+    marginBottom: 6,
+  },
+  starSelectRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
+    marginBottom: 14,
+  },
+  modalLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#14161B',
+    marginBottom: 6,
+    textTransform: 'uppercase',
+  },
+  modalTextArea: {
+    borderWidth: 1,
+    borderColor: '#D4CFC7',
+    borderRadius: 8,
+    backgroundColor: '#FAF9F6',
+    padding: 10,
+    fontSize: 13,
+    color: '#14161B',
+    textAlignVertical: 'top',
+    height: 90,
+    marginBottom: 14,
+  },
+  submitReviewBtn: {
+    backgroundColor: '#811812',
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  submitReviewText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 13,
   },
 });

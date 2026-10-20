@@ -1,0 +1,16 @@
+# EAS Build Ignore for Mobile App
+# Local native build caches & locks
+android/.gradle
+android/app/build
+android/build
+android/.idea
+.gradle
+*.lock
+
+# Local dependencies & caches
+node_modules
+.expo
+dist
+web-build
+*.apk
+*.aab
