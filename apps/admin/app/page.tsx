@@ -4,6 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
 import { API_BASE } from './config';
+import logoLight from '../public/images/varina-logo-light.png';
+import logoDark from '../public/images/varina-logo-dark.png';
+import iconLight from '../public/images/varina-icon-light.png';
 
 // Varina Luxury SweetAlert Helper Utilities
 const showToast = (title: string, icon: 'success' | 'info' | 'warning' | 'error' = 'success') => {
@@ -1099,7 +1102,7 @@ export default function AdminDashboardPage() {
           {!sidebarCollapsed ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
               <img
-                src="/images/varina-logo-light.png"
+                src={logoLight.src}
                 alt="Varina Furniture Since 1977"
                 className="sidebar-logo-img"
               />
@@ -1117,7 +1120,7 @@ export default function AdminDashboardPage() {
             </div>
           ) : (
             <img
-              src="/images/varina-icon-light.png"
+              src={iconLight.src}
               alt="Varina"
               className="sidebar-logo-icon"
               title="Varina Luxury Furniture"
@@ -3260,7 +3263,7 @@ export default function AdminDashboardPage() {
                               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                               onError={(e) => {
                                 const target = e.currentTarget as HTMLImageElement;
-                                target.src = '/images/furniture-placeholder.jpg';
+                                target.src = '/admin/images/furniture-placeholder.jpg';
                               }}
                             />
 
@@ -4543,7 +4546,7 @@ export default function AdminDashboardPage() {
               >
                 <div>
                   <img
-                    src="/images/varina-logo-dark.png"
+                    src={logoDark.src}
                     alt="Varina Furniture Since 1977"
                     style={{ height: '52px', width: 'auto', marginBottom: '8px' }}
                   />
@@ -4717,6 +4720,7 @@ export default function AdminDashboardPage() {
 
               {/* Tax Summary & Totals */}
               <div
+                className="invoice-tax-summary"
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -4769,6 +4773,7 @@ export default function AdminDashboardPage() {
 
               {/* Authorized Signatory */}
               <div
+                className="invoice-signatory-row"
                 style={{
                   marginTop: '36px',
                   display: 'flex',

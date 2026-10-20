@@ -352,12 +352,26 @@ input, select, textarea {
 
   /* Header adjustments on mobile */
   .admin-header {
-    padding: 0 14px !important;
-    height: 58px !important;
+    padding: 0 12px !important;
+    height: 54px !important;
   }
 
   .admin-main-content {
-    padding: 16px 12px !important;
+    padding: 14px 10px !important;
+  }
+
+  /* Overview Banner & Stack */
+  .mobile-stack {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 16px 14px !important;
+    gap: 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .mobile-stack button {
+    width: 100% !important;
+    justify-content: center !important;
   }
 
   /* Utility classes */
@@ -365,23 +379,33 @@ input, select, textarea {
     display: none !important;
   }
 
-  .mobile-stack {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 12px !important;
-  }
-
   .mobile-w-full {
     width: 100% !important;
   }
 
-  /* Modals */
+  /* Modal Overlays & Dialogs on Mobile */
+  div[style*="position: fixed"][style*="inset: 0"] {
+    padding: 10px 8px !important;
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    z-index: 9999 !important;
+  }
+
   .modal-content-responsive {
-    width: 95vw !important;
-    max-width: 95vw !important;
-    padding: 18px 14px !important;
-    max-height: 94vh !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 16px 12px !important;
+    max-height: 92vh !important;
+    margin: auto 0 !important;
     border-radius: 14px !important;
+  }
+
+  /* Stack all 2-column form rows inside modals on mobile */
+  .modal-content-responsive form div[style*="gridTemplateColumns"],
+  .modal-content-responsive form div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
   }
 
   /* Grids */
@@ -398,25 +422,67 @@ input, select, textarea {
     gap: 10px !important;
   }
 
-  /* Tables */
+  /* Tables horizontally scrollable on mobile with clean readable columns */
+  table {
+    min-width: 780px !important;
+  }
+
+  .table-scroll-container,
+  div[style*="overflowX: auto"],
+  div[style*="overflow-x: auto"] {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    border-radius: 12px !important;
+    margin-bottom: 16px !important;
+  }
+
   .table-cell, .table-header {
-    padding: 11px 12px !important;
+    padding: 10px 12px !important;
     font-size: 12px !important;
   }
 
-  /* Toolbars */
-  .toolbar-responsive {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 12px !important;
+  .table-header {
+    font-size: 10px !important;
   }
 
-  .toolbar-responsive input {
+  /* Toolbars & Search */
+  .toolbar-responsive,
+  div[style*="display: flex"][style*="justifyContent: 'space-between'"][style*="marginBottom: '20px'"],
+  div[style*="display: flex"][style*="justify-content: space-between"][style*="margin-bottom: 20px"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .toolbar-responsive > div,
+  .toolbar-responsive input,
+  .toolbar-responsive button {
     width: 100% !important;
   }
 
   .login-card-responsive {
     padding: 24px 16px !important;
+  }
+
+  /* Invoice Modal on Mobile */
+  .invoice-printable-container {
+    padding: 18px 12px !important;
+  }
+
+  .invoice-tax-summary {
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+
+  .invoice-tax-summary > div {
+    width: 100% !important;
+  }
+
+  .invoice-signatory-row {
+    flex-direction: column !important;
+    gap: 20px !important;
+    align-items: flex-start !important;
   }
 }
 

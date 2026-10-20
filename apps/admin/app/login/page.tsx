@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_BASE } from '../config';
 import { ShieldCheck, UserCog, ArrowRight, Lock, Mail, AlertCircle } from 'lucide-react';
+import logoLight from '../../public/images/varina-logo-light.png';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -72,7 +73,7 @@ export default function AdminLoginPage() {
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
           <div style={{ display: 'inline-block', marginBottom: '16px' }}>
             <img
-              src="/images/varina-logo-light.png"
+              src={logoLight.src}
               alt="Varina Furniture Since 1977"
               style={{ height: '76px', width: 'auto', display: 'block', margin: '0 auto' }}
             />
