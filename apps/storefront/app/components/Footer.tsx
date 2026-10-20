@@ -121,6 +121,11 @@ export default function Footer() {
               <li><Link href="/cart" className="footer-link">Shopping Bag</Link></li>
               <li><Link href="/account" className="footer-link">My Account & Orders</Link></li>
               <li>
+                <Link href="/download-app" className="footer-link" style={{ color: '#3DDC84', fontWeight: 600 }}>
+                  <i className="fa-brands fa-android" style={{ marginRight: '6px' }}></i>Download Android App (.apk)
+                </Link>
+              </li>
+              <li>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#E8A09B', marginTop: '10px', backgroundColor: 'rgba(129, 24, 18, 0.25)', padding: '8px 12px', borderRadius: '6px', border: '1px solid rgba(129, 24, 18, 0.4)' }}>
                   <i className="fa-solid fa-clock" style={{ fontSize: '12px' }}></i>
                   <span>Mon – Sat: 9:00 AM – 8:00 PM</span>

@@ -368,6 +368,10 @@ export default function Navbar() {
             <Link href="/custom-quote" style={{ fontSize: '14px', fontWeight: 600, color: '#811812', textTransform: 'capitalize' }}>
               Custom Orders
             </Link>
+            <Link href="/download-app" style={{ fontSize: '13px', fontWeight: 700, color: '#3DDC84', textTransform: 'capitalize', display: 'flex', alignItems: 'center', gap: '6px' }} title="Download Android App">
+              <i className="fa-brands fa-android"></i>
+              <span>Android App</span>
+            </Link>
 
             <Link href="/account" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#1D2026', textTransform: 'capitalize' }}>
               {userAvatar ? (
@@ -438,28 +442,30 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Search Bar Row with Live Suggestions */}
-        <div ref={mobileSearchRef} className="nav-mobile-search-row" style={{ display: 'none', position: 'relative', marginTop: '10px' }}>
-          <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', backgroundColor: '#FAF8F5', borderRadius: '8px', padding: '9px 14px', border: '1px solid #E8E2D9', width: '100%' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ color: '#811812', marginRight: '8px', fontSize: '13px' }}></i>
-            <input
-              type="text"
-              placeholder="Live search dining, beds, swings, tables..."
-              value={searchQuery}
-              onFocus={() => { if (suggestions.length > 0) setShowDropdown(true); }}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ border: 'none', background: 'transparent', outline: 'none', width: '100%', fontSize: '13px', color: '#1D2026', fontFamily: 'inherit' }}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => { setSearchQuery(''); setSuggestions([]); setShowDropdown(false); }}
-                style={{ background: 'none', border: 'none', color: '#9CA3AF', cursor: 'pointer', padding: '0 4px', fontSize: '13px' }}
-              >
-                <i className="fa-solid fa-xmark"></i>
-              </button>
-            )}
-          </form>
-          {renderSuggestionsDropdown()}
+        <div className="container">
+          <div ref={mobileSearchRef} className="nav-mobile-search-row" style={{ display: 'none', position: 'relative', marginTop: '10px' }}>
+            <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', backgroundColor: '#FAF8F5', borderRadius: '8px', padding: '9px 14px', border: '1px solid #E8E2D9', width: '100%' }}>
+              <i className="fa-solid fa-magnifying-glass" style={{ color: '#811812', marginRight: '8px', fontSize: '13px' }}></i>
+              <input
+                type="text"
+                placeholder="Live search dining, beds, swings, tables..."
+                value={searchQuery}
+                onFocus={() => { if (suggestions.length > 0) setShowDropdown(true); }}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                style={{ border: 'none', background: 'transparent', outline: 'none', width: '100%', fontSize: '13px', color: '#1D2026', fontFamily: 'inherit' }}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => { setSearchQuery(''); setSuggestions([]); setShowDropdown(false); }}
+                  style={{ background: 'none', border: 'none', color: '#9CA3AF', cursor: 'pointer', padding: '0 4px', fontSize: '13px' }}
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+              )}
+            </form>
+            {renderSuggestionsDropdown()}
+          </div>
         </div>
       </div>
 

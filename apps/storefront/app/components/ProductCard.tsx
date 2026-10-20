@@ -104,8 +104,9 @@ export default function ProductCard({ product }: ProductCardProps) {
         />
 
         {/* Material Badge */}
-        <div style={{ position: 'absolute', top: '12px', left: '12px' }}>
+        <div className="product-card-badge-wrap" style={{ position: 'absolute', top: '10px', left: '10px' }}>
           <span
+            className="product-card-badge"
             style={{
               backgroundColor: '#811812',
               color: '#FFFFFF',
@@ -124,14 +125,15 @@ export default function ProductCard({ product }: ProductCardProps) {
         {/* Wishlist Button */}
         <button
           onClick={toggleFavorite}
+          className="product-card-wishlist"
           style={{
             position: 'absolute',
-            top: '12px',
-            right: '12px',
+            top: '10px',
+            right: '10px',
             backgroundColor: 'rgba(255, 255, 255, 0.95)',
             borderRadius: '50%',
-            width: '36px',
-            height: '36px',
+            width: '34px',
+            height: '34px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -141,37 +143,43 @@ export default function ProductCard({ product }: ProductCardProps) {
         >
           <i
             className={isFavorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}
-            style={{ color: isFavorite ? '#811812' : '#1D2026', fontSize: '15px' }}
+            style={{ color: isFavorite ? '#811812' : '#1D2026', fontSize: '14px' }}
           ></i>
         </button>
       </Link>
 
       {/* Product Information with Propper Spacing */}
-      <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
+      <div className="product-card-body" style={{ padding: '16px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
         <div>
           {/* Rating */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
             <div style={{ display: 'flex', gap: '2px', color: '#C4A46C' }}>
               {[...Array(5)].map((_, i) => (
-                <i key={i} className="fa-solid fa-star" style={{ fontSize: '12px', color: '#C4A46C' }}></i>
+                <i key={i} className="fa-solid fa-star" style={{ fontSize: '11px', color: '#C4A46C' }}></i>
               ))}
             </div>
-            <span style={{ fontSize: '12px', color: '#6B7280', fontWeight: 600 }}>
+            <span style={{ fontSize: '11px', color: '#6B7280', fontWeight: 600 }}>
               {product.rating ? product.rating.toFixed(1) : '5.0'}
             </span>
           </div>
 
-          {/* Title - Text Capitalize */}
+          {/* Title - Text Capitalize with 2-line clamp */}
           <Link href={`/products/${product.slug || product.id}`}>
             <h3
+              className="product-card-title"
               style={{
-                fontSize: '15px',
+                fontSize: '14px',
                 fontWeight: 700,
                 color: '#1D2026',
                 marginBottom: '6px',
-                lineHeight: 1.4,
+                lineHeight: 1.35,
                 textTransform: 'capitalize',
                 transition: 'color 0.2s ease',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+                minHeight: '38px',
               }}
               onMouseEnter={(e) => (e.currentTarget.style.color = '#811812')}
               onMouseLeave={(e) => (e.currentTarget.style.color = '#1D2026')}
@@ -181,31 +189,32 @@ export default function ProductCard({ product }: ProductCardProps) {
           </Link>
 
           {/* Material & Specs */}
-          <p style={{ fontSize: '12px', color: '#6B7280', marginBottom: '16px', textTransform: 'capitalize' }}>
+          <p className="product-card-specs" style={{ fontSize: '11px', color: '#6B7280', marginBottom: '12px', textTransform: 'capitalize', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {product.finish || 'Natural Wax Polish'} {product.dimensions ? `• ${product.dimensions}` : ''}
           </p>
         </div>
 
         {/* Footer: Price and Add Button */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #E8E2D9', paddingTop: '16px', marginTop: 'auto' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-              <span style={{ fontSize: '18px', fontWeight: 800, color: '#811812' }}>
+        <div className="product-card-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #E8E2D9', paddingTop: '12px', marginTop: 'auto', gap: '6px' }}>
+          <div style={{ minWidth: 0, flex: '1 1 auto' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}>
+              <span className="product-card-price" style={{ fontSize: '16px', fontWeight: 800, color: '#811812' }}>
                 ₹{price.toLocaleString('en-IN')}
               </span>
               {originalPrice && (
-                <span style={{ fontSize: '12px', color: '#9CA3AF', textDecoration: 'line-through' }}>
+                <span style={{ fontSize: '11px', color: '#9CA3AF', textDecoration: 'line-through' }}>
                   ₹{originalPrice.toLocaleString('en-IN')}
                 </span>
               )}
             </div>
-            <div style={{ fontSize: '11px', color: '#6B7280', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '3px' }}>
-              <i className="fa-solid fa-store" style={{ color: '#811812', fontSize: '10px' }}></i>
-              <span style={{ fontWeight: 600 }}>Store Pickup (Rajkot)</span>
+            <div className="product-card-pickup" style={{ fontSize: '10px', color: '#6B7280', display: 'flex', alignItems: 'center', gap: '3px', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <i className="fa-solid fa-store" style={{ color: '#811812', fontSize: '9px' }}></i>
+              <span className="pickup-text-desktop" style={{ fontWeight: 600 }}>Store Pickup (Rajkot)</span>
+              <span className="pickup-text-mobile" style={{ fontWeight: 600 }}>Rajkot Pickup</span>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="product-card-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
             {/* WhatsApp Enquiry Button */}
             <a
               href={`https://wa.me/917600320003?text=${encodeURIComponent(`Namaste Varina Furniture (Rajkot), I am interested in inquiring about:\n\n*Product:* ${product.title}\n*Price:* ₹${price.toLocaleString('en-IN')}\n*Material:* ${product.material}\n\nPlease confirm availability for store pickup at your Rajkot workshop.`)}`}
@@ -213,10 +222,11 @@ export default function ProductCard({ product }: ProductCardProps) {
               rel="noopener noreferrer"
               title="Enquire on WhatsApp"
               onClick={(e) => e.stopPropagation()}
+              className="product-card-wa"
               style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
+                width: '32px',
+                height: '32px',
+                borderRadius: '6px',
                 backgroundColor: '#F0FBF4',
                 border: '1px solid #C8E8D5',
                 display: 'flex',
@@ -224,34 +234,41 @@ export default function ProductCard({ product }: ProductCardProps) {
                 justifyContent: 'center',
                 color: '#25D366',
                 transition: 'all 0.2s ease',
+                flexShrink: 0,
               }}
             >
-              <i className="fa-brands fa-whatsapp" style={{ fontSize: '18px' }}></i>
+              <i className="fa-brands fa-whatsapp" style={{ fontSize: '16px' }}></i>
             </a>
 
             <button
               onClick={handleAddToCart}
+              className="product-card-add-btn"
               style={{
                 backgroundColor: added ? '#247A50' : '#811812',
                 color: '#FFFFFF',
-                borderRadius: '8px',
-                padding: '9px 14px',
-                fontSize: '13px',
-                fontWeight: 600,
+                borderRadius: '6px',
+                padding: '7px 11px',
+                fontSize: '12px',
+                fontWeight: 700,
                 textTransform: 'capitalize',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
+                justifyContent: 'center',
+                gap: '5px',
                 transition: 'all 0.2s ease',
+                flexShrink: 0,
+                whiteSpace: 'nowrap',
               }}
             >
               {added ? (
                 <>
-                  <i className="fa-solid fa-check" style={{ fontSize: '12px' }}></i> Added
+                  <i className="fa-solid fa-check" style={{ fontSize: '11px' }}></i>
+                  <span className="product-card-add-text">Added</span>
                 </>
               ) : (
                 <>
-                  <i className="fa-solid fa-bag-shopping" style={{ fontSize: '12px' }}></i> Add
+                  <i className="fa-solid fa-bag-shopping" style={{ fontSize: '11px' }}></i>
+                  <span className="product-card-add-text">Add</span>
                 </>
               )}
             </button>

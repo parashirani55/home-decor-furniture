@@ -196,7 +196,7 @@ export default function CustomQuotePage() {
               </div>
             </div>
           ) : (
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E6E1D8', padding: '36px' }}>
+            <div className="quote-form-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E6E1D8', padding: '36px' }}>
               {error && (
                 <div style={{ backgroundColor: '#FDF2F2', border: '1px solid #F04438', color: '#9E3535', padding: '14px', borderRadius: '6px', marginBottom: '24px', fontSize: '14px' }}>
                   {error}
@@ -209,7 +209,7 @@ export default function CustomQuotePage() {
                   <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#14161B', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '14px' }}>
                     1. Client Contact Particulars
                   </h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
+                  <div className="quote-form-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#14161B', marginBottom: '5px' }}>Full Name *</label>
                       <input
@@ -251,7 +251,7 @@ export default function CustomQuotePage() {
                   <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#14161B', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '14px' }}>
                     2. Timber & Architectural Specifications
                   </h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                  <div className="quote-form-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#14161B', marginBottom: '5px' }}>Sanctuary / Room Type *</label>
                       <select

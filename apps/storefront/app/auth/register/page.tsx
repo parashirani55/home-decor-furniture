@@ -157,7 +157,7 @@ export default function RegisterPage() {
       <Navbar />
 
       <main style={{ flex: 1, padding: '50px 20px 80px' }}>
-        <div style={{ maxWidth: '680px', margin: '0 auto', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E6E1D8', padding: '40px', boxShadow: '0 10px 40px rgba(0,0,0,0.04)' }}>
+        <div className="auth-card" style={{ maxWidth: '680px', margin: '0 auto', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E6E1D8', padding: '40px', boxShadow: '0 10px 40px rgba(0,0,0,0.04)' }}>
           {/* Header */}
           <div style={{ textAlign: 'center', marginBottom: '32px' }}>
             <span style={{ fontSize: '11px', color: '#811812', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 700, backgroundColor: '#FDF2F1', padding: '4px 12px', borderRadius: '20px' }}>
@@ -256,8 +256,8 @@ export default function RegisterPage() {
               <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#14161B', borderBottom: '1px solid #E6E1D8', paddingBottom: '8px', marginBottom: '14px', textTransform: 'capitalize' }}>
                 1. Personal Details
               </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                <div style={{ gridColumn: 'span 2' }}>
+              <div className="auth-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div className="auth-col-full" style={{ gridColumn: 'span 2' }}>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#14161B', marginBottom: '6px' }}>
                     Full Name *
                   </label>
@@ -307,7 +307,7 @@ export default function RegisterPage() {
               <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#14161B', borderBottom: '1px solid #E6E1D8', paddingBottom: '8px', marginBottom: '14px', textTransform: 'capitalize' }}>
                 2. Account Password
               </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="auth-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#14161B', marginBottom: '6px' }}>
                     Create Password *
@@ -354,7 +354,7 @@ export default function RegisterPage() {
               <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#14161B', borderBottom: '1px solid #E6E1D8', paddingBottom: '8px', marginBottom: '14px', textTransform: 'capitalize' }}>
                 3. Business Details (Optional)
               </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="auth-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#14161B', marginBottom: '6px' }}>
                     Company / Firm Name
@@ -389,8 +389,8 @@ export default function RegisterPage() {
               <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#14161B', borderBottom: '1px solid #E6E1D8', paddingBottom: '8px', marginBottom: '14px', textTransform: 'capitalize' }}>
                 4. Address in Gujarat
               </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                <div style={{ gridColumn: 'span 2' }}>
+              <div className="auth-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div className="auth-col-full" style={{ gridColumn: 'span 2' }}>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#14161B', marginBottom: '6px' }}>
                     Street Address / Residence Details
                   </label>

@@ -279,11 +279,11 @@ export default function CheckoutPage() {
             {/* Left: Shipping & Payment details */}
             <div>
               {/* Client Contact */}
-              <div style={{ backgroundColor: '#FFFFFF', padding: '28px', borderRadius: '12px', border: '1px solid #E6E1D8', marginBottom: '28px' }}>
+              <div className="checkout-box" style={{ backgroundColor: '#FFFFFF', padding: '28px', borderRadius: '12px', border: '1px solid #E6E1D8', marginBottom: '28px' }}>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#14161B', marginBottom: '18px' }}>
                   1. Customer Contact Details
                 </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className="checkout-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#14161B', marginBottom: '6px' }}>Full Name *</label>
                     <input
@@ -306,7 +306,7 @@ export default function CheckoutPage() {
                       style={{ width: '100%', padding: '12px', border: '1px solid #E6E1D8', borderRadius: '6px', fontSize: '14px' }}
                     />
                   </div>
-                  <div style={{ gridColumn: 'span 2' }}>
+                  <div className="checkout-col-full" style={{ gridColumn: 'span 2' }}>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#14161B', marginBottom: '6px' }}>Email Address (for Receipt & Updates) *</label>
                     <input
                       type="email"
@@ -321,12 +321,12 @@ export default function CheckoutPage() {
               </div>
 
               {/* Billing & Pickup Details */}
-              <div style={{ backgroundColor: '#FFFFFF', padding: '28px', borderRadius: '12px', border: '1px solid #E6E1D8', marginBottom: '28px' }}>
+              <div className="checkout-box" style={{ backgroundColor: '#FFFFFF', padding: '28px', borderRadius: '12px', border: '1px solid #E6E1D8', marginBottom: '28px' }}>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#14161B', marginBottom: '18px' }}>
                   2. Billing & Pickup Details
                 </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                  <div style={{ gridColumn: 'span 2' }}>
+                <div className="checkout-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                  <div className="checkout-col-full" style={{ gridColumn: 'span 2' }}>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#14161B', marginBottom: '6px' }}>Address Details *</label>
                     <input
                       type="text"
@@ -383,7 +383,7 @@ export default function CheckoutPage() {
               </div>
 
               {/* Payment Method Selector */}
-              <div style={{ backgroundColor: '#FFFFFF', padding: '28px', borderRadius: '12px', border: '1px solid #E6E1D8' }}>
+              <div className="checkout-box" style={{ backgroundColor: '#FFFFFF', padding: '28px', borderRadius: '12px', border: '1px solid #E6E1D8' }}>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#14161B', marginBottom: '18px' }}>
                   3. Payment Method
                 </h3>

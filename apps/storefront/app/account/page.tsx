@@ -329,6 +329,7 @@ export default function AccountPage() {
 
           {/* Header Profile Banner with Live Avatar */}
           <div
+            className="account-banner"
             style={{
               backgroundColor: '#1E2229',
               borderRadius: '14px',
@@ -344,7 +345,7 @@ export default function AccountPage() {
               border: '1px solid #2F3440',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
+            <div className="account-banner-user" style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
               {/* Avatar Circle with Badge */}
               <div style={{ position: 'relative' }}>
                 {user?.avatar ? (
@@ -493,7 +494,7 @@ export default function AccountPage() {
           )}
 
           {/* Navigation Tabs */}
-          <div style={{ display: 'flex', gap: '8px', borderBottom: '2px solid #E5E7EB', marginBottom: '28px' }}>
+          <div className="account-tabs-row" style={{ display: 'flex', gap: '8px', borderBottom: '2px solid #E5E7EB', marginBottom: '28px' }}>
             <button
               onClick={() => { setActiveTab('profile'); setAlert(null); }}
               style={{
@@ -565,6 +566,7 @@ export default function AccountPage() {
           {/* TAB 1: Edit Profile & Photo */}
           {activeTab === 'profile' && (
             <div
+              className="account-card"
               style={{
                 backgroundColor: '#FFFFFF',
                 borderRadius: '12px',
@@ -696,7 +698,7 @@ export default function AccountPage() {
                 </div>
 
                 {/* 2. Account Details Grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+                <div className="account-form-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '24px' }}>
                   {/* Full Name */}
                   <div>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#1D2026', marginBottom: '6px' }}>
@@ -834,7 +836,7 @@ export default function AccountPage() {
                   </div>
 
                   {/* Street Address */}
-                  <div style={{ gridColumn: 'span 2' }}>
+                  <div className="account-col-full" style={{ gridColumn: 'span 2' }}>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#1D2026', marginBottom: '6px' }}>
                       Workshop Pickup / Billing Address
                     </label>

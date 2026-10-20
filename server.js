@@ -17,11 +17,16 @@ const fs = require('fs');
 const { spawn } = require('child_process');
 
 // 1. Load Environment Variables (from .env.production or .env)
-const envPaths = [
-  path.resolve(__dirname, '.env.production'),
-  path.resolve(__dirname, '.env'),
-  path.resolve(__dirname, 'apps/backend/.env'),
-];
+const envPaths = process.platform === 'win32'
+  ? [
+      path.resolve(__dirname, 'apps/backend/.env'),
+      path.resolve(__dirname, '.env'),
+    ]
+  : [
+      path.resolve(__dirname, '.env.production'),
+      path.resolve(__dirname, '.env'),
+      path.resolve(__dirname, 'apps/backend/.env'),
+    ];
 
 for (const envPath of envPaths) {
   if (fs.existsSync(envPath)) {
@@ -56,9 +61,9 @@ if (process.env.DATABASE_URL) {
   process.env.DATABASE_URL = dbUrl;
 }
 
-// Ensure apps/backend/.env exists with valid tuned DATABASE_URL
+// Ensure apps/backend/.env exists with valid tuned DATABASE_URL on production (Linux/cPanel)
 const backendEnvPath = path.resolve(__dirname, 'apps/backend/.env');
-if (process.env.DATABASE_URL) {
+if (process.platform !== 'win32' && process.env.DATABASE_URL) {
   try {
     const envData = [
       `NODE_ENV=production`,
@@ -134,6 +139,9 @@ function fixAllPermissions(targetDir) {
 
 // Setup and discover Prisma Query Engine for Linux (Debian OpenSSL 1.0.x / 1.1.x / 3.0.x / RHEL)
 function setupPrismaEngines() {
+  if (process.platform === 'win32') {
+    return null;
+  }
   const engineNames = [
     'libquery_engine-debian-openssl-1.0.x.so.node',
     'libquery_engine-debian-openssl-1.1.x.so.node',

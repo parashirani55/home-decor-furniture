@@ -33,6 +33,12 @@ export default function MobileBottomNav() {
     };
   }, []);
 
+  // Hide bottom navigation on single product detail page (where floating purchase bar takes bottom)
+  // and on checkout page (where checkout actions take full focus)
+  const isProductDetail = pathname.startsWith('/products/') && pathname !== '/products';
+  const isCheckout = pathname.startsWith('/checkout');
+  if (isProductDetail || isCheckout) return null;
+
   const navItems = [
     {
       label: 'Home',
@@ -44,7 +50,7 @@ export default function MobileBottomNav() {
       label: 'Catalog',
       href: '/products',
       icon: 'fa-solid fa-couch',
-      active: pathname.startsWith('/products'),
+      active: pathname === '/products',
     },
     {
       label: 'Custom',

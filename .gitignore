@@ -43,3 +43,11 @@ deploy-package/
 .env.production
 .env
 
+# Native and Gradle caches
+.gradle/
+**/.gradle/
+apps/mobile/android/
+*.lock
+*.apk
+*.aab
+*.exe

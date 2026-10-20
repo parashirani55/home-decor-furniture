@@ -131,71 +131,77 @@ export default function CartPage() {
                   {cartItems.map((item, index) => (
                     <div
                       key={index}
+                      className="cart-item-row"
                       style={{
-                        padding: '24px',
+                        padding: '20px',
                         borderBottom: index < cartItems.length - 1 ? '1px solid #E6E1D8' : 'none',
                         display: 'flex',
-                        gap: '20px',
+                        gap: '16px',
                         alignItems: 'center',
                       }}
                     >
-                      <img
-                        src={item.image || '/images/furniture-placeholder.jpg'}
-                        alt={item.title}
-                        style={{ width: '100px', height: '80px', objectFit: 'contain', padding: '4px', borderRadius: '6px', backgroundColor: '#FFFFFF' }}
-                        onError={(e) => {
-                          const target = e.currentTarget as HTMLImageElement;
-                          if (!target.dataset.fallback && item.image && item.image.startsWith('/uploads/')) {
-                            target.dataset.fallback = 'true';
-                            target.src = `https://varina-api.onrender.com${item.image}`;
-                          } else {
-                            target.src = '/images/furniture-placeholder.jpg';
-                          }
-                        }}
-                      />
+                      <div className="cart-item-main" style={{ display: 'flex', gap: '14px', flex: 1, minWidth: 0, alignItems: 'center' }}>
+                        <img
+                          src={item.image || '/images/furniture-placeholder.jpg'}
+                          alt={item.title}
+                          className="cart-item-img"
+                          style={{ width: '80px', height: '70px', objectFit: 'contain', padding: '4px', borderRadius: '6px', backgroundColor: '#FFFFFF', flexShrink: 0, border: '1px solid #E8E2D9' }}
+                          onError={(e) => {
+                            const target = e.currentTarget as HTMLImageElement;
+                            if (!target.dataset.fallback && item.image && item.image.startsWith('/uploads/')) {
+                              target.dataset.fallback = 'true';
+                              target.src = `https://varina-api.onrender.com${item.image}`;
+                            } else {
+                              target.src = '/images/furniture-placeholder.jpg';
+                            }
+                          }}
+                        />
 
-                      <div style={{ flex: 1 }}>
-                        <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#14161B', marginBottom: '4px' }}>
-                          {item.title}
-                        </h3>
-                        <p style={{ fontSize: '12px', color: '#8E95A2', marginBottom: '8px' }}>
-                          {item.variantTitle || 'Standard'} • {item.material || 'Saagwood'}
-                        </p>
-                        <div style={{ fontSize: '16px', fontWeight: 800, color: '#14161B' }}>
-                          ₹{item.unitPrice.toLocaleString('en-IN')}
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <h3 className="cart-item-title" style={{ fontSize: '15px', fontWeight: 700, color: '#14161B', marginBottom: '3px', lineHeight: 1.3 }}>
+                            {item.title}
+                          </h3>
+                          <p style={{ fontSize: '12px', color: '#8E95A2', marginBottom: '6px' }}>
+                            {item.variantTitle || 'Standard'} • {item.material || 'Saagwood'}
+                          </p>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#811812' }}>
+                            ₹{item.unitPrice.toLocaleString('en-IN')}
+                          </div>
                         </div>
                       </div>
 
-                      {/* Quantity Selector */}
-                      <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #E6E1D8', borderRadius: '6px' }}>
+                      <div className="cart-item-actions-row" style={{ display: 'flex', alignItems: 'center', gap: '14px', flexShrink: 0 }}>
+                        {/* Quantity Selector */}
+                        <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #E6E1D8', borderRadius: '6px' }}>
+                          <button
+                            onClick={() => updateQuantity(index, (item.quantity || 1) - 1)}
+                            style={{ padding: '6px 12px', fontSize: '14px', fontWeight: 600, color: '#14161B' }}
+                          >
+                            -
+                          </button>
+                          <span style={{ padding: '0 8px', fontSize: '14px', fontWeight: 600, color: '#14161B' }}>{item.quantity || 1}</span>
+                          <button
+                            onClick={() => updateQuantity(index, (item.quantity || 1) + 1)}
+                            style={{ padding: '6px 12px', fontSize: '14px', fontWeight: 600, color: '#14161B' }}
+                          >
+                            +
+                          </button>
+                        </div>
+
+                        {/* Line Item Total */}
+                        <div className="cart-item-total" style={{ minWidth: '85px', textAlign: 'right', fontSize: '15px', fontWeight: 800, color: '#14161B' }}>
+                          ₹{(item.unitPrice * (item.quantity || 1)).toLocaleString('en-IN')}
+                        </div>
+
+                        {/* Delete */}
                         <button
-                          onClick={() => updateQuantity(index, (item.quantity || 1) - 1)}
-                          style={{ padding: '6px 12px', fontSize: '14px', fontWeight: 600, color: '#14161B' }}
+                          onClick={() => removeItem(index)}
+                          style={{ color: '#8E95A2', padding: '6px', cursor: 'pointer' }}
+                          title="Remove piece"
                         >
-                          -
-                        </button>
-                        <span style={{ padding: '0 8px', fontSize: '14px', fontWeight: 600, color: '#14161B' }}>{item.quantity || 1}</span>
-                        <button
-                          onClick={() => updateQuantity(index, (item.quantity || 1) + 1)}
-                          style={{ padding: '6px 12px', fontSize: '14px', fontWeight: 600, color: '#14161B' }}
-                        >
-                          +
+                          <i className="fa-regular fa-trash-can" style={{ fontSize: '16px' }}></i>
                         </button>
                       </div>
-
-                      {/* Line Item Total */}
-                      <div style={{ minWidth: '90px', textAlign: 'right', fontSize: '16px', fontWeight: 800, color: '#14161B' }}>
-                        ₹{(item.unitPrice * (item.quantity || 1)).toLocaleString('en-IN')}
-                      </div>
-
-                      {/* Delete */}
-                      <button
-                        onClick={() => removeItem(index)}
-                        style={{ color: '#8E95A2', padding: '6px' }}
-                        title="Remove piece"
-                      >
-                        <i className="fa-regular fa-trash-can" style={{ fontSize: '16px' }}></i>
-                      </button>
                     </div>
                   ))}
                 </div>

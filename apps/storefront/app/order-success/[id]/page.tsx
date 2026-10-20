@@ -62,9 +62,9 @@ export default function OrderSuccessPage() {
           </div>
 
           {/* Receipt Card */}
-          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E6E1D8', padding: '36px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', marginBottom: '32px' }}>
+          <div className="order-receipt-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E6E1D8', padding: '36px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', marginBottom: '32px' }}>
             {/* Timeline Progress */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '32px', textAlign: 'center' }}>
+            <div className="order-progress-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '32px', textAlign: 'center' }}>
               <div>
                 <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#811812', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px', fontWeight: 'bold', fontSize: '13px' }}>
                   <i className="fa-solid fa-check"></i>

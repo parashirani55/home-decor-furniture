@@ -148,7 +148,7 @@ export default async function HomePage() {
 
         {/* PROMISE BADGES - GUJARAT CUSTOMERS & STORE PICKUP ONLY */}
         <section style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8E2D9', padding: '32px 0' }}>
-          <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '28px' }}>
+          <div className="container promise-badges-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '28px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#FDF2F1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <i className="fa-solid fa-shield-halved" style={{ color: '#811812', fontSize: '20px' }}></i>
@@ -192,18 +192,18 @@ export default async function HomePage() {
         </section>
 
         {/* SHOP BY CATEGORY - ONLY AVAILABLE CATEGORIES, NEVER BLANK */}
-        <section style={{ padding: '80px 0 50px' }}>
+        <section style={{ padding: '80px 0 50px' }} className="categories-section">
           <div className="container">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '36px' }}>
+            <div className="categories-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '36px' }}>
               <div>
                 <span style={{ fontSize: '12px', letterSpacing: '0.08em', textTransform: 'capitalize', color: '#811812', fontWeight: 700, display: 'block', marginBottom: '8px' }}>
                   Handcrafted Collections
                 </span>
-                <h2 style={{ fontSize: '34px', color: '#1D2026', fontWeight: 700, textTransform: 'capitalize' }}>
+                <h2 className="section-title" style={{ fontSize: '34px', color: '#1D2026', fontWeight: 700, textTransform: 'capitalize' }}>
                   Explore Available Master Categories
                 </h2>
               </div>
-              <Link href="/products" style={{ color: '#811812', fontWeight: 700, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1.5px solid #811812', paddingBottom: '3px', textTransform: 'capitalize' }}>
+              <Link href="/products" className="view-all-link" style={{ color: '#811812', fontWeight: 700, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1.5px solid #811812', paddingBottom: '3px', textTransform: 'capitalize' }}>
                 <span>View All 285+ Pieces</span>
                 <i className="fa-solid fa-arrow-right" style={{ fontSize: '12px' }}></i>
               </Link>
@@ -301,7 +301,7 @@ export default async function HomePage() {
             boxShadow: '0 20px 60px rgba(129, 24, 18, 0.12)',
           }}
         >
-          <div className="container" style={{ padding: '70px 24px' }}>
+          <div className="container bespoke-container" style={{ padding: '70px 24px' }}>
             <div className="bespoke-grid" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '48px', alignItems: 'center' }}>
               <div>
                 <span
@@ -324,29 +324,29 @@ export default async function HomePage() {
                   <i className="fa-solid fa-gem" style={{ fontSize: '11px', color: '#E8D2A6' }}></i>
                   <span>Since 1977 — Rajkot Furniture Workshop</span>
                 </span>
-                <h2 style={{ fontSize: '38px', lineHeight: 1.2, fontWeight: 700, marginBottom: '18px', color: '#FFFFFF', textTransform: 'capitalize' }}>
+                <h2 className="bespoke-title" style={{ fontSize: '38px', lineHeight: 1.2, fontWeight: 700, marginBottom: '18px', color: '#FFFFFF', textTransform: 'capitalize' }}>
                   Custom Wooden Furniture Made To Your Requirement
                 </h2>
-                <p style={{ fontSize: '15px', color: '#DCD4CC', lineHeight: 1.8, marginBottom: '32px' }}>
+                <p className="bespoke-subtitle" style={{ fontSize: '15px', color: '#DCD4CC', lineHeight: 1.8, marginBottom: '32px' }}>
                   Need furniture with special size or design? Looking for a solid wood dining set, sofa, center table, or royal carved swing (Jhulla)? Our master carpenters make custom wooden furniture according to your dimensions and choice at our Rajkot workshop in Gujarat.
                 </p>
 
                 <div className="bespoke-stats" style={{ display: 'flex', gap: '28px', marginBottom: '36px', flexWrap: 'wrap' }}>
-                  <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(129, 24, 18, 0.35)' }}>
-                    <div style={{ fontSize: '28px', fontWeight: 800, color: '#FFFFFF' }}>48+ Yrs</div>
+                  <div className="bespoke-stat-card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(129, 24, 18, 0.35)' }}>
+                    <div className="bespoke-stat-num" style={{ fontSize: '28px', fontWeight: 800, color: '#FFFFFF' }}>48+ Yrs</div>
                     <div style={{ fontSize: '12px', color: '#BDB4AC', textTransform: 'capitalize', marginTop: '2px' }}>Solid Wood Heritage</div>
                   </div>
-                  <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(129, 24, 18, 0.35)' }}>
-                    <div style={{ fontSize: '28px', fontWeight: 800, color: '#FFFFFF' }}>24h</div>
+                  <div className="bespoke-stat-card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(129, 24, 18, 0.35)' }}>
+                    <div className="bespoke-stat-num" style={{ fontSize: '28px', fontWeight: 800, color: '#FFFFFF' }}>24h</div>
                     <div style={{ fontSize: '12px', color: '#BDB4AC', textTransform: 'capitalize', marginTop: '2px' }}>Quick Quote</div>
                   </div>
-                  <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(129, 24, 18, 0.35)' }}>
-                    <div style={{ fontSize: '28px', fontWeight: 800, color: '#FFFFFF' }}>Direct</div>
+                  <div className="bespoke-stat-card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(129, 24, 18, 0.35)' }}>
+                    <div className="bespoke-stat-num" style={{ fontSize: '28px', fontWeight: 800, color: '#FFFFFF' }}>Direct</div>
                     <div style={{ fontSize: '12px', color: '#BDB4AC', textTransform: 'capitalize', marginTop: '2px' }}>Workshop Pickup</div>
                   </div>
                 </div>
 
-                <Link href="/custom-quote" className="btn-primary" style={{ padding: '14px 30px', fontSize: '15px' }}>
+                <Link href="/custom-quote" className="btn-primary bespoke-btn" style={{ padding: '14px 30px', fontSize: '15px' }}>
                   <span>Request Custom Quote</span>
                   <i className="fa-solid fa-arrow-right" style={{ fontSize: '12px' }}></i>
                 </Link>
@@ -356,6 +356,7 @@ export default async function HomePage() {
                 <img
                   src="/images/spotlight-craft.jpg"
                   alt="Custom Crafted Furniture"
+                  className="bespoke-img"
                   style={{ width: '100%', height: '420px', objectFit: 'cover', borderRadius: '14px', boxShadow: '0 20px 48px rgba(0,0,0,0.5)', border: '1.5px solid rgba(129, 24, 18, 0.45)' }}
                 />
               </div>

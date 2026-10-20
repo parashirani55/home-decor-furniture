@@ -112,22 +112,23 @@ export default async function ProductsPage({
 
           {/* Filter Bar with Signature #811812 accents and Proper Spacing */}
           <div
+            className="products-filter-bar"
             style={{
               backgroundColor: '#FAF8F5',
               borderRadius: '12px',
-              padding: '18px 24px',
+              padding: '16px 20px',
               border: '1px solid #E8E2D9',
-              marginBottom: '36px',
+              marginBottom: '32px',
               display: 'flex',
               flexWrap: 'wrap',
-              gap: '18px',
+              gap: '16px',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}
           >
             {/* Category Pills (Only available categories, no blank!) */}
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span style={{ fontSize: '13px', fontWeight: 700, color: '#1D2026', marginRight: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div className="category-pills-row" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <span className="category-pills-label" style={{ fontSize: '13px', fontWeight: 700, color: '#1D2026', marginRight: '4px', display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                 <i className="fa-solid fa-layer-group" style={{ color: '#811812', fontSize: '13px' }}></i> Categories:
               </span>
 
@@ -145,6 +146,8 @@ export default async function ProductsPage({
                   boxShadow: !activeCategory ? '0 2px 8px rgba(129, 24, 18, 0.25)' : 'none',
                   textTransform: 'capitalize',
                   transition: 'all 0.2s ease',
+                  flexShrink: 0,
+                  whiteSpace: 'nowrap',
                 }}
               >
                 All Pieces ({total})
@@ -169,6 +172,8 @@ export default async function ProductsPage({
                       boxShadow: isSelected ? '0 2px 8px rgba(129, 24, 18, 0.25)' : 'none',
                       textTransform: 'capitalize',
                       transition: 'all 0.2s ease',
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     {c.name} ({count})
@@ -178,7 +183,7 @@ export default async function ProductsPage({
             </div>
 
             {/* Material & Sorting Filter */}
-            <div style={{ display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div className="products-filter-controls" style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
               {/* Wood filter */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: '#1D2026' }}>Wood:</span>

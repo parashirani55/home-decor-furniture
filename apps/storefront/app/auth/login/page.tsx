@@ -75,7 +75,7 @@ export default function LoginPage() {
       <Navbar />
 
       <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px 20px' }}>
-        <div style={{ width: '100%', maxWidth: '460px', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E6E1D8', padding: '40px', boxShadow: '0 10px 40px rgba(0,0,0,0.04)' }}>
+        <div className="auth-card" style={{ width: '100%', maxWidth: '460px', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E6E1D8', padding: '40px', boxShadow: '0 10px 40px rgba(0,0,0,0.04)' }}>
           <div style={{ textAlign: 'center', marginBottom: '28px' }}>
             <span style={{ fontSize: '11px', color: '#811812', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 700, backgroundColor: '#FDF2F1', padding: '4px 12px', borderRadius: '20px' }}>
               Varina Client Portal
