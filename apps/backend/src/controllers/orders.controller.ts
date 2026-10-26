@@ -318,9 +318,9 @@ export const getOrderInvoice = async (req: Request, res: Response): Promise<void
     shippingAddr = { street: order.shippingAddress, fullName: order.user?.name, city: 'Jaipur', state: 'Rajasthan' };
   }
 
-  // Calculate tax breakdown (GST 18%: 9% CGST + 9% SGST if intradepot or IGST)
+  // Calculate tax breakdown (if order has recorded tax)
   const isIntraState = !shippingAddr.state || shippingAddr.state.toLowerCase().includes('rajasthan');
-  const totalTax = order.taxAmount || parseFloat((order.subtotal * 0.18).toFixed(2));
+  const totalTax = (typeof order.taxAmount === 'number' && !isNaN(order.taxAmount)) ? order.taxAmount : 0;
   const cgst = isIntraState ? parseFloat((totalTax / 2).toFixed(2)) : 0;
   const sgst = isIntraState ? parseFloat((totalTax / 2).toFixed(2)) : 0;
   const igst = !isIntraState ? totalTax : 0;

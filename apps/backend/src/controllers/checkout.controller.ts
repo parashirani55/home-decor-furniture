@@ -28,19 +28,17 @@ export const calculateCheckout = async (req: Request, res: Response): Promise<vo
 
     const variant = item.variantId
       ? product.variants.find((v) => v.id === item.variantId)
-      : product.variants[0];
-    const discount = (product.salePrice && product.salePrice < product.basePrice)
-      ? (product.basePrice - product.salePrice)
-      : 0;
-    let unitPrice = product.salePrice || product.basePrice;
+      : null;
+    const minVPrice = product.variants.length > 0 ? product.variants[0].price : product.basePrice;
+    const hasSale = Boolean(product.salePrice && product.salePrice < product.basePrice);
+
+    let unitPrice = (hasSale && product.salePrice) ? product.salePrice : product.basePrice;
     if (variant) {
-      if (variant.salePrice && variant.salePrice < variant.price) {
-        unitPrice = variant.salePrice;
-      } else if (discount > 0) {
-        unitPrice = Math.max(0, variant.price - discount);
-      } else {
-        unitPrice = variant.price;
-      }
+      const vIndex = product.variants.findIndex((v) => v.id === variant.id);
+      const delta = vIndex === 0 ? 0 : Math.max(0, variant.price - minVPrice);
+      const finalPrice = product.basePrice + delta;
+      const finalSale = hasSale ? ((product.salePrice as number) + delta) : null;
+      unitPrice = finalSale || finalPrice;
     }
     const quantity = parseInt(String(item.quantity), 10) || 1;
     const itemTotal = unitPrice * quantity;
@@ -169,19 +167,17 @@ export const placeOrder = async (req: Request, res: Response): Promise<void> => 
 
       const variant = item.variantId
         ? product.variants.find((v) => v.id === item.variantId)
-        : product.variants[0];
-      const discount = (product.salePrice && product.salePrice < product.basePrice)
-        ? (product.basePrice - product.salePrice)
-        : 0;
-      let unitPrice = product.salePrice || product.basePrice;
+        : null;
+      const minVPrice = product.variants.length > 0 ? product.variants[0].price : product.basePrice;
+      const hasSale = Boolean(product.salePrice && product.salePrice < product.basePrice);
+
+      let unitPrice = (hasSale && product.salePrice) ? product.salePrice : product.basePrice;
       if (variant) {
-        if (variant.salePrice && variant.salePrice < variant.price) {
-          unitPrice = variant.salePrice;
-        } else if (discount > 0) {
-          unitPrice = Math.max(0, variant.price - discount);
-        } else {
-          unitPrice = variant.price;
-        }
+        const vIndex = product.variants.findIndex((v) => v.id === variant.id);
+        const delta = vIndex === 0 ? 0 : Math.max(0, variant.price - minVPrice);
+        const finalPrice = product.basePrice + delta;
+        const finalSale = hasSale ? ((product.salePrice as number) + delta) : null;
+        unitPrice = finalSale || finalPrice;
       }
       const quantity = parseInt(String(item.quantity), 10) || 1;
       const totalPrice = unitPrice * quantity;

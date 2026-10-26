@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { CATEGORIES as INITIAL_CATEGORIES, PRODUCTS as INITIAL_PRODUCTS } from '@/constants/data';
 import { storage, STORAGE_KEYS } from '@/services/storage';
+import { pricing, CouponDiscount, parsePrice, calculateSubtotal, calculateTotalCount } from '@/services/pricing';
 import {
   API_BASE_URL,
   API_HOST,
@@ -73,9 +74,12 @@ interface AppContextType {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  addToCart: (product: any, quantity?: number) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
-  removeFromCart: (productId: string) => void;
+  appliedCoupon: CouponDiscount | null;
+  applyCoupon: (coupon: CouponDiscount) => void;
+  removeCoupon: () => void;
+  addToCart: (product: any, quantity?: number, selectedVariant?: any) => void;
+  updateQuantity: (itemId: string, quantity: number) => void;
+  removeFromCart: (itemId: string) => void;
   clearCart: () => void;
   toggleFavorite: (productId: string) => void;
   isFavorite: (productId: string) => boolean;
@@ -99,6 +103,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS as any);
   const [cart, setCart] = useState<any[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponDiscount | null>(null);
   const [user, setUser] = useState<any | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -107,17 +112,19 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     async function hydrate() {
       try {
-        const [savedToken, savedUser, savedCart, savedFavorites] = await Promise.all([
+        const [savedToken, savedUser, savedCart, savedFavorites, savedCoupon] = await Promise.all([
           storage.getItem(STORAGE_KEYS.AUTH_TOKEN),
           storage.getJSON(STORAGE_KEYS.USER_PROFILE),
           storage.getJSON(STORAGE_KEYS.CART),
           storage.getJSON(STORAGE_KEYS.FAVORITES),
+          storage.getJSON(STORAGE_KEYS.COUPON),
         ]);
 
         if (savedToken) setToken(savedToken);
         if (savedUser) setUser(savedUser);
         if (Array.isArray(savedCart)) setCart(savedCart);
         if (Array.isArray(savedFavorites)) setFavorites(savedFavorites);
+        if (savedCoupon && savedCoupon.code) setAppliedCoupon(savedCoupon);
 
         // If token exists, verify & refresh profile from backend
         if (savedToken) {
@@ -166,7 +173,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
             ? p.images.map((im: any) => normalizeImageUrl(typeof im === 'string' ? im : im?.url))
             : [mainImg];
 
-          const numPrice = p.salePrice || p.basePrice || 0;
+          const numPrice = parsePrice(p.salePrice || p.basePrice || 0);
 
           return {
             id: p.id,
@@ -174,7 +181,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
             title: p.title,
             material: p.material || 'Solid Saagwood',
             woodType: p.woodType || 'SAAGWOOD',
-            price: `₹${numPrice.toLocaleString('en-IN')}`,
+            price: `₹${Math.round(numPrice).toLocaleString('en-IN')}`,
             numericPrice: numPrice,
             image: mainImg,
             images: gallery,
@@ -205,7 +212,6 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
         const validCategories = backendCategories
           .filter((c: any) => {
-            // Exclude empty parent containers that have 0 products and no assets
             if (c.slug === 'seating' || c.slug === 'living-room') {
               return (c.productCount || 0) > 0;
             }
@@ -236,26 +242,53 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     refreshCatalog();
   }, [refreshCatalog]);
 
-  // 3. Cart persistence
+  // 3. Cart persistence & operations
   const saveCart = (newCart: any[]) => {
     setCart(newCart);
-    const sanitized = (newCart || []).map((it) => ({
-      id: String(it.id || ''),
-      productId: String(it.productId || it.id || ''),
-      variantId: it.variantId ? String(it.variantId) : undefined,
-      title: String(it.title || 'Furniture Piece'),
-      price: String(it.price || '₹0'),
-      numericPrice: Number(it.numericPrice) || 0,
-      image: String(it.image || ''),
-      quantity: Number(it.quantity) || 1,
-    }));
+    const sanitized = (newCart || []).map((it) => {
+      const unitPrice = parsePrice(it.numericPrice !== undefined ? it.numericPrice : it.price);
+      return {
+        id: String(it.id || it.productId || ''),
+        productId: String(it.productId || it.id || ''),
+        variantId: it.variantId ? String(it.variantId) : undefined,
+        variantTitle: it.variantTitle ? String(it.variantTitle) : undefined,
+        title: String(it.title || 'Furniture Piece'),
+        material: String(it.material || 'Solid Saagwood'),
+        woodType: String(it.woodType || 'SAAGWOOD'),
+        sku: String(it.sku || ''),
+        price: `₹${Math.round(unitPrice).toLocaleString('en-IN')}`,
+        numericPrice: unitPrice,
+        image: String(it.image || ''),
+        quantity: Math.max(1, parseInt(String(it.quantity), 10) || 1),
+      };
+    });
     storage.setJSON(STORAGE_KEYS.CART, sanitized);
   };
 
-  const addToCart = (product: any, quantity = 1) => {
-    const existingIndex = cart.findIndex((item) => item.id === product.id);
-    let nextCart: any[];
+  const addToCart = (product: any, quantity = 1, selectedVariant?: any) => {
+    const productId = String(product.productId || product.id);
+    const variantId = selectedVariant?.id
+      ? String(selectedVariant.id)
+      : product.variantId
+      ? String(product.variantId)
+      : undefined;
+    const variantTitle = selectedVariant?.title || product.variantTitle || undefined;
+    const lineId = variantId ? `${productId}_${variantId}` : productId;
 
+    let unitPrice = 0;
+    if (selectedVariant) {
+      unitPrice = parsePrice(
+        selectedVariant.salePrice || selectedVariant.price || selectedVariant.numericPrice
+      );
+    } else {
+      unitPrice = parsePrice(product.numericPrice !== undefined ? product.numericPrice : product.price);
+    }
+
+    const existingIndex = cart.findIndex(
+      (item) => item.id === lineId || (item.productId === productId && item.variantId === variantId)
+    );
+
+    let nextCart: any[];
     if (existingIndex > -1) {
       nextCart = cart.map((item, idx) =>
         idx === existingIndex ? { ...item, quantity: item.quantity + quantity } : item
@@ -264,39 +297,57 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       nextCart = [
         ...cart,
         {
-          ...product,
-          quantity,
-          numericPrice:
-            product.numericPrice ||
-            parseFloat(String(product.price).replace(/[^0-9.-]+/g, '')) ||
-            10000,
+          id: lineId,
+          productId,
+          variantId,
+          variantTitle,
+          title: product.title,
+          material: product.material,
+          woodType: product.woodType,
+          sku: selectedVariant?.sku || product.sku || '',
+          numericPrice: unitPrice,
+          price: `₹${Math.round(unitPrice).toLocaleString('en-IN')}`,
+          image: selectedVariant?.imageUrl || product.image,
+          quantity: Math.max(1, quantity),
         },
       ];
     }
     saveCart(nextCart);
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (itemId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(itemId);
       return;
     }
     const next = cart.map((item) =>
-      item.id === productId ? { ...item, quantity } : item
+      item.id === itemId || item.productId === itemId ? { ...item, quantity } : item
     );
     saveCart(next);
   };
 
-  const removeFromCart = (productId: string) => {
-    const next = cart.filter((item) => item.id !== productId);
+  const removeFromCart = (itemId: string) => {
+    const next = cart.filter((item) => item.id !== itemId && item.productId !== itemId);
     saveCart(next);
   };
 
   const clearCart = () => {
     saveCart([]);
+    removeCoupon();
   };
 
-  // 4. Favorites persistence
+  // 4. Coupon persistence
+  const applyCoupon = (coupon: CouponDiscount) => {
+    setAppliedCoupon(coupon);
+    storage.setJSON(STORAGE_KEYS.COUPON, coupon);
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    storage.removeItem(STORAGE_KEYS.COUPON);
+  };
+
+  // 5. Favorites persistence
   const toggleFavorite = (productId: string) => {
     let next: string[];
     if (favorites.includes(productId)) {
@@ -310,7 +361,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
   const isFavorite = (productId: string) => favorites.includes(productId);
 
-  // 5. Auth operations
+  // 6. Auth operations
   const login = async (email: string, password: string) => {
     const res = await authApi.login({ email, password });
     setToken(res.token);
@@ -329,6 +380,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     await authApi.logout();
     setToken(null);
     setUser(null);
+    removeCoupon();
   };
 
   const refreshProfile = async () => {
@@ -353,14 +405,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     return res;
   };
 
-  // Calculations
-  const cartCount = cart.reduce((total, item) => total + (item.quantity || 1), 0);
-
-  const cartSubtotal = cart.reduce((total, item) => {
-    const p =
-      item.numericPrice || parseFloat(String(item.price).replace(/[^0-9.-]+/g, '')) || 0;
-    return total + p * (item.quantity || 1);
-  }, 0);
+  // 7. Pricing presentation calculations via unified Pricing Service
+  const cartCount = calculateTotalCount(cart);
+  const cartSubtotal = calculateSubtotal(cart);
 
   return (
     <AppContext.Provider
@@ -374,6 +421,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         token,
         isAuthenticated: !!token,
         isLoading,
+        appliedCoupon,
+        applyCoupon,
+        removeCoupon,
         addToCart,
         updateQuantity,
         removeFromCart,

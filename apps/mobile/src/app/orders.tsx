@@ -19,6 +19,7 @@ import { ordersApi } from '@/services/api';
 import BottomNavBar from '@/components/BottomNavBar';
 import { PrimaryButton, OutlineButton, SecondaryButton } from '@/components/ui/Button';
 import { sweetAlert } from '@/components/ui/SweetAlert';
+import { pricing, formatCurrency, calculateLineTotal } from '@/services/pricing';
 
 export default function OrdersScreen() {
   const router = useRouter();
@@ -68,15 +69,21 @@ export default function OrdersScreen() {
           orderNumber: 'VAR-2026-9041',
           status: 'SHIPPED',
           paymentStatus: 'PAID',
-          total: 145000,
+          subtotal: 145000,
+          discountAmount: 0,
+          shippingFee: 0,
+          taxAmount: 0,
+          totalAmount: 145000,
           createdAt: new Date().toISOString(),
           trackingNumber: 'VAR-DEL-88219',
           items: [
             {
               id: 'item-1',
-              productTitle: 'Royal Shekhawati Handcrafted Saagwood Jhulla',
+              title: 'Royal Shekhawati Handcrafted Saagwood Jhulla',
               quantity: 1,
-              price: 145000,
+              unitPrice: 145000,
+              totalPrice: 145000,
+              sku: 'VAR-JHULLA-10001',
             },
           ],
         },
@@ -119,10 +126,13 @@ export default function OrdersScreen() {
           phone: order.user?.phone || user?.phone || '',
           email: order.user?.email || user?.email || '',
         },
+        items: order.items || [],
         financials: {
-          subtotal: order.total || 0,
-          taxAmount: Math.round(((order.total || 0) * 18) / 118),
-          totalAmount: order.total || 0,
+          subtotal: order.subtotal || order.totalAmount || 0,
+          discountAmount: order.discountAmount || 0,
+          shippingFee: order.shippingFee || 0,
+          taxAmount: order.taxAmount || 0,
+          totalAmount: order.totalAmount || order.total || 0,
         },
         terms: [
           'Certified solid wood crafted under strict artisan seasoning.',
@@ -366,20 +376,72 @@ export default function OrdersScreen() {
 
                 {/* Items */}
                 <View style={styles.itemsList}>
-                  {order.items?.map((item: any, idx: number) => (
-                    <View key={item.id || idx} style={styles.itemRow}>
-                      <View style={styles.itemBullet} />
-                      <View style={{ flex: 1, marginRight: 8 }}>
-                        <Text style={styles.itemTitle} numberOfLines={2} ellipsizeMode="tail">
-                          {item.productTitle || item.title}
+                  {order.items?.map((item: any, idx: number) => {
+                    const unitPrice =
+                      typeof item.unitPrice === 'number'
+                        ? item.unitPrice
+                        : item.totalPrice && item.quantity
+                        ? item.totalPrice / item.quantity
+                        : item.price || 0;
+                    const lineTotal =
+                      typeof item.totalPrice === 'number'
+                        ? item.totalPrice
+                        : calculateLineTotal(unitPrice, item.quantity);
+
+                    return (
+                      <View key={item.id || idx} style={styles.itemRow}>
+                        <View style={styles.itemBullet} />
+                        <View style={{ flex: 1, marginRight: 8 }}>
+                          <Text style={styles.itemTitle} numberOfLines={2} ellipsizeMode="tail">
+                            {item.productTitle || item.title}
+                          </Text>
+                          {item.sku ? (
+                            <Text style={styles.itemSkuText}>SKU: {item.sku}</Text>
+                          ) : null}
+                          <Text style={styles.itemMeta}>
+                            Unit: {formatCurrency(unitPrice)} × Qty: {item.quantity}
+                          </Text>
+                        </View>
+                        <Text style={[styles.itemPrice, { flexShrink: 0 }]}>
+                          {formatCurrency(lineTotal)}
                         </Text>
-                        <Text style={styles.itemMeta}>Qty: {item.quantity}</Text>
                       </View>
-                      <Text style={[styles.itemPrice, { flexShrink: 0 }]}>
-                        ₹{(item.totalPrice || item.price || 0).toLocaleString('en-IN')}
+                    );
+                  })}
+                </View>
+
+                {/* Financial Summary */}
+                <View style={styles.orderBreakdownCard}>
+                  <View style={styles.orderSummaryRow}>
+                    <Text style={styles.orderSummaryLabel}>Subtotal</Text>
+                    <Text style={styles.orderSummaryVal}>
+                      {formatCurrency(order.subtotal || order.totalAmount || 0)}
+                    </Text>
+                  </View>
+                  {order.discountAmount > 0 && (
+                    <View style={styles.orderSummaryRow}>
+                      <Text style={[styles.orderSummaryLabel, { color: '#2E6B4A' }]}>
+                        Coupon Discount
+                      </Text>
+                      <Text style={[styles.orderSummaryVal, { color: '#2E6B4A' }]}>
+                        -{formatCurrency(order.discountAmount)}
                       </Text>
                     </View>
-                  ))}
+                  )}
+                  <View style={styles.orderSummaryRow}>
+                    <Text style={styles.orderSummaryLabel}>Store Workshop Pickup (Rajkot)</Text>
+                    <Text style={[styles.orderSummaryVal, { color: '#25D366', fontWeight: '700' }]}>
+                      FREE / ₹0
+                    </Text>
+                  </View>
+                  {order.taxAmount > 0 && (
+                    <View style={styles.orderSummaryRow}>
+                      <Text style={styles.orderSummaryLabel}>Taxes</Text>
+                      <Text style={styles.orderSummaryVal}>
+                        {formatCurrency(order.taxAmount)}
+                      </Text>
+                    </View>
+                  )}
                 </View>
 
                 {/* Tracking & Total Footer */}
@@ -393,7 +455,7 @@ export default function OrdersScreen() {
                   <View style={{ alignItems: 'flex-end' }}>
                     <Text style={styles.totalLabel}>Total Valuation</Text>
                     <Text style={styles.totalValue}>
-                      ₹{(order.totalAmount || order.total || 0).toLocaleString('en-IN')}
+                      {formatCurrency(order.totalAmount || order.total || 0)}
                     </Text>
                   </View>
                 </View>
@@ -470,22 +532,61 @@ export default function OrdersScreen() {
                 <Text style={styles.deedVal}>{selectedInvoice?.buyer?.phone || user?.phone || ''}</Text>
               </View>
 
+              {/* Itemized Line Items */}
+              {selectedInvoice?.items && selectedInvoice.items.length > 0 && (
+                <View style={styles.deedSection}>
+                  <Text style={styles.deedHeading}>Ordered Items & Recorded Rates:</Text>
+                  {selectedInvoice.items.map((it: any, idx: number) => {
+                    const uPrice = it.unitPrice || (it.totalPrice && it.quantity ? it.totalPrice / it.quantity : 0);
+                    const lTotal = it.totalPrice || calculateLineTotal(uPrice, it.quantity);
+                    return (
+                      <View key={it.id || idx} style={styles.invItemRow}>
+                        <View style={{ flex: 1, marginRight: 8 }}>
+                          <Text style={styles.invItemTitle} numberOfLines={1}>{it.title}</Text>
+                          {it.sku ? <Text style={styles.invItemSku}>SKU: {it.sku}</Text> : null}
+                          <Text style={styles.invItemMeta}>
+                            Unit: {formatCurrency(uPrice)} × Qty: {it.quantity}
+                          </Text>
+                        </View>
+                        <Text style={styles.invItemTotal}>{formatCurrency(lTotal)}</Text>
+                      </View>
+                    );
+                  })}
+                </View>
+              )}
+
               {/* Total Summary */}
               <View style={styles.deedSection}>
                 <View style={styles.invRow}>
                   <Text style={styles.invLabel}>Subtotal Valuation</Text>
                   <Text style={styles.invVal}>
-                    ₹{(selectedInvoice?.financials?.subtotal || 0).toLocaleString('en-IN')}
+                    {formatCurrency(selectedInvoice?.financials?.subtotal || 0)}
                   </Text>
                 </View>
+                {selectedInvoice?.financials?.discountAmount > 0 && (
+                  <View style={styles.invRow}>
+                    <Text style={[styles.invLabel, { color: '#2E6B4A' }]}>Coupon Discount</Text>
+                    <Text style={[styles.invVal, { color: '#2E6B4A' }]}>
+                      -{formatCurrency(selectedInvoice.financials.discountAmount)}
+                    </Text>
+                  </View>
+                )}
                 <View style={styles.invRow}>
                   <Text style={styles.invLabel}>Workshop Pickup (Rajkot)</Text>
                   <Text style={[styles.invVal, { color: '#25D366' }]}>FREE / ₹0</Text>
                 </View>
+                {selectedInvoice?.financials?.taxAmount > 0 && (
+                  <View style={styles.invRow}>
+                    <Text style={styles.invLabel}>Taxes</Text>
+                    <Text style={styles.invVal}>
+                      {formatCurrency(selectedInvoice.financials.taxAmount)}
+                    </Text>
+                  </View>
+                )}
                 <View style={[styles.invRow, { borderTopWidth: 1, borderTopColor: '#E6E1D8', paddingTop: 6, marginTop: 4 }]}>
-                  <Text style={[styles.invLabel, { fontWeight: '700', color: '#14161B' }]}>Total Paid</Text>
+                  <Text style={[styles.invLabel, { fontWeight: '700', color: '#14161B' }]}>Total Recorded Valuation</Text>
                   <Text style={[styles.invVal, { fontSize: 16, fontWeight: '800', color: '#811812' }]}>
-                    ₹{(selectedInvoice?.financials?.totalAmount || 0).toLocaleString('en-IN')}
+                    {formatCurrency(selectedInvoice?.financials?.totalAmount || 0)}
                   </Text>
                 </View>
               </View>
@@ -775,6 +876,65 @@ const styles = StyleSheet.create({
   },
   itemPrice: {
     fontSize: 13,
+    fontWeight: '800',
+    color: '#14161B',
+  },
+  itemSkuText: {
+    fontSize: 10,
+    color: '#8E95A2',
+    fontWeight: '600',
+    marginTop: 1,
+  },
+  orderBreakdownCard: {
+    backgroundColor: '#FAF9F6',
+    borderRadius: 8,
+    padding: 10,
+    marginTop: 6,
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+    gap: 4,
+  },
+  orderSummaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 2,
+  },
+  orderSummaryLabel: {
+    fontSize: 12,
+    color: '#717680',
+    fontWeight: '500',
+  },
+  orderSummaryVal: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#14161B',
+  },
+  invItemRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0ECE4',
+  },
+  invItemTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#14161B',
+  },
+  invItemSku: {
+    fontSize: 10,
+    color: '#8E95A2',
+    marginTop: 1,
+  },
+  invItemMeta: {
+    fontSize: 11,
+    color: '#717680',
+    marginTop: 1,
+  },
+  invItemTotal: {
+    fontSize: 12,
     fontWeight: '800',
     color: '#14161B',
   },

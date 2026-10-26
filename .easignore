@@ -1,0 +1,27 @@
+# EAS Build Ignore for Root Monorepo
+# Exclude non-mobile apps to keep upload small (~5MB vs 159MB)
+apps/admin
+apps/backend
+apps/desktop
+apps/storefront
+deploy-package
+*.zip
+*.sql
+server.js
+build-and-pack.bat
+package-cpanel.js
+
+# Exclude local native build caches & locks (prevents EBUSY checksums.lock error)
+apps/mobile/android/.gradle
+apps/mobile/android/app/build
+apps/mobile/android/build
+apps/mobile/android/.idea
+.gradle
+*.lock
+
+node_modules
+apps/mobile/node_modules
+apps/mobile/.expo
+apps/mobile/dist
+.env*
+apps/mobile/.env*

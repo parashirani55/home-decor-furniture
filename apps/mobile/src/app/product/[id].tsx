@@ -23,6 +23,7 @@ import { useAppContext } from '@/context/AppContext';
 import { reviewsApi, productsApi, normalizeImageUrl } from '@/services/api';
 import { PrimaryButton, OutlineButton, WhatsAppButton } from '@/components/ui/Button';
 import { sweetAlert } from '@/components/ui/SweetAlert';
+import { formatCurrency, parsePrice } from '@/services/pricing';
 
 const { width } = Dimensions.get('window');
 
@@ -36,6 +37,7 @@ export default function ProductScreen() {
   const [quantity, setQuantity] = useState(1);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [liveProduct, setLiveProduct] = useState<any>(null);
+  const [selectedVariant, setSelectedVariant] = useState<any>(null);
 
   // Reviews State
   const [reviews, setReviews] = useState<any[]>([]);
@@ -132,11 +134,56 @@ export default function ProductScreen() {
     );
   }
 
+  // Auto-select first variant if available
+  useEffect(() => {
+    if (product?.variants && product.variants.length > 0) {
+      setSelectedVariant((prev: any) => {
+        if (prev && product.variants.some((v: any) => v.id === prev.id)) return prev;
+        return product.variants[0];
+      });
+    }
+  }, [product?.id, product?.variants]);
+
+  // Determine active sale & pricing strictly adhering to backend product values
+  const hasProductSale = Boolean(product?.salePrice && product.salePrice < product.basePrice);
+  const baseVariant = product?.variants?.[0];
+  const isSelectedBase = !selectedVariant || selectedVariant.id === baseVariant?.id;
+
+  let currentNumericPrice: number = 0;
+  let originalNumericPrice: number | null = null;
+
+  if (selectedVariant) {
+    if (isSelectedBase) {
+      if (hasProductSale) {
+        currentNumericPrice = product.salePrice;
+        originalNumericPrice = product.basePrice;
+      } else {
+        currentNumericPrice = selectedVariant.price || product.basePrice || parsePrice(product.price);
+        originalNumericPrice = selectedVariant.salePrice && selectedVariant.salePrice < selectedVariant.price ? selectedVariant.price : null;
+      }
+    } else {
+      const variantUpgrade = Math.max(0, (selectedVariant.price || 0) - (baseVariant?.price || product.basePrice || 0));
+      if (hasProductSale) {
+        currentNumericPrice = (product.salePrice || 0) + variantUpgrade;
+        originalNumericPrice = (product.basePrice || 0) + variantUpgrade;
+      } else if (selectedVariant.salePrice && selectedVariant.salePrice < selectedVariant.price) {
+        currentNumericPrice = selectedVariant.salePrice;
+        originalNumericPrice = selectedVariant.price;
+      } else {
+        currentNumericPrice = selectedVariant.price;
+        originalNumericPrice = null;
+      }
+    }
+  } else if (product) {
+    currentNumericPrice = product.salePrice || product.basePrice || parsePrice(product.price);
+    originalNumericPrice = hasProductSale ? product.basePrice : null;
+  }
+
   const handleAddToCart = () => {
-    addToCart(product, quantity);
+    addToCart(product, quantity, selectedVariant || undefined);
     sweetAlert.success(
       'Added to Bag',
-      `${quantity} x ${product.title} has been added to your shopping bag.`
+      `${quantity} x ${product.title}${selectedVariant?.title ? ` (${selectedVariant.title})` : ''} has been added to your shopping bag.`
     );
   };
 
@@ -250,8 +297,65 @@ export default function ProductScreen() {
             <Text style={[styles.title, { flex: 1, marginRight: 12 }]} numberOfLines={2} ellipsizeMode="tail">
               {product.title}
             </Text>
-            <Text style={[styles.price, { color: '#811812', flexShrink: 0 }]}>{product.price}</Text>
+            <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>
+              <Text style={[styles.price, { color: '#811812' }]}>
+                {formatCurrency(currentNumericPrice)}
+              </Text>
+              {originalNumericPrice && originalNumericPrice > currentNumericPrice ? (
+                <Text style={styles.originalPriceText}>
+                  {formatCurrency(originalNumericPrice)}
+                </Text>
+              ) : null}
+            </View>
           </View>
+
+          {/* Variant Selection Chips */}
+          {product.variants && product.variants.length > 1 && (
+            <View style={styles.variantsSection}>
+              <Text style={styles.variantsLabel}>
+                Configuration / Dimension:{' '}
+                <Text style={{ color: '#811812', fontWeight: '800' }}>
+                  {selectedVariant?.title || 'Standard'}
+                </Text>
+              </Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.variantsRow}
+              >
+                {product.variants.map((v: any) => {
+                  const isSelected = selectedVariant?.id === v.id;
+                  const vPrice = v.salePrice || v.price;
+                  return (
+                    <TouchableOpacity
+                      key={v.id}
+                      style={[styles.variantChip, isSelected && styles.variantChipActive]}
+                      onPress={() => setSelectedVariant(v)}
+                    >
+                      <Text
+                        style={[
+                          styles.variantChipTitle,
+                          isSelected && styles.variantChipTitleActive,
+                        ]}
+                      >
+                        {v.title}
+                      </Text>
+                      {vPrice ? (
+                        <Text
+                          style={[
+                            styles.variantChipPrice,
+                            isSelected && styles.variantChipPriceActive,
+                          ]}
+                        >
+                          {formatCurrency(vPrice)}
+                        </Text>
+                      ) : null}
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          )}
 
           <View style={styles.metaRow}>
             <View style={styles.metaBadge}>
@@ -408,7 +512,7 @@ export default function ProductScreen() {
         </TouchableOpacity>
 
         <PrimaryButton
-          title="Add to Bag"
+          title={`Add to Bag • ${formatCurrency(currentNumericPrice * quantity)}`}
           size="lg"
           iconName="bag-shopping"
           iconType="fa6"
@@ -854,5 +958,57 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '800',
     fontSize: 13,
+  },
+  originalPriceText: {
+    fontSize: 12,
+    color: '#8E95A2',
+    textDecorationLine: 'line-through',
+    marginTop: 1,
+  },
+  variantsSection: {
+    marginBottom: 14,
+  },
+  variantsLabel: {
+    fontSize: 12,
+    color: '#717680',
+    marginBottom: 8,
+    fontWeight: '600',
+  },
+  variantsRow: {
+    gap: 8,
+    paddingVertical: 2,
+  },
+  variantChip: {
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: '#FAF9F6',
+    borderWidth: 1.5,
+    borderColor: '#E6E1D8',
+    alignItems: 'center',
+    minWidth: 80,
+  },
+  variantChipActive: {
+    backgroundColor: '#FDF2F1',
+    borderColor: '#811812',
+  },
+  variantChipTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#14161B',
+  },
+  variantChipTitleActive: {
+    color: '#811812',
+    fontWeight: '800',
+  },
+  variantChipPrice: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#717680',
+    marginTop: 2,
+  },
+  variantChipPriceActive: {
+    color: '#811812',
+    fontWeight: '700',
   },
 });

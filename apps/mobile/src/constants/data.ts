@@ -30,7 +30,7 @@ export const PRODUCTS = [
   // Jhullas
   { id: 'JHULLA-10001', categoryId: '4', title: 'Jhulla with Stand', material: 'SAAGWOOD', price: '₹35,000', size: '4 FOOT', image: 'https://images.unsplash.com/photo-1505693314120-0d443867891c?auto=format&fit=crop&w=600&q=80', description: 'Traditional handcrafted wooden swing (Jhulla) with sturdy stand.', rating: 4.9 },
   { id: 'JHULLA-10002', categoryId: '4', title: 'Jhulla Seat', material: 'SAAGWOOD', price: '₹24,800', size: '4 FOOT', image: 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=600&q=80', description: 'Traditional handcrafted wooden swing seat without stand.', rating: 4.7 },
-  { id: 'JHULLA-10004', categoryId: '4', title: 'Premium Jhulla', material: 'SAAGWOOD', price: '₹2,38,000', size: '4 FOOT', image: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=600&q=80', description: 'Extremely premium handcrafted Jhulla.', rating: 5.0 },
+  { id: 'JHULLA-10004', categoryId: '4', title: 'Premium Jhulla', material: 'SAAGWOOD', price: '₹23,800', size: '4 FOOT', image: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=600&q=80', description: 'Extremely premium handcrafted Jhulla.', rating: 5.0 },
 
   // Center Tables
   { id: 'CENTER-4001', categoryId: '5', title: 'Center Table', material: 'SAAGWOOD', price: '₹9,000', size: '18*30', image: 'https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=600&q=80', description: 'Elegant center table crafted from premium Saagwood.', rating: 4.5 },

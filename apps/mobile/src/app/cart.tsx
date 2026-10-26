@@ -19,15 +19,23 @@ import { couponsApi } from '@/services/api';
 import BottomNavBar from '@/components/BottomNavBar';
 import { PrimaryButton, SecondaryButton, WhatsAppButton } from '@/components/ui/Button';
 import { sweetAlert } from '@/components/ui/SweetAlert';
+import { pricing, formatCurrency, calculateLineTotal, calculateOrderSummary } from '@/services/pricing';
 
 export default function CartScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { cart, updateQuantity, removeFromCart, cartSubtotal, cartCount } = useAppContext();
+  const {
+    cart,
+    updateQuantity,
+    removeFromCart,
+    cartSubtotal,
+    cartCount,
+    appliedCoupon,
+    applyCoupon,
+    removeCoupon,
+  } = useAppContext();
 
-  const [couponCode, setCouponCode] = useState('');
-  const [discount, setDiscount] = useState(0);
-  const [couponMessage, setCouponMessage] = useState('');
+  const [couponCode, setCouponCode] = useState(appliedCoupon?.code || '');
   const [validatingCoupon, setValidatingCoupon] = useState(false);
 
   const handleBack = () => {
@@ -47,26 +55,39 @@ export default function CartScreen() {
     return () => sub.remove();
   }, []);
 
+  // Sync coupon code input if appliedCoupon changes in context
+  useEffect(() => {
+    if (appliedCoupon?.code) {
+      setCouponCode(appliedCoupon.code);
+    }
+  }, [appliedCoupon]);
+
   const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) return;
+    const trimmed = couponCode.trim().toUpperCase();
+    if (!trimmed) return;
 
     setValidatingCoupon(true);
 
     try {
-      const couponData = await couponsApi.validateCoupon(couponCode.trim(), cartSubtotal);
-      if (couponData && couponData.discountAmount) {
-        setDiscount(couponData.discountAmount);
-        setCouponMessage(`Applied ${couponData.code}: -₹${couponData.discountAmount.toLocaleString('en-IN')}`);
+      const couponData = await couponsApi.validateCoupon(trimmed, cartSubtotal);
+      if (couponData && (couponData.discountAmount !== undefined || (couponData as any).value !== undefined)) {
+        const discountAmt = couponData.discountAmount || (couponData as any).value || 0;
+        applyCoupon({
+          code: couponData.code || trimmed,
+          discountAmount: discountAmt,
+          discountType: couponData.type || (couponData as any).discountType,
+          discountValue: (couponData as any).discountValue || (couponData as any).value,
+        });
+
         await sweetAlert.success(
           'Coupon Applied!',
-          `Code ${couponData.code} applied! You saved ₹${couponData.discountAmount.toLocaleString('en-IN')}.`
+          `Code ${couponData.code || trimmed} applied! You saved ${formatCurrency(discountAmt)}.`
         );
       } else {
         throw new Error('Coupon not applicable for this cart amount.');
       }
     } catch (e: any) {
-      setDiscount(0);
-      setCouponMessage('');
+      removeCoupon();
       await sweetAlert.warning(
         'Coupon Notice',
         e.message || 'Invalid coupon code or minimum order requirement not met.'
@@ -76,9 +97,21 @@ export default function CartScreen() {
     }
   };
 
-  const shippingFee = 0; // Store Pickup Only (Zero Shipping Fee)
-  const taxable = Math.max(0, cartSubtotal - discount);
-  const grandTotal = taxable;
+  const handleRemoveCoupon = () => {
+    removeCoupon();
+    setCouponCode('');
+  };
+
+  // Calculate pricing breakdown using unified service
+  const orderSummary = calculateOrderSummary({
+    items: cart,
+    coupon: appliedCoupon,
+    shippingFee: 0,
+    taxAmount: 0,
+  });
+
+  const discount = orderSummary.discountAmount;
+  const grandTotal = orderSummary.totalAmount;
 
   return (
     <View style={styles.container}>
@@ -118,62 +151,94 @@ export default function CartScreen() {
 
           {/* Cart Item Cards */}
           <View style={styles.itemsList}>
-            {cart.map((item: any) => (
-              <View key={item.id} style={styles.itemCard}>
-                <Image source={{ uri: item.image }} style={styles.itemImage} resizeMode="contain" />
+            {cart.map((item: any) => {
+              const lineTotal = calculateLineTotal(item.numericPrice, item.quantity);
+              return (
+                <View key={item.id} style={styles.itemCard}>
+                  <Image source={{ uri: item.image }} style={styles.itemImage} resizeMode="contain" />
 
-                <View style={styles.itemDetails}>
-                  <Text style={styles.itemTitle} numberOfLines={1}>{item.title}</Text>
-                  <Text style={styles.itemMaterial}>{item.material || 'Solid Saagwood'}</Text>
-                  <Text style={styles.itemPrice}>
-                    ₹{(item.numericPrice || 10000).toLocaleString('en-IN')}
-                  </Text>
+                  <View style={styles.itemDetails}>
+                    <Text style={styles.itemTitle} numberOfLines={1}>{item.title}</Text>
+                    {item.variantTitle ? (
+                      <View style={styles.variantBadge}>
+                        <FontAwesome6 name="layer-group" size={10} color="#811812" />
+                        <Text style={styles.variantBadgeText}>{item.variantTitle}</Text>
+                      </View>
+                    ) : null}
+                    <Text style={styles.itemMaterial}>{item.material || 'Solid Saagwood'}</Text>
 
-                  {/* Quantity Stepper */}
-                  <View style={styles.actionRow}>
-                    <View style={styles.stepper}>
-                      <TouchableOpacity
-                        style={styles.stepBtn}
-                        onPress={() => updateQuantity(item.id, item.quantity - 1)}
-                      >
-                        <FontAwesome6 name="minus" size={11} color="#14161B" />
-                      </TouchableOpacity>
-                      <Text style={styles.stepQty}>{item.quantity}</Text>
-                      <TouchableOpacity
-                        style={styles.stepBtn}
-                        onPress={() => updateQuantity(item.id, item.quantity + 1)}
-                      >
-                        <FontAwesome6 name="plus" size={11} color="#14161B" />
-                      </TouchableOpacity>
+                    {/* Unit price and quantity calculation */}
+                    <View style={styles.itemPricingRow}>
+                      <Text style={styles.itemPrice}>{formatCurrency(item.numericPrice)}</Text>
+                      {item.quantity > 1 && (
+                        <Text style={styles.lineSubtotal}>
+                          ({item.quantity} × {formatCurrency(item.numericPrice)} = {formatCurrency(lineTotal)})
+                        </Text>
+                      )}
                     </View>
 
-                    <TouchableOpacity onPress={() => removeFromCart(item.id)}>
-                      <FontAwesome6 name="trash-can" size={15} color="#9E3535" />
-                    </TouchableOpacity>
+                    {/* Quantity Stepper */}
+                    <View style={styles.actionRow}>
+                      <View style={styles.stepper}>
+                        <TouchableOpacity
+                          style={styles.stepBtn}
+                          onPress={() => updateQuantity(item.id, item.quantity - 1)}
+                        >
+                          <FontAwesome6 name="minus" size={11} color="#14161B" />
+                        </TouchableOpacity>
+                        <Text style={styles.stepQty}>{item.quantity}</Text>
+                        <TouchableOpacity
+                          style={styles.stepBtn}
+                          onPress={() => updateQuantity(item.id, item.quantity + 1)}
+                        >
+                          <FontAwesome6 name="plus" size={11} color="#14161B" />
+                        </TouchableOpacity>
+                      </View>
+
+                      <TouchableOpacity onPress={() => removeFromCart(item.id)}>
+                        <FontAwesome6 name="trash-can" size={15} color="#9E3535" />
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 </View>
-              </View>
-            ))}
+              );
+            })}
           </View>
 
-          {/* Coupon Input */}
+          {/* Coupon Input / Active Coupon */}
           <View style={styles.couponContainer}>
             <Text style={styles.sectionHeading}>Discount Coupon Code</Text>
-            <View style={styles.couponRow}>
-              <TextInput
-                placeholder="Enter coupon code"
-                value={couponCode}
-                onChangeText={setCouponCode}
-                autoCapitalize="characters"
-                style={styles.couponInput}
-              />
-              <SecondaryButton
-                title="Apply"
-                size="sm"
-                onPress={handleApplyCoupon}
-              />
-            </View>
-            {couponMessage ? <Text style={styles.couponSuccess}>{couponMessage}</Text> : null}
+            {appliedCoupon ? (
+              <View style={styles.activeCouponBox}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                  <FontAwesome6 name="tag" size={14} color="#2E6B4A" />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.activeCouponCode}>{appliedCoupon.code} Applied</Text>
+                    <Text style={styles.activeCouponSavings}>
+                      Saving {formatCurrency(discount)} on this reservation
+                    </Text>
+                  </View>
+                </View>
+                <TouchableOpacity onPress={handleRemoveCoupon} style={styles.removeCouponBtn}>
+                  <Text style={styles.removeCouponText}>Remove</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={styles.couponRow}>
+                <TextInput
+                  placeholder="Enter coupon code"
+                  value={couponCode}
+                  onChangeText={setCouponCode}
+                  autoCapitalize="characters"
+                  style={styles.couponInput}
+                />
+                <SecondaryButton
+                  title={validatingCoupon ? 'Checking...' : 'Apply'}
+                  size="sm"
+                  onPress={handleApplyCoupon}
+                />
+              </View>
+            )}
           </View>
 
           {/* Price Breakdown */}
@@ -182,13 +247,17 @@ export default function CartScreen() {
 
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Subtotal</Text>
-              <Text style={styles.summaryValue}>₹{cartSubtotal.toLocaleString('en-IN')}</Text>
+              <Text style={styles.summaryValue}>{formatCurrency(cartSubtotal)}</Text>
             </View>
 
             {discount > 0 && (
               <View style={styles.summaryRow}>
-                <Text style={[styles.summaryLabel, { color: '#2E6B4A' }]}>Coupon Discount</Text>
-                <Text style={[styles.summaryValue, { color: '#2E6B4A' }]}>-₹{discount.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.summaryLabel, { color: '#2E6B4A' }]}>
+                  Coupon Discount ({appliedCoupon?.code})
+                </Text>
+                <Text style={[styles.summaryValue, { color: '#2E6B4A' }]}>
+                  -{formatCurrency(discount)}
+                </Text>
               </View>
             )}
 
@@ -201,7 +270,7 @@ export default function CartScreen() {
 
             <View style={[styles.summaryRow, styles.totalRow]}>
               <Text style={styles.totalLabel}>Total Payable</Text>
-              <Text style={[styles.totalValue, { color: '#811812' }]}>₹{grandTotal.toLocaleString('en-IN')}</Text>
+              <Text style={[styles.totalValue, { color: '#811812' }]}>{formatCurrency(grandTotal)}</Text>
             </View>
 
             {/* Warranty & Service Policy Notice */}
@@ -232,7 +301,7 @@ export default function CartScreen() {
         <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
           <View style={{ flex: 1, marginRight: 12 }}>
             <Text style={styles.barLabel}>Total Valuation</Text>
-            <Text style={[styles.barPrice, { color: '#811812' }]} numberOfLines={1}>₹{grandTotal.toLocaleString('en-IN')}</Text>
+            <Text style={[styles.barPrice, { color: '#811812' }]} numberOfLines={1}>{formatCurrency(grandTotal)}</Text>
           </View>
           <PrimaryButton
             title="Store Pickup Checkout"
@@ -528,5 +597,70 @@ const styles = StyleSheet.create({
     fontSize: 13,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
+  },
+  variantBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FDF2F1',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#E8D4D2',
+    marginTop: 2,
+  },
+  variantBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#811812',
+  },
+  itemPricingRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
+    flexWrap: 'wrap',
+    marginTop: 2,
+  },
+  lineSubtotal: {
+    fontSize: 11,
+    color: '#717680',
+    fontWeight: '500',
+  },
+  activeCouponBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F0FBF4',
+    borderWidth: 1,
+    borderColor: '#C8E8D5',
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  activeCouponCode: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#166534',
+  },
+  activeCouponSavings: {
+    fontSize: 11,
+    color: '#2E6B4A',
+    fontWeight: '600',
+    marginTop: 1,
+  },
+  removeCouponBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 4,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E6E1D8',
+  },
+  removeCouponText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#9E3535',
   },
 });
