@@ -7,6 +7,9 @@ apps/storefront
 deploy-package
 *.zip
 *.sql
+*.apk
+*.aab
+*.tar*
 server.js
 build-and-pack.bat
 package-cpanel.js
