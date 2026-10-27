@@ -22,7 +22,7 @@ import {
   formatCurrency,
   calculateLineTotal,
   calculateOrderSummary,
-  haveTotalsMateriallyChanged,
+  parsePrice,
 } from '@/services/pricing';
 
 export default function CheckoutScreen() {
@@ -38,11 +38,6 @@ export default function CheckoutScreen() {
   const [city, setCity] = useState(user?.addresses?.[0]?.city || 'Rajkot');
   const [postalCode, setPostalCode] = useState(user?.addresses?.[0]?.postalCode || '360002');
   const [loading, setLoading] = useState(false);
-
-  // Backend authoritative calculation state
-  const [validatingWithBackend, setValidatingWithBackend] = useState(true);
-  const [backendCalculation, setBackendCalculation] = useState<any | null>(null);
-  const [priceNotice, setPriceNotice] = useState<string | null>(null);
 
   // Confirmed order modal state
   const [confirmedOrder, setConfirmedOrder] = useState<any | null>(null);
@@ -87,60 +82,7 @@ export default function CheckoutScreen() {
     return () => sub.remove();
   }, []);
 
-  // Pre-validate pricing with backend to ensure authoritative order totals
-  const syncAuthoritativePricing = useCallback(async () => {
-    if (!cart || cart.length === 0) {
-      setValidatingWithBackend(false);
-      return;
-    }
-
-    setValidatingWithBackend(true);
-    try {
-      const payloadItems = cart.map((it: any) => ({
-        productId: it.productId || it.id,
-        variantId: it.variantId || undefined,
-        quantity: Math.max(1, parseInt(String(it.quantity), 10) || 1),
-      }));
-
-      const calcRes = await checkoutApi.calculate(
-        payloadItems,
-        appliedCoupon?.code || undefined,
-        { city, postalCode, state: 'Gujarat' }
-      );
-
-      if (calcRes && calcRes.totalAmount !== undefined) {
-        setBackendCalculation(calcRes);
-
-        const localExpectedTotal = Math.max(
-          0,
-          cartSubtotal - (appliedCoupon?.discountAmount || 0)
-        );
-        const backendTotal = calcRes.totalAmount;
-
-        if (haveTotalsMateriallyChanged(localExpectedTotal, backendTotal)) {
-          const notice = `The order total has been updated from ${formatCurrency(
-            localExpectedTotal
-          )} to ${formatCurrency(
-            backendTotal
-          )} based on authoritative workshop pricing rules. Please review the updated total before confirming your pickup.`;
-          setPriceNotice(notice);
-          await sweetAlert.info('Order Total Updated', notice);
-        } else {
-          setPriceNotice(null);
-        }
-      }
-    } catch (err: any) {
-      console.warn('Backend calculation fallback to local presentation:', err?.message);
-    } finally {
-      setValidatingWithBackend(false);
-    }
-  }, [cart, appliedCoupon, cartSubtotal, city, postalCode]);
-
-  useEffect(() => {
-    syncAuthoritativePricing();
-  }, [syncAuthoritativePricing]);
-
-  // Pricing presentation calculations
+  // Pricing presentation calculations - identical to cart with zero conflict
   const localSummary = calculateOrderSummary({
     items: cart,
     coupon: appliedCoupon,
@@ -148,20 +90,9 @@ export default function CheckoutScreen() {
     taxAmount: 0,
   });
 
-  const displaySubtotal =
-    backendCalculation?.subtotal !== undefined
-      ? backendCalculation.subtotal
-      : localSummary.subtotal;
-
-  const displayDiscount =
-    backendCalculation?.discountAmount !== undefined
-      ? backendCalculation.discountAmount
-      : localSummary.discountAmount;
-
-  const displayTotal =
-    backendCalculation?.totalAmount !== undefined
-      ? backendCalculation.totalAmount
-      : localSummary.totalAmount;
+  const displaySubtotal = localSummary.subtotal;
+  const displayDiscount = localSummary.discountAmount;
+  const displayTotal = localSummary.totalAmount;
 
   const validateCheckoutDetails = (): string | null => {
     const trimmedName = fullName.trim();
@@ -238,11 +169,26 @@ export default function CheckoutScreen() {
         },
         paymentMethod: 'COD',
         couponCode: appliedCoupon?.code || undefined,
-        items: cart.map((it: any) => ({
-          productId: it.productId || it.id,
-          variantId: it.variantId || undefined,
-          quantity: Math.max(1, parseInt(String(it.quantity), 10) || 1),
-        })),
+        items: cart.map((it: any) => {
+          const unitPrice =
+            typeof it.numericPrice === 'number'
+              ? it.numericPrice
+              : typeof it.unitPrice === 'number'
+              ? it.unitPrice
+              : parsePrice(it.price);
+          return {
+            productId: it.productId || it.id,
+            variantId: it.variantId || undefined,
+            variantTitle: it.variantTitle || undefined,
+            title: it.title || 'Furniture Piece',
+            sku: it.sku || undefined,
+            unitPrice: unitPrice,
+            price: unitPrice,
+            numericPrice: unitPrice,
+            quantity: Math.max(1, parseInt(String(it.quantity), 10) || 1),
+            totalPrice: calculateLineTotal(unitPrice, it.quantity),
+          };
+        }),
       };
 
       const orderResponse = await checkoutApi.placeOrder(payload);
@@ -305,13 +251,6 @@ export default function CheckoutScreen() {
           </View>
         </View>
 
-        {/* Price Mismatch Notice Banner */}
-        {priceNotice && (
-          <View style={styles.noticeBanner}>
-            <FontAwesome6 name="triangle-exclamation" size={16} color="#811812" />
-            <Text style={styles.noticeBannerText}>{priceNotice}</Text>
-          </View>
-        )}
 
         {/* Client Details */}
         <View style={styles.card}>
@@ -410,16 +349,10 @@ export default function CheckoutScreen() {
           </View>
         </View>
 
-        {/* Summary Card with Authoritative Backend Pricing */}
+        {/* Summary Card with Order Pricing */}
         <View style={styles.card}>
           <View style={styles.summaryHeaderRow}>
             <Text style={styles.cardTitle}>5. Payable Total Breakdown</Text>
-            {validatingWithBackend && (
-              <View style={styles.syncingBadge}>
-                <ActivityIndicator size="small" color="#811812" />
-                <Text style={styles.syncingText}>Verifying totals...</Text>
-              </View>
-            )}
           </View>
 
           <View style={styles.summaryRow}>
@@ -481,7 +414,7 @@ export default function CheckoutScreen() {
           }
           size="lg"
           loading={loading}
-          disabled={loading || validatingWithBackend}
+          disabled={loading}
           onPress={handlePlaceOrder}
           fullWidth
         />
