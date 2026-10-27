@@ -83,7 +83,7 @@ export default function RegisterScreen() {
       });
 
       await sweetAlert.success(
-        'Welcome to Varina Furniture',
+        'Welcome to Home Decor Furniture',
         'Your client account has been created successfully.'
       );
       if (router.canGoBack()) {
@@ -118,7 +118,7 @@ export default function RegisterScreen() {
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity onPress={handleBack} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back">
-              <FontAwesome6 name="arrow-left" size={17} color="#14161B" />
+              <FontAwesome6 name="arrow-left" size={17} color="#262B28" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>New Client Registration</Text>
             <View style={{ width: 38 }} />
@@ -128,12 +128,12 @@ export default function RegisterScreen() {
           <View style={styles.card}>
             <Text style={styles.cardHeading}>Create Your Client Profile</Text>
             <Text style={styles.cardSubheading}>
-              Join Varina Furniture to order handcrafted furniture, track commissions, and request custom quotes.
+              Join Home Decor Furniture to order handcrafted furniture, track commissions, and request custom quotes.
             </Text>
 
             {errorMessage ? (
               <View style={styles.errorBox}>
-                <FontAwesome6 name="circle-exclamation" size={14} color="#811812" />
+                <FontAwesome6 name="circle-exclamation" size={14} color="#C74646" />
                 <Text style={styles.errorText}>{errorMessage}</Text>
               </View>
             ) : null}
@@ -296,7 +296,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -314,21 +314,21 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
   },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     elevation: 3,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -339,11 +339,11 @@ const styles = StyleSheet.create({
   cardHeading: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
   },
   cardSubheading: {
     fontSize: 12,
-    color: '#717680',
+    color: '#777C76',
     marginTop: 4,
     marginBottom: 16,
     lineHeight: 18,
@@ -351,9 +351,9 @@ const styles = StyleSheet.create({
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FDF2F1',
+    backgroundColor: '#FDF2F2',
     borderWidth: 1,
-    borderColor: '#811812',
+    borderColor: '#C74646',
     borderRadius: 8,
     padding: 10,
     marginBottom: 14,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   errorText: {
     flex: 1,
     fontSize: 12,
-    color: '#811812',
+    color: '#C74646',
     fontWeight: '600',
   },
   inputGroup: {
@@ -371,40 +371,40 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     marginBottom: 5,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#D4CFC7',
+    borderColor: '#E5E1D8',
     borderRadius: 8,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F7F5F0',
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 14,
-    color: '#14161B',
+    color: '#262B28',
   },
   passwordWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#D4CFC7',
+    borderColor: '#E5E1D8',
     borderRadius: 8,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F7F5F0',
     paddingRight: 6,
   },
   b2bDivider: {
     marginVertical: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#F0ECE4',
+    borderTopColor: '#E5E1D8',
   },
   b2bLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   submitBtn: {
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     paddingVertical: 13,
     borderRadius: 8,
     justifyContent: 'center',
@@ -433,11 +433,11 @@ const styles = StyleSheet.create({
   },
   loginText: {
     fontSize: 13,
-    color: '#717680',
+    color: '#777C76',
   },
   loginLink: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
   },
 });

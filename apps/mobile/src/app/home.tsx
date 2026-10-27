@@ -1,16 +1,13 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   StyleSheet,
   View,
   Text,
   ScrollView,
-  TextInput,
   TouchableOpacity,
   Image,
   Dimensions,
-  Alert,
   Linking,
-  ActivityIndicator,
   BackHandler,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -22,7 +19,7 @@ import { useAppContext } from '@/context/AppContext';
 import BottomNavBar from '@/components/BottomNavBar';
 import BannerCarousel from '@/components/BannerCarousel';
 import { PrimaryButton, SecondaryButton, WhatsAppButton } from '@/components/ui/Button';
-import { productsApi, normalizeImageUrl } from '@/services/api';
+import { normalizeImageUrl } from '@/services/api';
 import { sweetAlert } from '@/components/ui/SweetAlert';
 
 const { width } = Dimensions.get('window');
@@ -30,13 +27,7 @@ const { width } = Dimensions.get('window');
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
-  const [isSearching, setIsSearching] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  const [apiSearchResults, setApiSearchResults] = useState<any[] | null>(null);
-  const requestIdRef = useRef(0);
 
   const {
     cartCount,
@@ -58,116 +49,28 @@ export default function HomeScreen() {
       c.slug !== 'custom-furniture'
   );
 
-  // Debounce search query by 300 ms
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(searchQuery.trim());
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
-
-  // Connect to backend products search API with stale request protection
-  useEffect(() => {
-    const trimmed = debouncedQuery.trim();
-    const isFiltered = trimmed.length > 0 || selectedCategory !== 'ALL';
-
-    if (!isFiltered) {
-      setApiSearchResults(null);
-      setIsSearching(false);
-      setSearchError(null);
-      return;
-    }
-
-    const currentReqId = ++requestIdRef.current;
-    setIsSearching(true);
-    setSearchError(null);
-
-    const catParam = selectedCategory !== 'ALL' ? selectedCategory : undefined;
-
-    productsApi
-      .getProducts({
-        search: trimmed || undefined,
-        category: catParam,
-      })
-      .then((res) => {
-        if (currentReqId === requestIdRef.current) {
-          setApiSearchResults(res || []);
-          setIsSearching(false);
-        }
-      })
-      .catch((err) => {
-        if (currentReqId === requestIdRef.current) {
-          console.warn('Backend search API notice:', err.message);
-          setIsSearching(false);
-          // Fall back to client filtering over loaded context products
-          setApiSearchResults(null);
-        }
-      });
-  }, [debouncedQuery, selectedCategory]);
-
   const selectedCatObj: any = displayCategories.find(
     (c: any) => c.id === selectedCategory || c.slug === selectedCategory
   );
 
-  // Compute active products combining search, category, and backend results
+  // Category filtering without search bar dependency
   const activeFilteredProducts = useMemo(() => {
-    const trimmed = debouncedQuery.toLowerCase().trim();
+    if (selectedCategory === 'ALL') return displayProducts;
 
-    // If backend returned results for this query/category combination
-    if (apiSearchResults !== null && !isSearching) {
-      return apiSearchResults.map((p: any) => ({
-        id: p.id,
-        title: p.title,
-        price:
-          typeof p.salePrice === 'number' && p.salePrice > 0
-            ? `₹${p.salePrice.toLocaleString('en-IN')}`
-            : typeof p.basePrice === 'number'
-            ? `₹${p.basePrice.toLocaleString('en-IN')}`
-            : p.price || '₹24,999',
-        image: normalizeImageUrl(p.images?.[0]?.url || p.image),
-        rating: p.rating || 4.9,
-        reviewsCount: p.reviewsCount || 14,
-        category: p.category?.title || p.category || 'Saagwood Furniture',
-        categoryId: p.categoryId,
-        material: p.material || 'Solid Saagwood',
-        description: p.description || '',
-        sku: p.sku || '',
-      }));
-    }
-
-    // Otherwise filter from the active client dataset
     return displayProducts.filter((p: any) => {
-      // Category filter
-      const matchesCat =
-        selectedCategory === 'ALL' ||
+      return (
         p.categoryId === selectedCategory ||
         p.category?.toLowerCase() === selectedCategory.toLowerCase() ||
         (selectedCatObj && p.category?.toLowerCase() === selectedCatObj.title?.toLowerCase()) ||
-        (selectedCatObj?.slug && p.category?.toLowerCase() === selectedCatObj.slug?.toLowerCase());
-
-      if (!matchesCat) return false;
-
-      // Search query filter (matches name, category, material, description, SKU)
-      if (!trimmed) return true;
-
-      return (
-        p.title?.toLowerCase().includes(trimmed) ||
-        p.category?.toLowerCase().includes(trimmed) ||
-        p.material?.toLowerCase().includes(trimmed) ||
-        p.description?.toLowerCase().includes(trimmed) ||
-        p.sku?.toLowerCase().includes(trimmed)
+        (selectedCatObj?.slug && p.category?.toLowerCase() === selectedCatObj.slug?.toLowerCase())
       );
     });
-  }, [apiSearchResults, isSearching, debouncedQuery, selectedCategory, displayProducts, selectedCatObj]);
+  }, [selectedCategory, displayProducts, selectedCatObj]);
 
-  const isFilterActive =
-    debouncedQuery.length > 0 || searchQuery.trim().length > 0 || selectedCategory !== 'ALL';
+  const isFilterActive = selectedCategory !== 'ALL';
 
-  const handleClearAllFilters = () => {
-    setSearchQuery('');
-    setDebouncedQuery('');
+  const handleClearCategoryFilter = () => {
     setSelectedCategory('ALL');
-    setApiSearchResults(null);
   };
 
   const handleAddToCart = (product: any) => {
@@ -176,15 +79,15 @@ export default function HomeScreen() {
   };
 
   const handleWhatsAppEnquiry = (product: any) => {
-    const text = `Namaste Varina Furniture (Rajkot), I am inquiring about:\n\n*Product:* ${product.title}\n*Price:* ${product.price}\n*Material:* ${product.material}\n\nPlease confirm availability for store pickup at your Rajkot workshop.`;
+    const text = `Namaste Home Decor Furniture (Rajkot), I am inquiring about:\n\n*Product:* ${product.title}\n*Price:* ${product.price}\n*Material:* ${product.material}\n\nPlease confirm availability for store pickup at your Rajkot workshop.`;
     Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent(text)}`);
   };
 
-  // Android Hardware Back Button to clear search/category filter before exiting
+  // Android Hardware Back Button to clear category filter before exiting
   useEffect(() => {
     const onBackPress = () => {
       if (isFilterActive) {
-        handleClearAllFilters();
+        handleClearCategoryFilter();
         return true;
       }
       return false;
@@ -198,7 +101,7 @@ export default function HomeScreen() {
   );
   const galleryProductImage =
     galleryProduct?.image || normalizeImageUrl('/uploads/catalog/hdf_ss_p26_img01.png');
-  const galleryProductPrice = galleryProduct?.price || '₹23,000';
+  const galleryProductPrice = galleryProduct?.price || '₹25,000';
 
   const renderProductCard = (product: any, isHorizontal = false) => (
     <TouchableOpacity 
@@ -214,25 +117,31 @@ export default function HomeScreen() {
           resizeMode="contain"
         />
         <View style={styles.ratingBadge}>
-          <FontAwesome name="star" size={11} color="#811812" />
+          <FontAwesome name="star" size={11} color="#B58A5A" />
           <Text style={styles.ratingText}>{product.rating}</Text>
         </View>
         <TouchableOpacity 
           style={styles.heartBtn} 
           onPress={() => toggleFavorite(product.id)}
         >
-          <FontAwesome name={isFavorite(product.id) ? "heart" : "heart-o"} size={16} color={isFavorite(product.id) ? "#811812" : "#14161B"} />
+          <FontAwesome
+            name={isFavorite(product.id) ? "heart" : "heart-o"}
+            size={16}
+            color={isFavorite(product.id) ? "#244A3D" : "#777C76"}
+          />
         </TouchableOpacity>
       </View>
       <View style={styles.productInfo}>
         <Text style={styles.productTitle} numberOfLines={1} ellipsizeMode="tail">{product.title}</Text>
-        <Text style={styles.productMaterial} numberOfLines={1} ellipsizeMode="tail">{product.material || 'Solid Saagwood'}</Text>
+        <Text style={styles.productMaterial} numberOfLines={1} ellipsizeMode="tail">{product.material || 'Solid Wood'}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6, gap: 4 }}>
-          <FontAwesome6 name="store" size={10} color="#811812" />
-          <Text style={{ fontSize: 10, color: '#811812', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>Store Pickup (Rajkot)</Text>
+          <FontAwesome6 name="store" size={10} color="#244A3D" />
+          <Text style={{ fontSize: 10, color: '#244A3D', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
+            Store Pickup (Rajkot)
+          </Text>
         </View>
         <View style={styles.productFooter}>
-          <Text style={[styles.productPrice, { color: '#811812', flexShrink: 0 }]}>{product.price}</Text>
+          <Text style={[styles.productPrice, { color: '#244A3D', flexShrink: 0 }]}>{product.price}</Text>
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
             <TouchableOpacity 
               style={styles.cardWaBtn} 
@@ -269,32 +178,38 @@ export default function HomeScreen() {
           resizeMode="contain"
         />
         <View style={styles.feedRatingBadge}>
-          <FontAwesome name="star" size={12} color="#811812" />
+          <FontAwesome name="star" size={12} color="#B58A5A" />
           <Text style={styles.feedRatingText}>{product.rating}</Text>
         </View>
         <TouchableOpacity 
           style={styles.feedHeartBtn} 
           onPress={() => toggleFavorite(product.id)}
         >
-          <FontAwesome name={isFavorite(product.id) ? "heart" : "heart-o"} size={18} color={isFavorite(product.id) ? "#811812" : "#14161B"} />
+          <FontAwesome
+            name={isFavorite(product.id) ? "heart" : "heart-o"}
+            size={18}
+            color={isFavorite(product.id) ? "#244A3D" : "#777C76"}
+          />
         </TouchableOpacity>
       </View>
       <View style={styles.feedProductInfo}>
         <View style={styles.feedTitleRow}>
           <Text style={styles.feedProductTitle} numberOfLines={1} ellipsizeMode="tail">{product.title}</Text>
-          <Text style={[styles.feedProductPrice, { color: '#811812', flexShrink: 0 }]}>{product.price}</Text>
+          <Text style={[styles.feedProductPrice, { color: '#244A3D', flexShrink: 0 }]}>{product.price}</Text>
         </View>
         <Text style={styles.feedProductDesc} numberOfLines={2} ellipsizeMode="tail">{product.description}</Text>
         
         <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 6, gap: 5 }}>
-          <FontAwesome6 name="store" size={11} color="#811812" />
-          <Text style={{ fontSize: 11, color: '#811812', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>Store Pickup Only • Rajkot Workshop (Gujarat)</Text>
+          <FontAwesome6 name="store" size={11} color="#244A3D" />
+          <Text style={{ fontSize: 11, color: '#244A3D', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
+            Store Pickup Only • Rajkot Workshop (Gujarat)
+          </Text>
         </View>
 
         <View style={styles.feedFooter}>
           <View style={styles.feedTags}>
             <View style={styles.feedTag}>
-              <Text style={styles.feedTagText} numberOfLines={1}>{product.material || 'Solid Saagwood'}</Text>
+              <Text style={styles.feedTagText} numberOfLines={1}>{product.material || 'Solid Wood'}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -319,21 +234,35 @@ export default function HomeScreen() {
     <View style={styles.container}>
       <StatusBar style="dark" />
       
-      {/* Header section with Top-Left Logo Aligned with Content */}
+      {/* App Header with Official Home Decor Furniture Logo */}
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
         <View style={styles.logoContainer}>
           <Image
-            source={require('../../assets/varina-logo-dark.png')}
+            source={require('../../assets/home-decor-logo.png')}
             style={styles.logoImage}
             resizeMode="contain"
           />
+          <View style={styles.logoTextWrapper}>
+            <Text style={styles.logoTitle}>HOME DECOR</Text>
+            <Text style={styles.logoSubtitle}>FURNITURE</Text>
+          </View>
         </View>
         <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.iconBtn} onPress={() => router.push('/account' as any)}>
-            <FontAwesome6 name="user" size={17} color="#14161B" />
+          <TouchableOpacity
+            style={styles.iconBtn}
+            onPress={() => router.push('/account' as any)}
+            accessibilityRole="button"
+            accessibilityLabel="Account"
+          >
+            <FontAwesome6 name="user" size={16} color="#262B28" />
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.iconBtn, { marginLeft: 10 }]} onPress={() => router.push('/cart' as any)}>
-            <FontAwesome6 name="bag-shopping" size={18} color="#14161B" />
+          <TouchableOpacity
+            style={[styles.iconBtn, { marginLeft: 10 }]}
+            onPress={() => router.push('/cart' as any)}
+            accessibilityRole="button"
+            accessibilityLabel="Shopping Bag"
+          >
+            <FontAwesome6 name="bag-shopping" size={16} color="#262B28" />
             {cartCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>{cartCount}</Text>
@@ -345,39 +274,7 @@ export default function HomeScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         
-        {/* 1. Search Bar with Live Debounce and Smaller Text */}
-        <View style={styles.searchContainer}>
-          <View style={styles.searchBox}>
-            <FontAwesome6 name="magnifying-glass" size={14} color="#811812" style={styles.searchIcon} />
-            <TextInput 
-              style={styles.searchInput}
-              placeholder="Search dining, beds, swings, tables... (Live)"
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholderTextColor="#9B9890"
-              returnKeyType="search"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            {isSearching && (
-              <ActivityIndicator size="small" color="#811812" style={{ marginRight: 6 }} />
-            )}
-            {searchQuery.length > 0 && (
-              <TouchableOpacity onPress={() => setSearchQuery('')} style={{ padding: 6 }}>
-                <FontAwesome6 name="xmark" size={14} color="#8E95A2" />
-              </TouchableOpacity>
-            )}
-          </View>
-          <TouchableOpacity 
-            style={[styles.filterBtn, { backgroundColor: '#25D366' }]} 
-            onPress={() => Linking.openURL('https://wa.me/917600320003?text=Namaste%20Varina%20Furniture%2C%20I%20have%20an%20enquiry%20regarding%20store%20pickup%20at%20Rajkot%20workshop.')}
-            accessibilityLabel="Enquire on WhatsApp"
-          >
-            <FontAwesome name="whatsapp" size={20} color="#fff" />
-          </TouchableOpacity>
-        </View>
-
-        {/* 2. Working Categories Section Immediately Below Search Bar */}
+        {/* Working Categories Navigation Bar (Directly beneath header) */}
         <View style={styles.categoriesBarWrapper}>
           <ScrollView
             horizontal
@@ -397,7 +294,7 @@ export default function HomeScreen() {
               <FontAwesome6
                 name="layer-group"
                 size={11}
-                color={selectedCategory === 'ALL' ? '#FFFFFF' : '#811812'}
+                color={selectedCategory === 'ALL' ? '#FFFFFF' : '#244A3D'}
                 style={{ marginRight: 6 }}
               />
               <Text
@@ -447,62 +344,45 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
-        {/* Conditional View: Filtered Results vs Main Home Feed */}
+        {/* Conditional View: Filtered Category Results vs Main Home Feed */}
         {isFilterActive ? (
           <View style={{ marginBottom: 20 }}>
-            {/* Filter Results Status Header */}
+            {/* Category Results Status Header */}
             <View style={[styles.filterHeader, { marginHorizontal: 15 }]}>
               <View style={{ flex: 1, marginRight: 8 }}>
                 <Text style={styles.filterHeading}>
-                  {searchQuery.trim().length > 0 && selectedCategory !== 'ALL'
-                    ? `Found ${activeFilteredProducts.length} results in ${selectedCatObj?.title || 'Category'} for "${searchQuery.trim()}"`
-                    : searchQuery.trim().length > 0
-                    ? `Found ${activeFilteredProducts.length} results for "${searchQuery.trim()}"`
-                    : `Showing ${activeFilteredProducts.length} ${selectedCatObj?.title || 'Pieces'}`}
+                  Showing {activeFilteredProducts.length} {selectedCatObj?.title || 'Pieces'}
                 </Text>
-                <Text style={{ fontSize: 11, color: '#8E95A2', marginTop: 1 }}>
-                  Gujarat Store Pickup • Real backend inventory
+                <Text style={{ fontSize: 11, color: '#777C76', marginTop: 2 }}>
+                  Direct Store Workshop Pickup • Verified inventory
                 </Text>
               </View>
-              <TouchableOpacity onPress={handleClearAllFilters} style={styles.clearFilterBtn}>
-                <FontAwesome6 name="arrow-rotate-left" size={11} color="#811812" style={{ marginRight: 4 }} />
+              <TouchableOpacity onPress={handleClearCategoryFilter} style={styles.clearFilterBtn}>
+                <FontAwesome6 name="arrow-rotate-left" size={11} color="#244A3D" style={{ marginRight: 4 }} />
                 <Text style={styles.clearFilterText}>Reset</Text>
               </TouchableOpacity>
             </View>
 
-            {/* Loading Indicator */}
-            {isSearching ? (
-              <View style={{ marginHorizontal: 15, padding: 40, alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E6E1D8' }}>
-                <ActivityIndicator size="large" color="#811812" />
-                <Text style={{ fontSize: 14, fontWeight: '700', color: '#14161B', marginTop: 12 }}>
-                  Searching Handcrafted Catalog...
-                </Text>
-                <Text style={{ fontSize: 12, color: '#8E95A2', marginTop: 4 }}>
-                  Fetching authentic Saagwood pieces from Rajkot workshop
-                </Text>
-              </View>
-            ) : activeFilteredProducts.length === 0 ? (
+            {activeFilteredProducts.length === 0 ? (
               /* No Results State */
-              <View style={{ marginHorizontal: 15, padding: 36, alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E6E1D8' }}>
-                <FontAwesome6 name="magnifying-glass" size={32} color="#811812" style={{ marginBottom: 12 }} />
-                <Text style={{ fontSize: 16, fontWeight: '700', color: '#14161B', textAlign: 'center' }}>
-                  No pieces matched your criteria
+              <View style={styles.noResultsBox}>
+                <FontAwesome6 name="couch" size={32} color="#B58A5A" style={{ marginBottom: 12 }} />
+                <Text style={styles.noResultsTitle}>
+                  No pieces currently in this category
                 </Text>
-                <Text style={{ fontSize: 12, color: '#717680', marginTop: 6, textAlign: 'center', lineHeight: 18 }}>
-                  {searchQuery.trim()
-                    ? `We could not find items matching "${searchQuery.trim()}". Try selecting "All Pieces" or clearing your search.`
-                    : `No pieces are currently listed in this category.`}
+                <Text style={styles.noResultsSubtitle}>
+                  Please choose another collection or view all handcrafted pieces.
                 </Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
                   <TouchableOpacity
-                    onPress={handleClearAllFilters}
-                    style={{ backgroundColor: '#14161B', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8 }}
+                    onPress={handleClearCategoryFilter}
+                    style={styles.showAllBtn}
                   >
-                    <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 12 }}>Show All Pieces</Text>
+                    <Text style={styles.showAllBtnText}>Show All Pieces</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent(`Namaste Varina Furniture, I am searching for: ${searchQuery}. Please advise.`)}`)}
-                    style={{ backgroundColor: '#25D366', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, flexDirection: 'row', alignItems: 'center' }}
+                    onPress={() => Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent('Namaste Home Decor Furniture, I have an inquiry about available pieces.')}`)}
+                    style={styles.conciergeBtn}
                   >
                     <FontAwesome name="whatsapp" size={14} color="#fff" style={{ marginRight: 6 }} />
                     <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 12 }}>Ask Concierge</Text>
@@ -510,7 +390,7 @@ export default function HomeScreen() {
                 </View>
               </View>
             ) : (
-              /* Product List for Filter - identical layout rules and margins as normal feed */
+              /* Product List for Filter */
               <View style={styles.feedContainer}>
                 {activeFilteredProducts.map((product: any) => renderFeedCard(product))}
               </View>
@@ -522,14 +402,14 @@ export default function HomeScreen() {
             {/* Dynamic CMS Banner Carousel */}
             <BannerCarousel banners={banners} categories={rawCategories} />
 
-            {/* 7. Featured Multi-Image Gallery Piece Spotlight */}
+            {/* Featured Multi-Image Gallery Piece Spotlight */}
             <View style={styles.galleryShowcaseCard}>
               <View style={styles.galleryShowcaseHeader}>
                 <View style={styles.galleryBadge}>
                   <FontAwesome6 name="images" size={11} color="#FFFFFF" style={{ marginRight: 5 }} />
                   <Text style={styles.galleryBadgeText}>6 GALLERY VIEWS AVAILABLE</Text>
                 </View>
-                <Text style={styles.galleryShowcaseTag}>SAAGWOOD ARTISAN WORK</Text>
+                <Text style={styles.galleryShowcaseTag}>SOLID WOOD ARTISAN WORK</Text>
               </View>
               <TouchableOpacity
                 activeOpacity={0.9}
@@ -542,18 +422,18 @@ export default function HomeScreen() {
                 />
                 <View style={styles.galleryShowcaseBody}>
                   <Text style={styles.galleryProductTitle} numberOfLines={2}>
-                    Varina Damri Ornate Scrollwork Sofa Cum Bed with Bolsters
+                    {galleryProduct?.title || 'Damri Ornate Scrollwork Sofa Cum Bed with Bolsters'}
                   </Text>
                   <Text style={styles.galleryProductDesc} numberOfLines={2}>
-                    Solid Saagwood sofa cum bed featuring 6 high-resolution workshop gallery views, hand-carved floral scrolls, and bolsters.
+                    Heavy-gauge stainless steel & solid wood structure featuring multi-angle workshop gallery views and convertible bed mechanism.
                   </Text>
                   <View style={styles.galleryFooterRow}>
                     <View>
-                      <Text style={{ fontSize: 10, color: '#8E95A2', textTransform: 'uppercase', fontWeight: '700' }}>Workshop Price</Text>
-                      <Text style={{ fontSize: 17, fontWeight: '800', color: '#811812' }}>{galleryProductPrice}</Text>
+                      <Text style={{ fontSize: 10, color: '#777C76', textTransform: 'uppercase', fontWeight: '700' }}>Workshop Price</Text>
+                      <Text style={{ fontSize: 17, fontWeight: '800', color: '#244A3D' }}>{galleryProductPrice}</Text>
                     </View>
                     <PrimaryButton
-                      title="View Gallery (6 Images)"
+                      title="View Gallery"
                       size="sm"
                       iconName="images"
                       iconType="fa6"
@@ -566,7 +446,7 @@ export default function HomeScreen() {
 
             {/* Categories */}
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Explore Categories</Text>
+              <Text style={styles.sectionTitle}>Explore Collections</Text>
             </View>
             
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 25 }} contentContainerStyle={{ paddingHorizontal: 16 }}>
@@ -586,19 +466,19 @@ export default function HomeScreen() {
               ))}
             </ScrollView>
 
-            {/* 3. Custom Furniture Banner - RED BUTTON ONLY */}
+            {/* Custom Furniture Banner */}
             <View style={styles.bespokeBanner}>
               <View style={styles.bespokeOverlay}>
                 <View style={styles.bespokeBadge}>
-                  <Text style={styles.bespokeBadgeText}>SINCE 1977 WORKSHOP</Text>
+                  <Text style={styles.bespokeBadgeText}>HOME DECOR ATELIER</Text>
                 </View>
-                <Text style={styles.bespokeTitle}>Custom Wooden Furniture</Text>
+                <Text style={styles.bespokeTitle}>Custom Bespoke Furniture</Text>
                 <Text style={styles.bespokeSubtitle} numberOfLines={2} ellipsizeMode="tail">
-                  Made according to your dimensions and design in Rajkot, Gujarat.
+                  Custom handcrafted furniture engineered to your exact room blueprints, timber choices, and finishes.
                 </Text>
                 <View style={{ marginTop: 12, alignItems: 'flex-start' }}>
-                  <PrimaryButton
-                    title="Get Custom Quote"
+                  <SecondaryButton
+                    title="Request Custom Quote"
                     size="md"
                     iconName="pen-ruler"
                     iconType="fa6"
@@ -609,9 +489,9 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            {/* Featured Products */}
+            {/* Featured Popular Products */}
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Popular Furniture</Text>
+              <Text style={styles.sectionTitle}>Featured Pieces</Text>
             </View>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.popularScroll} contentContainerStyle={{ paddingHorizontal: 16 }}>
@@ -642,7 +522,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   header: {
     flexDirection: 'row',
@@ -652,29 +532,48 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E6E1D8',
+    borderBottomColor: '#E5E1D8',
   },
   logoContainer: {
-    justifyContent: 'center',
-    alignItems: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   logoImage: {
-    width: 86,
-    height: 38,
-    resizeMode: 'contain',
+    width: 38,
+    height: 41,
+  },
+  logoTextWrapper: {
+    marginLeft: 8,
+    justifyContent: 'center',
+  },
+  logoTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#244A3D',
+    letterSpacing: 1.2,
+    includeFontPadding: false,
+  },
+  logoSubtitle: {
+    fontSize: 8.5,
+    fontWeight: '700',
+    color: '#B58A5A',
+    letterSpacing: 2,
+    marginTop: 1,
+    includeFontPadding: false,
   },
   headerRight: {
     flexDirection: 'row',
+    alignItems: 'center',
   },
   iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F8F6F2',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F7F5F0',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
   },
   badge: {
     position: 'absolute',
@@ -683,129 +582,27 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#811812',
+    backgroundColor: '#B58A5A',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   badgeText: {
     color: '#fff',
-    fontSize: 10,
+    fontSize: 9.5,
     fontWeight: '800',
-  },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: 16,
-    marginTop: 10,
-    marginBottom: 12,
-  },
-  searchBox: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    height: 50,
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: '#E6E1D8',
-  },
-  searchIcon: {
-    marginRight: 10,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 13,
-    color: '#14161B',
-    paddingVertical: 0,
-    height: '100%',
-    includeFontPadding: false,
-    textAlignVertical: 'center',
-  },
-  filterBtn: {
-    width: 50,
-    height: 50,
-    borderRadius: 10,
-    backgroundColor: '#14161B',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 12,
-  },
-  bannerContainer: {
-    marginHorizontal: 15,
-    height: 190,
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: 28,
-  },
-  bannerImage: {
-    width: '100%',
-    height: '100%',
-  },
-  bannerOverlay: {
-    position: 'absolute',
-    inset: 0,
-    backgroundColor: 'rgba(18, 19, 22, 0.65)',
-    padding: 24,
-    justifyContent: 'center',
-  },
-  bannerTag: {
-    backgroundColor: 'rgba(129, 24, 18, 0.25)',
-    borderWidth: 1,
-    borderColor: '#811812',
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 4,
-    marginBottom: 10,
-  },
-  bannerTagText: {
-    color: '#F3ECE3',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-  bannerTitle: {
-    color: '#fff',
-    fontSize: 22,
-    fontWeight: '700',
-    width: '85%',
-    marginBottom: 14,
-    lineHeight: 28,
-  },
-  shopBtn: {
-    backgroundColor: '#811812',
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    borderRadius: 6,
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    shadowColor: '#811812',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  shopBtnText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 12,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 18,
-    marginBottom: 16,
+    marginBottom: 14,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     letterSpacing: 0.3,
   },
   categoryItem: {
@@ -817,9 +614,9 @@ const styles = StyleSheet.create({
     height: 115,
     borderRadius: 8,
     overflow: 'hidden',
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
   },
   categoryImage: {
     width: '100%',
@@ -828,14 +625,14 @@ const styles = StyleSheet.create({
   categoryDarken: {
     position: 'absolute',
     inset: 0,
-    backgroundColor: 'rgba(20, 22, 27, 0.45)',
+    backgroundColor: 'rgba(36, 74, 61, 0.45)',
   },
   categoryTitleInside: {
     position: 'absolute',
     bottom: 8,
     left: 6,
     right: 6,
-    color: '#fff',
+    color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '700',
     textAlign: 'center',
@@ -844,11 +641,11 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   productCard: {
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderRadius: 8,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     marginBottom: 20,
   },
   horizontalCard: {
@@ -867,7 +664,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 145,
     borderRadius: 6,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   ratingBadge: {
     position: 'absolute',
@@ -875,15 +672,15 @@ const styles = StyleSheet.create({
     left: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    paddingHorizontal: 8,
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 4,
   },
   ratingText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     marginLeft: 4,
   },
   heartBtn: {
@@ -893,7 +690,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: 'rgba(255,255,255,0.94)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -903,26 +700,26 @@ const styles = StyleSheet.create({
   productTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     marginBottom: 4,
   },
   productMaterial: {
     fontSize: 11,
-    color: '#6B6861',
-    marginBottom: 10,
+    color: '#777C76',
+    marginBottom: 8,
   },
   productFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#E6E1D8',
+    borderTopColor: '#E5E1D8',
     paddingTop: 8,
   },
   productPrice: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
   },
   cardWaBtn: {
     width: 32,
@@ -942,19 +739,19 @@ const styles = StyleSheet.create({
   bespokeBanner: {
     marginHorizontal: 16,
     marginBottom: 25,
-    borderRadius: 8,
-    backgroundColor: '#14161B',
+    borderRadius: 10,
+    backgroundColor: '#244A3D',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#811812',
+    borderColor: '#B58A5A',
   },
   bespokeOverlay: {
     padding: 22,
   },
   bespokeBadge: {
-    backgroundColor: 'rgba(129, 24, 18, 0.2)',
+    backgroundColor: 'rgba(181, 138, 90, 0.25)',
     borderWidth: 1,
-    borderColor: '#811812',
+    borderColor: '#B58A5A',
     alignSelf: 'flex-start',
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -968,43 +765,27 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   bespokeTitle: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontSize: 19,
     fontWeight: '700',
     marginBottom: 6,
   },
   bespokeSubtitle: {
-    color: '#D4CDC2',
+    color: '#F7F5F0',
     fontSize: 12,
     lineHeight: 18,
     marginBottom: 16,
-  },
-  bespokeBtn: {
-    backgroundColor: '#FFFFFF',
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 4,
-  },
-  bespokeBtnText: {
-    color: '#14161B',
-    fontSize: 12,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   feedContainer: {
     paddingHorizontal: 15,
   },
   feedCard: {
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderRadius: 8,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
-    marginBottom: 22,
+    borderColor: '#E5E1D8',
+    marginBottom: 20,
   },
   feedImageWrapper: {
     position: 'relative',
@@ -1014,7 +795,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 220,
     borderRadius: 6,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   feedRatingBadge: {
     position: 'absolute',
@@ -1022,7 +803,7 @@ const styles = StyleSheet.create({
     left: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: 'rgba(255,255,255,0.94)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,
@@ -1030,7 +811,7 @@ const styles = StyleSheet.create({
   feedRatingText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     marginLeft: 4,
   },
   feedHeartBtn: {
@@ -1040,7 +821,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: 'rgba(255,255,255,0.94)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1056,18 +837,18 @@ const styles = StyleSheet.create({
   feedProductTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     flex: 1,
   },
   feedProductPrice: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
     marginLeft: 10,
   },
   feedProductDesc: {
     fontSize: 12,
-    color: '#6B6861',
+    color: '#777C76',
     lineHeight: 18,
     marginBottom: 14,
   },
@@ -1076,44 +857,30 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#E6E1D8',
+    borderTopColor: '#E5E1D8',
     paddingTop: 12,
   },
   feedTags: {
     flexDirection: 'row',
   },
   feedTag: {
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 4,
     marginRight: 8,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
   },
   feedTagText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#6B6861',
+    color: '#777C76',
   },
-  feedAddBtn: {
-    flexDirection: 'row',
-    backgroundColor: '#811812',
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    borderRadius: 6,
-    alignItems: 'center',
-  },
-  feedAddBtnText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  // Working Categories Below Search Bar
+  // Working Categories directly below Header
   categoriesBarWrapper: {
-    marginBottom: 12,
+    marginTop: 12,
+    marginBottom: 14,
   },
   categoriesScrollContent: {
     paddingHorizontal: 16,
@@ -1124,19 +891,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 7,
   },
   categoryChipActive: {
-    backgroundColor: '#811812',
-    borderColor: '#811812',
+    backgroundColor: '#244A3D',
+    borderColor: '#244A3D',
   },
   categoryChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#14161B',
+    color: '#262B28',
   },
   categoryChipTextActive: {
     color: '#FFFFFF',
@@ -1150,21 +917,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     padding: 12,
     marginBottom: 14,
   },
   filterHeading: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
   },
   clearFilterBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FDF2F1',
+    backgroundColor: 'rgba(36, 74, 61, 0.08)',
     borderWidth: 1,
-    borderColor: '#811812',
+    borderColor: '#244A3D',
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -1172,7 +939,48 @@ const styles = StyleSheet.create({
   clearFilterText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
+  },
+  noResultsBox: {
+    marginHorizontal: 15,
+    padding: 36,
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E1D8',
+  },
+  noResultsTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#262B28',
+    textAlign: 'center',
+  },
+  noResultsSubtitle: {
+    fontSize: 12,
+    color: '#777C76',
+    marginTop: 6,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  showAllBtn: {
+    backgroundColor: '#244A3D',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  showAllBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  conciergeBtn: {
+    backgroundColor: '#25D366',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   // Gallery Piece Spotlight
   galleryShowcaseCard: {
@@ -1181,11 +989,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#811812',
+    borderColor: '#244A3D',
     overflow: 'hidden',
-    shadowColor: '#811812',
+    shadowColor: '#244A3D',
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
   },
@@ -1193,7 +1001,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
@@ -1208,7 +1016,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   galleryShowcaseTag: {
-    color: '#F8F6F2',
+    color: '#B58A5A',
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -1216,7 +1024,7 @@ const styles = StyleSheet.create({
   galleryShowcaseImage: {
     width: '100%',
     height: 185,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   galleryShowcaseBody: {
     padding: 14,
@@ -1224,13 +1032,13 @@ const styles = StyleSheet.create({
   galleryProductTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
     marginBottom: 4,
     lineHeight: 20,
   },
   galleryProductDesc: {
     fontSize: 12,
-    color: '#6B6861',
+    color: '#777C76',
     lineHeight: 17,
     marginBottom: 12,
   },
@@ -1239,7 +1047,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#E6E1D8',
+    borderTopColor: '#E5E1D8',
     paddingTop: 10,
   },
 });

@@ -1,5 +1,5 @@
 /**
- * Varina Furniture App - Unified Pricing Service
+ * Home Decor Furniture App - Unified Pricing Service
  *
  * Authoritative presentation & calculation service ensuring identical pricing
  * across Cart, Checkout, Order Confirmation, Order History, and Order Details.

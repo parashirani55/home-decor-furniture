@@ -79,7 +79,7 @@ export default function LoadingScreen() {
         />
       </View>
 
-      {/* Direct Luxury Preloader with Official Brand Emblem */}
+      {/* Direct Luxury Preloader with Official Home Decor Furniture Logo */}
       <View style={styles.preloaderBox}>
         <Animated.View
           style={[
@@ -90,13 +90,14 @@ export default function LoadingScreen() {
           ]}
         >
           <Image
-            source={require('../../assets/images/varina-gold-emblem.png')}
+            source={require('../../assets/home-decor-logo.png')}
             style={styles.logoImage}
             resizeMode="contain"
           />
         </Animated.View>
 
-        <Text style={styles.brandSubtitle}>LUXURY ATELIER • SINCE 1977</Text>
+        <Text style={styles.brandTitle}>HOME DECOR FURNITURE</Text>
+        <Text style={styles.brandSubtitle}>FINE LIVING • BESPOKE CREATIONS</Text>
 
         {/* Luxury Progress Bar */}
         <View style={styles.loaderContainer}>
@@ -115,7 +116,7 @@ export default function LoadingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121316',
+    backgroundColor: '#244A3D',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
     width: 300,
     height: 300,
     borderRadius: 150,
-    backgroundColor: 'rgba(196, 164, 108, 0.15)',
+    backgroundColor: 'rgba(181, 138, 90, 0.22)',
   },
   preloaderBox: {
     alignItems: 'center',
@@ -142,23 +143,31 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoImage: {
-    width: 170,
-    height: 120,
+    width: 140,
+    height: 152,
+  },
+  brandTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 2,
+    textAlign: 'center',
+    textTransform: 'uppercase',
   },
   brandSubtitle: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#C4A46C',
-    letterSpacing: 2.5,
-    marginLeft: 2.5,
-    marginTop: 4,
+    color: '#B58A5A',
+    letterSpacing: 2.2,
+    marginTop: 6,
+    textAlign: 'center',
     textTransform: 'uppercase',
   },
   loaderContainer: {
-    marginTop: 32,
+    marginTop: 28,
     width: 150,
     height: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
     borderRadius: 3,
     overflow: 'hidden',
     position: 'relative',
@@ -168,7 +177,7 @@ const styles = StyleSheet.create({
     top: 0,
     height: '100%',
     width: '45%',
-    backgroundColor: '#C4A46C',
+    backgroundColor: '#B58A5A',
     borderRadius: 3,
   },
 });

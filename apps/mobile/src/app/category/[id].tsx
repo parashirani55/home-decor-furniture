@@ -82,7 +82,7 @@ export default function CategoryScreen() {
           <FontAwesome
             name={isFavorite(item.id) ? 'heart' : 'heart-o'}
             size={16}
-            color={isFavorite(item.id) ? '#811812' : '#14161B'}
+            color={isFavorite(item.id) ? '#244A3D' : '#262B28'}
           />
         </TouchableOpacity>
       </View>
@@ -92,7 +92,7 @@ export default function CategoryScreen() {
         </Text>
         <Text style={styles.productMaterial} numberOfLines={1} ellipsizeMode="tail">{item.material || 'Solid Saagwood'}</Text>
         <View style={styles.storePickupTag}>
-          <FontAwesome6 name="store" size={9} color="#811812" />
+          <FontAwesome6 name="store" size={9} color="#244A3D" />
           <Text style={styles.storePickupText} numberOfLines={1} ellipsizeMode="tail">Store Pickup (Rajkot)</Text>
         </View>
         <View style={styles.productFooter}>
@@ -118,11 +118,11 @@ export default function CategoryScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back to Categories"
         >
-          <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
+          <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{categoryTitle}</Text>
         <TouchableOpacity style={styles.cartBtn} onPress={() => router.push('/cart' as any)}>
-          <FontAwesome6 name="bag-shopping" size={18} color="#14161B" />
+          <FontAwesome6 name="bag-shopping" size={18} color="#262B28" />
           {cartCount > 0 && (
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{cartCount}</Text>
@@ -143,7 +143,7 @@ export default function CategoryScreen() {
           <View style={styles.emptyBox}>
             <Text style={styles.emptyText}>No products currently found in this collection.</Text>
             <PrimaryButton
-              title="Browse All Masterpieces"
+              title="Browse All Furniture"
               size="md"
               onPress={() => router.push('/home')}
               style={{ marginTop: 14 }}
@@ -158,7 +158,7 @@ export default function CategoryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   header: {
     flexDirection: 'row',
@@ -166,9 +166,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 14,
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E6E1D8',
+    borderBottomColor: '#E5E1D8',
     elevation: 2,
     zIndex: 10,
   },
@@ -176,22 +176,26 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E1D8',
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
   },
   cartBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E1D8',
   },
   badge: {
     position: 'absolute',
@@ -200,7 +204,7 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#811812',
+    backgroundColor: '#B58A5A',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -222,13 +226,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     overflow: 'hidden',
   },
   imageWrap: {
     position: 'relative',
     height: 150,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   productImage: {
     width: '100%',
@@ -251,11 +255,11 @@ const styles = StyleSheet.create({
   productTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
   },
   productMaterial: {
     fontSize: 11,
-    color: '#8E95A2',
+    color: '#777C76',
     marginTop: 2,
   },
   storePickupTag: {
@@ -267,7 +271,7 @@ const styles = StyleSheet.create({
   storePickupText: {
     fontSize: 9,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
   },
   productFooter: {
     flexDirection: 'row',
@@ -278,13 +282,13 @@ const styles = StyleSheet.create({
   productPrice: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#811812',
+    color: '#244A3D',
   },
   addBtn: {
     width: 28,
     height: 28,
     borderRadius: 6,
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -294,12 +298,12 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 13,
-    color: '#717680',
+    color: '#777C76',
     textAlign: 'center',
   },
   browseAllBtn: {
     marginTop: 14,
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 8,

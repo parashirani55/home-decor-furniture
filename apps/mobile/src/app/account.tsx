@@ -122,7 +122,7 @@ export default function AccountScreen() {
   const handleLogout = async () => {
     await sweetAlert.confirm(
       'Sign Out',
-      'Are you sure you want to sign out from Varina Furniture?',
+      'Are you sure you want to sign out from Home Decor Furniture?',
       async () => {
         await logout();
         router.replace('/home');
@@ -140,12 +140,12 @@ export default function AccountScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back to Home"
         >
-          <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
+          <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>Client Account</Text>
         {isAuthenticated ? (
           <TouchableOpacity onPress={handleLogout} style={styles.logoutIconBtn}>
-            <FontAwesome6 name="arrow-right-from-bracket" size={16} color="#811812" />
+            <FontAwesome6 name="arrow-right-from-bracket" size={16} color="#C74646" />
           </TouchableOpacity>
         ) : (
           <View style={{ width: 38 }} />
@@ -158,7 +158,7 @@ export default function AccountScreen() {
           <View style={styles.profileCard}>
             <View style={styles.avatarWrap}>
               <Text style={styles.avatarText}>
-                {user?.name ? user.name.charAt(0).toUpperCase() : 'V'}
+                {user?.name ? user.name.charAt(0).toUpperCase() : 'H'}
               </Text>
             </View>
             <View style={styles.profileDetails}>
@@ -179,18 +179,18 @@ export default function AccountScreen() {
             </View>
 
             <TouchableOpacity style={styles.editProfileBtn} onPress={handleOpenEdit}>
-              <FontAwesome6 name="pen-to-square" size={13} color="#811812" />
+              <FontAwesome6 name="pen-to-square" size={13} color="#244A3D" />
               <Text style={styles.editProfileText}>Edit</Text>
             </TouchableOpacity>
           </View>
         ) : (
           <View style={styles.guestCard}>
             <Image
-              source={require('../../assets/varina-logo-dark.png')}
+              source={require('../../assets/home-decor-logo.png')}
               style={styles.accountBrandLogo}
               resizeMode="contain"
             />
-            <Text style={styles.guestTitle}>Welcome to Varina Furniture</Text>
+            <Text style={styles.guestTitle}>Welcome to Home Decor Furniture</Text>
             <Text style={styles.guestSubtitle}>
               Sign in to manage your workshop pickups, access custom quotations, and track orders.
             </Text>
@@ -222,14 +222,14 @@ export default function AccountScreen() {
             onPress={() => router.push('/orders' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconWrap, { backgroundColor: '#FDF2F1' }]}>
-              <FontAwesome6 name="box" size={16} color="#811812" />
+            <View style={[styles.menuIconWrap, { backgroundColor: 'rgba(36, 74, 61, 0.08)' }]}>
+              <FontAwesome6 name="box" size={16} color="#244A3D" />
             </View>
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>My Orders & Store Pickup Status</Text>
               <Text style={styles.menuSubtitle}>Track processing, invoices & Rajkot pickup</Text>
             </View>
-            <FontAwesome6 name="chevron-right" size={13} color="#811812" />
+            <FontAwesome6 name="chevron-right" size={13} color="#244A3D" />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -237,14 +237,14 @@ export default function AccountScreen() {
             onPress={() => router.push('/quotations' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconWrap, { backgroundColor: '#FDF2F1' }]}>
-              <FontAwesome6 name="wand-magic-sparkles" size={16} color="#811812" />
+            <View style={[styles.menuIconWrap, { backgroundColor: 'rgba(36, 74, 61, 0.08)' }]}>
+              <FontAwesome6 name="wand-magic-sparkles" size={16} color="#244A3D" />
             </View>
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>Custom Furniture Quotations</Text>
               <Text style={styles.menuSubtitle}>Inquiries for custom furniture orders</Text>
             </View>
-            <FontAwesome6 name="chevron-right" size={13} color="#811812" />
+            <FontAwesome6 name="chevron-right" size={13} color="#244A3D" />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -252,14 +252,14 @@ export default function AccountScreen() {
             onPress={() => router.push('/wishlist' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconWrap, { backgroundColor: '#FDF2F1' }]}>
-              <FontAwesome name="heart" size={16} color="#811812" />
+            <View style={[styles.menuIconWrap, { backgroundColor: 'rgba(36, 74, 61, 0.08)' }]}>
+              <FontAwesome name="heart" size={16} color="#244A3D" />
             </View>
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>Saved Wishlist ({favorites.length})</Text>
               <Text style={styles.menuSubtitle}>Bookmarked pieces for your space</Text>
             </View>
-            <FontAwesome6 name="chevron-right" size={13} color="#811812" />
+            <FontAwesome6 name="chevron-right" size={13} color="#244A3D" />
           </TouchableOpacity>
         </View>
 
@@ -278,7 +278,7 @@ export default function AccountScreen() {
                 {user.addresses.map((addr: any, idx: number) => (
                   <View key={addr.id || idx} style={styles.addressCard}>
                     <View style={styles.addressHeader}>
-                      <FontAwesome6 name="location-dot" size={13} color="#811812" />
+                      <FontAwesome6 name="location-dot" size={13} color="#244A3D" />
                       <Text style={styles.addressType}>{addr.type || 'Shipping'}</Text>
                       {addr.isDefault && <Text style={styles.defaultBadge}>Default</Text>}
                     </View>
@@ -311,8 +311,8 @@ export default function AccountScreen() {
               <FontAwesome6 name="store" size={16} color="#FFFFFF" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.workshopTitle}>Varina Furniture Workshop</Text>
-              <Text style={styles.workshopSubtitle}>Rajkot, Gujarat (Since 1977)</Text>
+              <Text style={styles.workshopTitle}>Home Decor Furniture Workshop</Text>
+              <Text style={styles.workshopSubtitle}>Rajkot, Gujarat (Home Decor Furniture Atelier)</Text>
             </View>
           </View>
           <Text style={styles.workshopAddr}>
@@ -324,7 +324,7 @@ export default function AccountScreen() {
               style={styles.whatsappBtn}
               onPress={() =>
                 Linking.openURL(
-                  'https://wa.me/917600320003?text=Namaste%20Varina%20Furniture%2C%20I%20have%20an%20inquiry%20regarding%20my%20account%20and%20orders.'
+                  'https://wa.me/917600320003?text=Namaste%20Home%20Decor%20Furniture%2C%20I%20have%20an%20inquiry%20regarding%20my%20account%20and%20orders.'
                 )
               }
             >
@@ -336,7 +336,7 @@ export default function AccountScreen() {
               style={styles.callBtn}
               onPress={() => Linking.openURL('tel:+917600320003')}
             >
-              <FontAwesome6 name="phone" size={14} color="#14161B" />
+              <FontAwesome6 name="phone" size={14} color="#262B28" />
               <Text style={styles.btnTextDark}>+91 76003 20003</Text>
             </TouchableOpacity>
           </View>
@@ -345,7 +345,7 @@ export default function AccountScreen() {
         {/* Logout Button */}
         {isAuthenticated && (
           <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-            <FontAwesome6 name="arrow-right-from-bracket" size={15} color="#811812" />
+            <FontAwesome6 name="arrow-right-from-bracket" size={15} color="#C74646" />
             <Text style={styles.logoutBtnText}>Sign Out from Mobile App</Text>
           </TouchableOpacity>
         )}
@@ -461,7 +461,7 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   header: {
     flexDirection: 'row',
@@ -471,22 +471,22 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E6E1D8',
+    borderBottomColor: '#E5E1D8',
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
   },
   logoutIconBtn: {
     padding: 6,
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 20,
@@ -514,7 +514,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 14,
@@ -535,10 +535,10 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
   },
   roleBadge: {
-    backgroundColor: '#FDF2F1',
+    backgroundColor: 'rgba(36, 74, 61, 0.08)',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
@@ -546,21 +546,21 @@ const styles = StyleSheet.create({
   roleBadgeText: {
     fontSize: 9,
     fontWeight: '800',
-    color: '#811812',
+    color: '#244A3D',
   },
   userEmail: {
     fontSize: 12,
-    color: '#717680',
+    color: '#777C76',
     marginTop: 2,
   },
   userPhone: {
     fontSize: 12,
-    color: '#717680',
+    color: '#777C76',
     marginTop: 1,
   },
   userCompany: {
     fontSize: 11,
-    color: '#811812',
+    color: '#244A3D',
     fontWeight: '600',
     marginTop: 2,
   },
@@ -568,7 +568,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
-    backgroundColor: '#FDF2F1',
+    backgroundColor: 'rgba(36, 74, 61, 0.08)',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -576,26 +576,26 @@ const styles = StyleSheet.create({
   editProfileText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
   },
   guestCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     padding: 22,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     alignItems: 'center',
     marginBottom: 20,
   },
   accountBrandLogo: {
-    width: 170,
-    height: 48,
+    width: 80,
+    height: 87,
     marginBottom: 8,
   },
   guestTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
     marginTop: 12,
   },
   guestSubtitle: {
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
   },
   guestLoginBtn: {
     flex: 1,
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     paddingVertical: 11,
     borderRadius: 8,
     alignItems: 'center',
@@ -625,15 +625,15 @@ const styles = StyleSheet.create({
   },
   guestRegisterBtn: {
     flex: 1,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     paddingVertical: 11,
     borderRadius: 8,
     alignItems: 'center',
   },
   guestRegisterBtnText: {
-    color: '#14161B',
+    color: '#262B28',
     fontWeight: '700',
     fontSize: 13,
   },
@@ -643,20 +643,20 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   addAddressLink: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
   },
   menuGroup: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     marginBottom: 20,
     overflow: 'hidden',
   },
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0ECE4',
+    borderBottomColor: '#E5E1D8',
   },
   menuIconWrap: {
     width: 38,
@@ -681,11 +681,11 @@ const styles = StyleSheet.create({
   menuTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
   },
   menuSubtitle: {
     fontSize: 11,
-    color: '#717680',
+    color: '#777C76',
     marginTop: 2,
   },
   addressList: {
@@ -697,7 +697,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
   },
   addressHeader: {
     flexDirection: 'row',
@@ -708,12 +708,12 @@ const styles = StyleSheet.create({
   addressType: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
   },
   defaultBadge: {
     fontSize: 10,
-    backgroundColor: '#FDF2F1',
-    color: '#811812',
+    backgroundColor: 'rgba(36, 74, 61, 0.08)',
+    color: '#244A3D',
     fontWeight: '700',
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -722,12 +722,12 @@ const styles = StyleSheet.create({
   },
   addressText: {
     fontSize: 13,
-    color: '#14161B',
+    color: '#262B28',
     fontWeight: '600',
   },
   addressSubText: {
     fontSize: 12,
-    color: '#717680',
+    color: '#777C76',
     marginTop: 2,
   },
   emptyAddressBox: {
@@ -735,19 +735,21 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     marginBottom: 20,
     alignItems: 'center',
   },
   emptyAddressText: {
     fontSize: 12,
-    color: '#717680',
+    color: '#777C76',
   },
   workshopCard: {
-    backgroundColor: '#14161B',
+    backgroundColor: '#244A3D',
     borderRadius: 14,
     padding: 18,
     marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#B58A5A',
   },
   workshopHeader: {
     flexDirection: 'row',
@@ -758,7 +760,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: '#811812',
+    backgroundColor: '#B58A5A',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10,
@@ -770,12 +772,12 @@ const styles = StyleSheet.create({
   },
   workshopSubtitle: {
     fontSize: 11,
-    color: '#FFFFFF',
+    color: '#F7F5F0',
     opacity: 0.9,
   },
   workshopAddr: {
     fontSize: 12,
-    color: '#D4CFC7',
+    color: '#E5E1D8',
     lineHeight: 18,
     marginBottom: 14,
   },
@@ -801,7 +803,7 @@ const styles = StyleSheet.create({
   callBtn: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
     paddingVertical: 10,
     borderRadius: 6,
     alignItems: 'center',
@@ -809,7 +811,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   btnTextDark: {
-    color: '#14161B',
+    color: '#262B28',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -820,13 +822,13 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     paddingVertical: 13,
     borderRadius: 10,
     marginTop: 4,
   },
   logoutBtnText: {
-    color: '#811812',
+    color: '#C74646',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -850,28 +852,28 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
   },
   fieldLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     marginBottom: 4,
     textTransform: 'uppercase',
   },
   modalInput: {
     borderWidth: 1,
-    borderColor: '#D4CFC7',
+    borderColor: '#E5E1D8',
     borderRadius: 8,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F7F5F0',
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 13,
     marginBottom: 12,
-    color: '#14161B',
+    color: '#262B28',
   },
   modalSaveBtn: {
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',

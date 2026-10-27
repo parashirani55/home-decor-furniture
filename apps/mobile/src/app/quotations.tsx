@@ -86,19 +86,19 @@ export default function QuotationsScreen() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'ACCEPTED':
-        return { text: 'Accepted & In Production', bg: '#EDF7EE', color: '#1E6B37' };
+        return { text: 'Accepted & In Production', bg: '#EBF7F0', color: '#2E7D5B' };
       case 'ESTIMATED':
         return { text: 'Estimate Ready', bg: '#EFF8FF', color: '#175CD3' };
       case 'REJECTED':
-        return { text: 'Declined', bg: '#FDF2F1', color: '#811812' };
+        return { text: 'Declined', bg: '#FDECEC', color: '#C74646' };
       case 'SUBMITTED':
       default:
-        return { text: 'Under Artisan Review', bg: '#FDF2F1', color: '#811812' };
+        return { text: 'Under Artisan Review', bg: '#EBF2EE', color: '#244A3D' };
     }
   };
 
   const handleWhatsAppQuote = (q: any) => {
-    const text = `Namaste Varina Furniture (Rajkot), I am inquiring about my Custom Furniture Quote #${q.quoteNumber} (${q.roomType}, ${q.woodType}). Please provide an update.`;
+    const text = `Namaste Home Decor Furniture (Rajkot), I am inquiring about my Custom Furniture Quote #${q.quoteNumber} (${q.roomType}, ${q.woodType}). Please provide an update.`;
     Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent(text)}`);
   };
 
@@ -112,7 +112,7 @@ export default function QuotationsScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back to Home"
         >
-          <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
+          <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
         </TouchableOpacity>
         <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 8 }}>
           <Text style={styles.headerTitle} numberOfLines={1}>Custom Quotations</Text>
@@ -122,18 +122,18 @@ export default function QuotationsScreen() {
           style={styles.addBtn}
           onPress={() => router.push('/custom-quote' as any)}
         >
-          <FontAwesome6 name="plus" size={15} color="#811812" />
+          <FontAwesome6 name="plus" size={15} color="#244A3D" />
         </TouchableOpacity>
       </View>
 
       {loading ? (
         <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color="#811812" />
+          <ActivityIndicator size="large" color="#244A3D" />
           <Text style={styles.loadingText}>Retrieving custom inquiries...</Text>
         </View>
       ) : quotations.length === 0 ? (
         <View style={styles.emptyBox}>
-          <FontAwesome6 name="wand-magic-sparkles" size={50} color="#811812" />
+          <FontAwesome6 name="wand-magic-sparkles" size={50} color="#244A3D" />
           <Text style={styles.emptyTitle}>No Custom Quotations Yet</Text>
           <Text style={styles.emptySubtitle}>
             Have a specific size, room layout, or wood requirement? Submit your custom dimensions to our Rajkot workshop.
@@ -151,12 +151,12 @@ export default function QuotationsScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#811812']} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#244A3D']} />
           }
         >
           {/* Top Banner */}
           <View style={styles.infoBanner}>
-            <FontAwesome6 name="circle-info" size={14} color="#811812" />
+            <FontAwesome6 name="circle-info" size={14} color="#244A3D" />
             <Text style={styles.infoText}>
               Custom furniture is crafted at our Rajkot workshop to your precise room dimensions.
             </Text>
@@ -229,7 +229,7 @@ export default function QuotationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   header: {
     flexDirection: 'row',
@@ -239,25 +239,27 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E6E1D8',
+    borderBottomColor: '#E5E1D8',
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E1D8',
   },
   headerTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
     textAlign: 'center',
   },
   headerSubtitle: {
     fontSize: 11,
-    color: '#8E95A2',
+    color: '#777C76',
     textAlign: 'center',
     marginTop: 1,
   },
@@ -265,11 +267,11 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#FDF2F1',
+    backgroundColor: '#EBF2EE',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#811812',
+    borderColor: '#244A3D',
   },
   scrollContent: {
     padding: 16,
@@ -279,9 +281,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FDF2F1',
+    backgroundColor: '#EBF2EE',
     borderWidth: 1,
-    borderColor: '#811812',
+    borderColor: '#244A3D',
     borderRadius: 8,
     padding: 12,
     marginBottom: 16,
@@ -289,7 +291,7 @@ const styles = StyleSheet.create({
   infoText: {
     flex: 1,
     fontSize: 12,
-    color: '#811812',
+    color: '#244A3D',
     lineHeight: 16,
   },
   centerBox: {
@@ -301,7 +303,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 13,
-    color: '#8E95A2',
+    color: '#777C76',
   },
   emptyBox: {
     flex: 1,
@@ -312,19 +314,19 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
     marginTop: 16,
   },
   emptySubtitle: {
     fontSize: 13,
-    color: '#717680',
+    color: '#777C76',
     textAlign: 'center',
     marginTop: 6,
     marginBottom: 20,
     lineHeight: 19,
   },
   newQuoteBtn: {
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     paddingHorizontal: 22,
     paddingVertical: 12,
     borderRadius: 8,
@@ -339,7 +341,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     marginBottom: 14,
     elevation: 2,
     shadowColor: '#000',
@@ -353,16 +355,16 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0ECE4',
+    borderBottomColor: '#E5E1D8',
   },
   quoteNumber: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
   },
   quoteDate: {
     fontSize: 11,
-    color: '#8E95A2',
+    color: '#777C76',
     marginTop: 2,
   },
   badge: {
@@ -388,17 +390,17 @@ const styles = StyleSheet.create({
   detailLabel: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#8E95A2',
+    color: '#777C76',
     textTransform: 'uppercase',
   },
   detailVal: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#14161B',
+    color: '#262B28',
     marginTop: 2,
   },
   notesBox: {
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
     borderRadius: 8,
     padding: 10,
     marginTop: 10,
@@ -406,12 +408,12 @@ const styles = StyleSheet.create({
   notesLabel: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
     textTransform: 'uppercase',
   },
   notesText: {
     fontSize: 12,
-    color: '#14161B',
+    color: '#262B28',
     marginTop: 2,
     lineHeight: 16,
   },
@@ -419,7 +421,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F0ECE4',
+    borderTopColor: '#E5E1D8',
   },
   waBtn: {
     flexDirection: 'row',

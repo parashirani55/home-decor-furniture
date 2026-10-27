@@ -57,7 +57,7 @@ export default function LoginScreen() {
 
     try {
       await login(email.trim(), password);
-      await sweetAlert.success('Welcome Back', 'Signed in successfully to Varina Furniture.');
+      await sweetAlert.success('Welcome Back', 'Signed in successfully to Home Decor Furniture.');
       if (router.canGoBack()) {
         router.back();
       } else {
@@ -90,7 +90,7 @@ export default function LoginScreen() {
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity onPress={handleBack} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back">
-              <FontAwesome6 name="arrow-left" size={17} color="#14161B" />
+              <FontAwesome6 name="arrow-left" size={17} color="#262B28" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Sign In</Text>
             <View style={{ width: 38 }} />
@@ -99,12 +99,13 @@ export default function LoginScreen() {
           {/* Brand Logo */}
           <View style={styles.brandContainer}>
             <Image
-              source={require('../../../assets/varina-logo-dark.png')}
+              source={require('../../../assets/home-decor-logo.png')}
               style={styles.brandLogo}
               resizeMode="contain"
             />
+            <Text style={styles.brandNameText}>HOME DECOR FURNITURE</Text>
             <Text style={styles.brandSubtitle}>
-              Rajkot Workshop • Solid Saagwood Heritage (Since 1977)
+              Premium Living & Handcrafted Solid Wood Collections
             </Text>
           </View>
 
@@ -117,7 +118,7 @@ export default function LoginScreen() {
 
             {errorMessage ? (
               <View style={styles.errorBox}>
-                <FontAwesome6 name="circle-exclamation" size={14} color="#811812" />
+                <FontAwesome6 name="circle-exclamation" size={14} color="#C74646" />
                 <Text style={styles.errorText}>{errorMessage}</Text>
               </View>
             ) : null}
@@ -199,7 +200,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -214,7 +215,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
   },
   backBtn: {
     width: 38,
@@ -222,24 +223,31 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     justifyContent: 'center',
     alignItems: 'center',
   },
   brandContainer: {
     alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 24,
+    marginTop: 6,
+    marginBottom: 20,
   },
   brandLogo: {
-    width: 170,
-    height: 50,
-    marginBottom: 6,
+    width: 90,
+    height: 98,
+    marginBottom: 8,
+  },
+  brandNameText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#244A3D',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
   },
   brandSubtitle: {
     fontSize: 11,
-    color: '#8E95A2',
-    marginTop: 2,
+    color: '#777C76',
+    marginTop: 4,
     textAlign: 'center',
   },
   card: {
@@ -247,7 +255,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     elevation: 3,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -257,11 +265,11 @@ const styles = StyleSheet.create({
   cardHeading: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
   },
   cardSubheading: {
     fontSize: 12,
-    color: '#717680',
+    color: '#777C76',
     marginTop: 4,
     marginBottom: 16,
     lineHeight: 18,
@@ -269,9 +277,9 @@ const styles = StyleSheet.create({
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FDF2F1',
+    backgroundColor: '#FDF2F2',
     borderWidth: 1,
-    borderColor: '#811812',
+    borderColor: '#C74646',
     borderRadius: 8,
     padding: 10,
     marginBottom: 14,
@@ -280,7 +288,7 @@ const styles = StyleSheet.create({
   errorText: {
     flex: 1,
     fontSize: 12,
-    color: '#811812',
+    color: '#C74646',
     fontWeight: '600',
   },
   inputGroup: {
@@ -289,7 +297,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     marginBottom: 6,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
@@ -298,9 +306,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#D4CFC7',
+    borderColor: '#E5E1D8',
     borderRadius: 8,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F7F5F0',
     paddingHorizontal: 12,
   },
   inputIcon: {
@@ -310,14 +318,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 44,
     fontSize: 14,
-    color: '#14161B',
+    color: '#262B28',
   },
   eyeBtn: {
     padding: 8,
   },
   submitBtn: {
     flexDirection: 'row',
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     paddingVertical: 13,
     borderRadius: 8,
     justifyContent: 'center',
@@ -338,11 +346,11 @@ const styles = StyleSheet.create({
   },
   registerText: {
     fontSize: 13,
-    color: '#717680',
+    color: '#777C76',
   },
   registerLink: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
   },
 });

@@ -78,15 +78,15 @@ export function AppButton({
         return {
           container: styles.outlineContainer,
           text: styles.outlineText,
-          iconColor: '#811812',
-          spinnerColor: '#811812',
+          iconColor: '#244A3D',
+          spinnerColor: '#244A3D',
         };
       case 'ghost':
         return {
           container: styles.ghostContainer,
           text: styles.ghostText,
-          iconColor: '#811812',
-          spinnerColor: '#811812',
+          iconColor: '#244A3D',
+          spinnerColor: '#244A3D',
         };
       case 'whatsapp':
         return {
@@ -249,16 +249,16 @@ const styles = StyleSheet.create({
 
   // Variants
   primaryContainer: {
-    backgroundColor: '#811812',
-    borderColor: '#811812',
+    backgroundColor: '#244A3D',
+    borderColor: '#244A3D',
   },
   primaryText: {
     color: '#FFFFFF',
   },
 
   secondaryContainer: {
-    backgroundColor: '#14161B',
-    borderColor: '#14161B',
+    backgroundColor: '#B58A5A',
+    borderColor: '#B58A5A',
   },
   secondaryText: {
     color: '#FFFFFF',
@@ -266,19 +266,19 @@ const styles = StyleSheet.create({
 
   outlineContainer: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#811812',
+    borderColor: '#244A3D',
     borderWidth: 1.5,
   },
   outlineText: {
-    color: '#811812',
+    color: '#244A3D',
   },
 
   ghostContainer: {
-    backgroundColor: '#FDF2F1',
-    borderColor: '#F0D5D3',
+    backgroundColor: 'rgba(36, 74, 61, 0.08)',
+    borderColor: 'rgba(36, 74, 61, 0.18)',
   },
   ghostText: {
-    color: '#811812',
+    color: '#244A3D',
   },
 
   whatsappContainer: {
@@ -322,11 +322,11 @@ const styles = StyleSheet.create({
 
   // Disabled State
   disabledContainer: {
-    backgroundColor: '#EBE7E0',
-    borderColor: '#E0DAD0',
+    backgroundColor: '#E5E1D8',
+    borderColor: '#E5E1D8',
     opacity: 0.7,
   },
   disabledText: {
-    color: '#8E95A2',
+    color: '#777C76',
   },
 });

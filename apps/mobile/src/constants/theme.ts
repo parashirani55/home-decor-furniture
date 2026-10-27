@@ -7,49 +7,70 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+export const Palette = {
+  primary: '#244A3D', // deep forest green
+  secondary: '#B58A5A', // warm wood-inspired bronze
+  background: '#F7F5F0', // warm off-white
+  surface: '#FFFFFF', // white cards and panels
+  textPrimary: '#262B28', // charcoal
+  textSecondary: '#777C76', // muted grey-green
+  borders: '#E5E1D8', // soft neutral borders
+  success: '#2E7D5B',
+  error: '#C74646',
+} as const;
+
 export const Colors = {
   light: {
-    text: '#14161B',
-    background: '#FFFFFF',
-    backgroundElement: '#FAF8F5',
-    backgroundSelected: '#FDF2F1',
-    textSecondary: '#6B7280',
-    primary: '#811812',
-    secondary: '#22252C',
-    accent: '#811812',
-    accentLight: '#FDF2F1',
-    border: '#E8E2D9',
+    text: Palette.textPrimary,
+    background: Palette.background,
+    backgroundElement: Palette.surface,
+    backgroundSelected: '#EAE6DC',
+    textSecondary: Palette.textSecondary,
+    primary: Palette.primary,
+    secondary: Palette.secondary,
+    accent: Palette.secondary,
+    accentLight: 'rgba(181, 138, 90, 0.12)',
+    border: Palette.borders,
+    surface: Palette.surface,
+    success: Palette.success,
+    error: Palette.error,
   },
   dark: {
-    text: '#FFFFFF',
-    background: '#121316',
-    backgroundElement: '#1C1E24',
-    backgroundSelected: '#2A1818',
-    textSecondary: '#9B9890',
-    primary: '#811812',
-    secondary: '#22252C',
-    accent: '#811812',
-    accentLight: 'rgba(129, 24, 18, 0.2)',
-    border: '#2B2F38',
+    text: '#F7F5F0',
+    background: '#1A2420',
+    backgroundElement: '#22302A',
+    backgroundSelected: '#2C3D36',
+    textSecondary: '#9BA39D',
+    primary: '#326654',
+    secondary: Palette.secondary,
+    accent: Palette.secondary,
+    accentLight: 'rgba(181, 138, 90, 0.25)',
+    border: '#2C3D36',
+    surface: '#22302A',
+    success: Palette.success,
+    error: Palette.error,
   },
 } as const;
 
-export const VarinaBrand = {
-  name: 'Varina Furniture',
-  tagline: 'We furnish your dream...',
-  subTagline: 'Designing Timeless Spaces, One Piece at a Time.',
-  established: '1977',
-  experience: 'Over 48 Years of Furniture Excellence',
+export const HomeDecorBrand = {
+  name: 'Home Decor Furniture',
+  tagline: 'Designing Timeless Spaces, One Piece at a Time.',
+  subTagline: 'Handcrafted Luxury & Bespoke Solid Wood Furniture',
+  established: '2020',
+  experience: 'Excellence in Home Furniture & Bespoke Craftsmanship',
   address: 'Khad Pith Grass Market, Opp. Shiv Krupa Weigh Bridge, Bapu Nagar, Rajkot, Gujarat 360002',
   city: 'Rajkot',
   state: 'Gujarat',
   pincode: '360002',
   phone: '+91 76003 20003',
   whatsapp: '+91 76003 20003',
-  email: 'varinafurniture@gmail.com',
-  website: 'https://varinafurniture.in',
-  mapsUrl: 'https://maps.google.com/?q=Varina+Furniture+Rajkot+Gujarat',
+  email: 'contact@homedecorfurniture.in',
+  website: 'https://homedecorfurniture.in/',
+  logoUrl: 'https://homedecorfurniture.in/wp-content/uploads/2020/10/hom_decor_logo__1_-removebg-preview.png',
+  mapsUrl: 'https://maps.google.com/?q=Home+Decor+Furniture+Rajkot+Gujarat',
 } as const;
+
+export const VarinaBrand = HomeDecorBrand; // Backwards compatibility alias
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 

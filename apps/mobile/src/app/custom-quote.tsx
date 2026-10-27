@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  Alert,
   BackHandler,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -26,7 +25,7 @@ export default function CustomQuoteScreen() {
   const [customerEmail, setCustomerEmail] = useState(user?.email || '');
   const [customerPhone, setCustomerPhone] = useState(user?.phone || '');
   const [roomType, setRoomType] = useState('Living Room');
-  const [woodType, setWoodType] = useState('SAAGWOOD');
+  const [woodType, setWoodType] = useState('SOLID_WOOD');
   const [dimensions, setDimensions] = useState('');
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
@@ -90,11 +89,11 @@ export default function CustomQuoteScreen() {
         notes: notes.trim(),
       });
 
-      const quoteNum = data?.quoteNumber || data?.data?.quoteNumber || `VAR-QT-${Date.now().toString().slice(-4)}`;
+      const quoteNum = data?.quoteNumber || data?.data?.quoteNumber || `HDF-QT-${Date.now().toString().slice(-4)}`;
 
       await sweetAlert.success(
         'Inquiry Received!',
-        `Your custom furniture request #${quoteNum} has been received by Varina Furniture (Rajkot). An artisan concierge will prepare your quotation within 24 hours.`
+        `Your custom furniture request #${quoteNum} has been received by Home Decor Furniture. An artisan concierge will prepare your quotation within 24 hours.`
       );
 
       router.replace('/quotations' as any);
@@ -117,20 +116,20 @@ export default function CustomQuoteScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
+          <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>Custom Enquiry</Text>
         <TouchableOpacity onPress={() => router.push('/quotations' as any)} style={styles.historyBtn}>
-          <FontAwesome6 name="list-check" size={16} color="#811812" />
+          <FontAwesome6 name="list-check" size={16} color="#244A3D" />
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: Math.max(insets.bottom + 40, 60) }} showsVerticalScrollIndicator={false}>
         <View style={styles.introBox}>
-          <FontAwesome6 name="wand-magic-sparkles" size={20} color="#811812" />
-          <Text style={styles.introTitle}>Artisan Custom Commissions (Since 1977)</Text>
+          <FontAwesome6 name="wand-magic-sparkles" size={20} color="#244A3D" />
+          <Text style={styles.introTitle}>Home Decor Furniture Bespoke Commissions</Text>
           <Text style={styles.introText}>
-            Order custom dining tables, royal swings (Jhullas), living room sofas, and wooden furniture made to your exact room size at our Rajkot workshop.
+            Order custom dining tables, handcrafted swings (Jhullas), living room sofas, and wooden furniture engineered to your room dimensions at our Rajkot workshop.
           </Text>
         </View>
 
@@ -151,32 +150,34 @@ export default function CustomQuoteScreen() {
             style={styles.input}
             value={customerEmail}
             onChangeText={setCustomerEmail}
-            keyboardType="email-address"
             autoCapitalize="none"
+            keyboardType="email-address"
           />
 
-          <Text style={styles.fieldLabel}>Room / Placement (e.g. Living, Dining, Mandir) *</Text>
+          <Text style={styles.fieldLabel}>Room / Placement *</Text>
           <TextInput style={styles.input} value={roomType} onChangeText={setRoomType} />
 
-          <Text style={styles.fieldLabel}>Wood Specification (e.g. SAAGWOOD, TEAK) *</Text>
+          <Text style={styles.fieldLabel}>Timber / Wood Type</Text>
           <TextInput style={styles.input} value={woodType} onChangeText={setWoodType} />
 
-          <Text style={styles.fieldLabel}>Required Dimensions (Length x Width x Height) *</Text>
-          <TextInput style={styles.input} value={dimensions} onChangeText={setDimensions} />
+          <Text style={styles.fieldLabel}>Required Dimensions (L x W x H) *</Text>
+          <TextInput style={styles.input} value={dimensions} onChangeText={setDimensions} placeholder="e.g. 6ft x 3ft x 30in" placeholderTextColor="#777C76" />
 
-          <Text style={styles.fieldLabel}>Custom Requirements, Inlays, Polish Notes</Text>
+          <Text style={styles.fieldLabel}>Custom Specifications & Notes</Text>
           <TextInput
             style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
-            multiline
             value={notes}
             onChangeText={setNotes}
+            multiline
+            placeholder="Carving details, finish preference, fabric style..."
+            placeholderTextColor="#777C76"
           />
 
           <PrimaryButton
-            title="Submit Custom Enquiry"
-            size="lg"
+            title={loading ? 'Submitting Inquiry...' : 'Submit Custom Enquiry'}
             loading={loading}
             onPress={handleSubmit}
+            size="lg"
             fullWidth
             style={{ marginTop: 12 }}
           />
@@ -187,7 +188,7 @@ export default function CustomQuoteScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F6F2' },
+  container: { flex: 1, backgroundColor: '#F7F5F0' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -196,63 +197,57 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E6E1D8',
+    borderBottomColor: '#E5E1D8',
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E1D8',
   },
-  headerTitle: { fontSize: 16, fontWeight: '800', color: '#14161B' },
+  headerTitle: { fontSize: 16, fontWeight: '800', color: '#262B28' },
   historyBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#FDF2F1',
+    backgroundColor: 'rgba(36, 74, 61, 0.08)',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#811812',
+    borderColor: '#244A3D',
   },
   introBox: {
-    backgroundColor: '#FDF2F1',
+    backgroundColor: 'rgba(36, 74, 61, 0.06)',
     borderWidth: 1.5,
-    borderColor: '#811812',
+    borderColor: '#244A3D',
     padding: 18,
     borderRadius: 12,
     alignItems: 'center',
     marginBottom: 16,
   },
-  introTitle: { color: '#811812', fontSize: 15, fontWeight: '800', marginTop: 8, marginBottom: 4 },
-  introText: { color: '#4B5563', fontSize: 12, textAlign: 'center', lineHeight: 18 },
+  introTitle: { color: '#244A3D', fontSize: 15, fontWeight: '800', marginTop: 8, marginBottom: 4, textAlign: 'center' },
+  introText: { color: '#777C76', fontSize: 12, textAlign: 'center', lineHeight: 18 },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
   },
-  fieldLabel: { fontSize: 11, fontWeight: '700', color: '#14161B', marginBottom: 5, textTransform: 'uppercase' },
+  fieldLabel: { fontSize: 11, fontWeight: '700', color: '#262B28', marginBottom: 5, textTransform: 'uppercase' },
   input: {
     borderWidth: 1,
-    borderColor: '#D4CFC7',
+    borderColor: '#E5E1D8',
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
     marginBottom: 12,
-    backgroundColor: '#FAF9F6',
-    color: '#14161B',
+    backgroundColor: '#F7F5F0',
+    color: '#262B28',
   },
-  submitBtn: {
-    backgroundColor: '#811812',
-    paddingVertical: 14,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  submitBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 14 },
 });

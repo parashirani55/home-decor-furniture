@@ -188,7 +188,7 @@ export default function ProductScreen() {
   };
 
   const handleWhatsAppEnquiry = () => {
-    const text = `Namaste Varina Furniture (Rajkot), I am interested in inquiring about this product:\n\n*Product:* ${product.title}\n*Price:* ${product.price}\n*Material:* ${product.material}\n\nPlease confirm availability for store pickup at your Rajkot workshop.`;
+    const text = `Namaste Home Decor Furniture (Rajkot), I am interested in inquiring about this product:\n\n*Product:* ${product.title}\n*Price:* ${product.price}\n*Material:* ${product.material}\n\nPlease confirm availability for store pickup at your Rajkot workshop.`;
     Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent(text)}`);
   };
 
@@ -236,7 +236,7 @@ export default function ProductScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         {/* Main Product Image */}
@@ -250,13 +250,13 @@ export default function ProductScreen() {
           {/* Navigation and Favorite buttons */}
           <View style={[styles.headerButtons, { top: Math.max(insets.top + 8, 16) }]}>
             <TouchableOpacity style={styles.iconBtn} onPress={handleBack} accessibilityLabel="Back">
-              <FontAwesome6 name="chevron-left" size={17} color="#14161B" />
+              <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
             </TouchableOpacity>
             <TouchableOpacity style={styles.iconBtn} onPress={() => toggleFavorite(product.id)}>
               <FontAwesome
                 name={isFavorite(product.id) ? 'heart' : 'heart-o'}
                 size={19}
-                color={isFavorite(product.id) ? '#811812' : '#14161B'}
+                color={isFavorite(product.id) ? '#244A3D' : '#262B28'}
               />
             </TouchableOpacity>
           </View>
@@ -298,7 +298,7 @@ export default function ProductScreen() {
               {product.title}
             </Text>
             <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>
-              <Text style={[styles.price, { color: '#811812' }]}>
+              <Text style={[styles.price, { color: '#244A3D' }]}>
                 {formatCurrency(currentNumericPrice)}
               </Text>
               {originalNumericPrice && originalNumericPrice > currentNumericPrice ? (
@@ -314,7 +314,7 @@ export default function ProductScreen() {
             <View style={styles.variantsSection}>
               <Text style={styles.variantsLabel}>
                 Configuration / Dimension:{' '}
-                <Text style={{ color: '#811812', fontWeight: '800' }}>
+                <Text style={{ color: '#244A3D', fontWeight: '800' }}>
                   {selectedVariant?.title || 'Standard'}
                 </Text>
               </Text>
@@ -359,11 +359,11 @@ export default function ProductScreen() {
 
           <View style={styles.metaRow}>
             <View style={styles.metaBadge}>
-              <FontAwesome6 name="seedling" size={12} color="#811812" style={{ marginRight: 6 }} />
+              <FontAwesome6 name="seedling" size={12} color="#244A3D" style={{ marginRight: 6 }} />
               <Text style={styles.metaText}>{product.material}</Text>
             </View>
             <View style={styles.metaBadge}>
-              <FontAwesome6 name="wrench" size={12} color="#811812" style={{ marginRight: 6 }} />
+              <FontAwesome6 name="wrench" size={12} color="#244A3D" style={{ marginRight: 6 }} />
               <Text style={styles.metaText}>6-Mo. Service Support (Rajkot)</Text>
             </View>
           </View>
@@ -404,33 +404,33 @@ export default function ProductScreen() {
           <View style={styles.sectionWrap}>
             <Text style={styles.sectionTitle}>Product Details & Woodwork</Text>
             <Text style={styles.descriptionText}>{product.description}</Text>
-            <Text style={[styles.descriptionText, { color: '#8E95A2', fontSize: 12, marginTop: 6 }]}>
-              Master Item ID: {product.id} • Handcrafted in Rajkot, Gujarat (Since 1977)
+            <Text style={[styles.descriptionText, { color: '#777C76', fontSize: 12, marginTop: 6 }]}>
+              Crafted by Home Decor Furniture • Workshop: Rajkot, Gujarat (Since 1977)
             </Text>
           </View>
 
           {/* Warranty & Service Policy */}
           <View style={styles.sectionWrap}>
             <Text style={styles.sectionTitle}>Warranty & Service Policy</Text>
-            <View style={{ backgroundColor: '#FAF9F6', borderWidth: 1, borderColor: '#E6E1D8', borderRadius: 10, padding: 14, gap: 10 }}>
+            <View style={{ backgroundColor: '#F7F5F0', borderWidth: 1, borderColor: '#E5E1D8', borderRadius: 10, padding: 14, gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-                <FontAwesome6 name="circle-xmark" size={14} color="#811812" style={{ marginTop: 2 }} />
-                <Text style={{ fontSize: 13, color: '#4B5563', flex: 1, lineHeight: 18 }}>
-                  <Text style={{ fontWeight: '700', color: '#14161B' }}>No Warranty: </Text>
+                <FontAwesome6 name="circle-xmark" size={14} color="#C74646" style={{ marginTop: 2 }} />
+                <Text style={{ fontSize: 13, color: '#777C76', flex: 1, lineHeight: 18 }}>
+                  <Text style={{ fontWeight: '700', color: '#262B28' }}>No Warranty: </Text>
                   No warranty is provided on the furniture products.
                 </Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-                <FontAwesome6 name="clock" size={14} color="#14161B" style={{ marginTop: 2 }} />
-                <Text style={{ fontSize: 13, color: '#4B5563', flex: 1, lineHeight: 18 }}>
-                  <Text style={{ fontWeight: '700', color: '#14161B' }}>6 Months Service Support: </Text>
+                <FontAwesome6 name="clock" size={14} color="#262B28" style={{ marginTop: 2 }} />
+                <Text style={{ fontSize: 13, color: '#777C76', flex: 1, lineHeight: 18 }}>
+                  <Text style={{ fontWeight: '700', color: '#262B28' }}>6 Months Service Support: </Text>
                   Six months of service support is provided within Rajkot.
                 </Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-                <FontAwesome6 name="location-dot" size={14} color="#811812" style={{ marginTop: 2 }} />
-                <Text style={{ fontSize: 13, color: '#4B5563', flex: 1, lineHeight: 18 }}>
-                  <Text style={{ fontWeight: '700', color: '#14161B' }}>Chargeable After 6 Months: </Text>
+                <FontAwesome6 name="location-dot" size={14} color="#244A3D" style={{ marginTop: 2 }} />
+                <Text style={{ fontSize: 13, color: '#777C76', flex: 1, lineHeight: 18 }}>
+                  <Text style={{ fontWeight: '700', color: '#262B28' }}>Chargeable After 6 Months: </Text>
                   After the included six-month service period, all service requests are chargeable. Service support is strictly limited to Rajkot.
                 </Text>
               </View>
@@ -443,7 +443,7 @@ export default function ProductScreen() {
               <View style={{ flex: 1, marginRight: 10 }}>
                 <Text style={styles.sectionTitle}>Customer Reviews</Text>
                 <Text style={styles.reviewsSub}>
-                  {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'} from connoisseurs
+                  {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'} from verified clients
                 </Text>
               </View>
               <OutlineButton
@@ -456,7 +456,7 @@ export default function ProductScreen() {
             </View>
 
             {loadingReviews ? (
-              <ActivityIndicator color="#811812" style={{ marginVertical: 10 }} />
+              <ActivityIndicator color="#244A3D" style={{ marginVertical: 10 }} />
             ) : reviews.length === 0 ? (
               <View style={styles.noReviewsBox}>
                 <Text style={styles.noReviewsText}>
@@ -475,7 +475,7 @@ export default function ProductScreen() {
                             key={s}
                             name={s <= r.rating ? 'star' : 'star-o'}
                             size={11}
-                            color="#811812"
+                            color="#B58A5A"
                           />
                         ))}
                       </View>
@@ -494,11 +494,11 @@ export default function ProductScreen() {
       <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         <View style={styles.quantityContainer}>
           <TouchableOpacity style={styles.quantityBtn} onPress={handleDecrease}>
-            <FontAwesome6 name="minus" size={13} color="#14161B" />
+            <FontAwesome6 name="minus" size={13} color="#262B28" />
           </TouchableOpacity>
           <Text style={styles.quantityText}>{quantity}</Text>
           <TouchableOpacity style={styles.quantityBtn} onPress={handleIncrease}>
-            <FontAwesome6 name="plus" size={13} color="#14161B" />
+            <FontAwesome6 name="plus" size={13} color="#262B28" />
           </TouchableOpacity>
         </View>
 
@@ -528,7 +528,7 @@ export default function ProductScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Write a Review</Text>
               <TouchableOpacity onPress={() => setReviewModalVisible(false)}>
-                <FontAwesome6 name="xmark" size={18} color="#14161B" />
+                <FontAwesome6 name="xmark" size={18} color="#262B28" />
               </TouchableOpacity>
             </View>
 
@@ -539,7 +539,7 @@ export default function ProductScreen() {
                   <FontAwesome
                     name={s <= reviewRating ? 'star' : 'star-o'}
                     size={26}
-                    color="#811812"
+                    color="#B58A5A"
                   />
                 </TouchableOpacity>
               ))}
@@ -551,7 +551,7 @@ export default function ProductScreen() {
               multiline
               numberOfLines={4}
               placeholder="Describe the wood finish, joinery, and aesthetics..."
-              placeholderTextColor="#A0A6B2"
+              placeholderTextColor="#777C76"
               value={reviewComment}
               onChangeText={setReviewComment}
             />
@@ -574,7 +574,7 @@ export default function ProductScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#F7F5F0',
   },
   center: {
     flex: 1,
@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
   },
   backHomeBtn: {
     marginTop: 14,
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 8,
@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
     width: width,
     height: width * 1.05,
     position: 'relative',
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#FFFFFF',
   },
   image: {
     width: '100%',
@@ -619,13 +619,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 3,
+    borderWidth: 1,
+    borderColor: '#E5E1D8',
   },
   galleryThumbnailsSection: {
     backgroundColor: '#FFFFFF',
     paddingTop: 10,
     paddingBottom: 22,
     borderBottomWidth: 1,
-    borderBottomColor: '#E6E1D8',
+    borderBottomColor: '#E5E1D8',
   },
   thumbnailContainer: {
     paddingHorizontal: 16,
@@ -637,24 +639,24 @@ const styles = StyleSheet.create({
     height: 62,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: '#E6E1D8',
-    backgroundColor: '#F8F6F2',
+    borderColor: '#E5E1D8',
+    backgroundColor: '#F7F5F0',
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
   },
   thumbnailWrapActive: {
-    borderColor: '#811812',
+    borderColor: '#244A3D',
     backgroundColor: '#FFFFFF',
   },
   thumbnailImg: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   infoContainer: {
     padding: 20,
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
   },
@@ -667,7 +669,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
     flex: 1,
     marginRight: 10,
     lineHeight: 26,
@@ -675,7 +677,7 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#811812',
+    color: '#244A3D',
   },
   metaRow: {
     flexDirection: 'row',
@@ -686,21 +688,21 @@ const styles = StyleSheet.create({
   metaBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FDF2F1',
+    backgroundColor: '#EBF2EE',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 6,
   },
   metaText: {
-    color: '#811812',
+    color: '#244A3D',
     fontWeight: '700',
     fontSize: 11,
   },
   pickupBox: {
     flexDirection: 'row',
-    backgroundColor: '#FDF2F1',
+    backgroundColor: '#EBF2EE',
     borderWidth: 1.5,
-    borderColor: '#811812',
+    borderColor: '#244A3D',
     borderRadius: 10,
     padding: 12,
     marginBottom: 14,
@@ -710,18 +712,18 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 6,
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     justifyContent: 'center',
     alignItems: 'center',
   },
   pickupTitle: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#811812',
+    color: '#244A3D',
   },
   pickupSubtitle: {
     fontSize: 11,
-    color: '#4B5563',
+    color: '#777C76',
     marginTop: 2,
     lineHeight: 16,
   },
@@ -745,24 +747,24 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
     marginBottom: 8,
   },
   specBox: {
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F7F5F0',
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     borderRadius: 8,
     padding: 12,
   },
   specText: {
     fontSize: 13,
-    color: '#14161B',
+    color: '#262B28',
     fontWeight: '600',
   },
   descriptionText: {
     fontSize: 13,
-    color: '#4B5563',
+    color: '#777C76',
     lineHeight: 20,
   },
   reviewsHeaderRow: {
@@ -773,7 +775,7 @@ const styles = StyleSheet.create({
   },
   reviewsSub: {
     fontSize: 11,
-    color: '#8E95A2',
+    color: '#777C76',
     marginTop: 1,
   },
   writeReviewBtn: {
@@ -783,36 +785,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
-    backgroundColor: '#FDF2F1',
+    backgroundColor: '#EBF2EE',
     borderWidth: 1,
-    borderColor: '#811812',
+    borderColor: '#244A3D',
   },
   writeReviewText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#811812',
+    color: '#244A3D',
   },
   noReviewsBox: {
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F7F5F0',
     padding: 14,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     alignItems: 'center',
   },
   noReviewsText: {
     fontSize: 12,
-    color: '#8E95A2',
+    color: '#777C76',
   },
   reviewsList: {
     gap: 10,
   },
   reviewCard: {
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F7F5F0',
     borderRadius: 8,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
   },
   reviewHeader: {
     flexDirection: 'row',
@@ -823,7 +825,7 @@ const styles = StyleSheet.create({
   reviewerName: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
   },
   starsRow: {
     flexDirection: 'row',
@@ -832,12 +834,12 @@ const styles = StyleSheet.create({
   reviewTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     marginBottom: 2,
   },
   reviewComment: {
     fontSize: 12,
-    color: '#4B5563',
+    color: '#777C76',
     lineHeight: 17,
   },
   bottomBar: {
@@ -847,7 +849,7 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#E6E1D8',
+    borderTopColor: '#E5E1D8',
     paddingHorizontal: 16,
     paddingVertical: 12,
     flexDirection: 'row',
@@ -858,9 +860,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#D4CFC7',
+    borderColor: '#E5E1D8',
     borderRadius: 8,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: '#F7F5F0',
   },
   quantityBtn: {
     width: 32,
@@ -871,7 +873,7 @@ const styles = StyleSheet.create({
   quantityText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     paddingHorizontal: 8,
   },
   whatsappFab: {
@@ -885,7 +887,7 @@ const styles = StyleSheet.create({
   addToCartBtn: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     height: 44,
     borderRadius: 8,
     alignItems: 'center',
@@ -906,6 +908,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     padding: 20,
+    borderWidth: 1,
+    borderColor: '#E5E1D8',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -916,11 +920,11 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#262B28',
   },
   ratingPrompt: {
     fontSize: 12,
-    color: '#717680',
+    color: '#777C76',
     marginBottom: 6,
   },
   starSelectRow: {
@@ -932,24 +936,24 @@ const styles = StyleSheet.create({
   modalLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
     marginBottom: 6,
     textTransform: 'uppercase',
   },
   modalTextArea: {
     borderWidth: 1,
-    borderColor: '#D4CFC7',
+    borderColor: '#E5E1D8',
     borderRadius: 8,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F7F5F0',
     padding: 10,
     fontSize: 13,
-    color: '#14161B',
+    color: '#262B28',
     textAlignVertical: 'top',
     height: 90,
     marginBottom: 14,
   },
   submitReviewBtn: {
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',
@@ -961,7 +965,7 @@ const styles = StyleSheet.create({
   },
   originalPriceText: {
     fontSize: 12,
-    color: '#8E95A2',
+    color: '#777C76',
     textDecorationLine: 'line-through',
     marginTop: 1,
   },
@@ -970,7 +974,7 @@ const styles = StyleSheet.create({
   },
   variantsLabel: {
     fontSize: 12,
-    color: '#717680',
+    color: '#777C76',
     marginBottom: 8,
     fontWeight: '600',
   },
@@ -982,33 +986,33 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 12,
     borderRadius: 8,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F7F5F0',
     borderWidth: 1.5,
-    borderColor: '#E6E1D8',
+    borderColor: '#E5E1D8',
     alignItems: 'center',
     minWidth: 80,
   },
   variantChipActive: {
-    backgroundColor: '#FDF2F1',
-    borderColor: '#811812',
+    backgroundColor: '#EBF2EE',
+    borderColor: '#244A3D',
   },
   variantChipTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#14161B',
+    color: '#262B28',
   },
   variantChipTitleActive: {
-    color: '#811812',
+    color: '#244A3D',
     fontWeight: '800',
   },
   variantChipPrice: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#717680',
+    color: '#777C76',
     marginTop: 2,
   },
   variantChipPriceActive: {
-    color: '#811812',
+    color: '#244A3D',
     fontWeight: '700',
   },
 });

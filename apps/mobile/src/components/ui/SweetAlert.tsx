@@ -194,30 +194,30 @@ export const SweetAlertProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       case 'success':
         return {
           icon: 'check',
-          color: '#1E6B37',
-          borderColor: '#1E6B37',
+          color: '#2E7D5B',
+          borderColor: '#2E7D5B',
           bgColor: '#EDF7EE',
         };
       case 'error':
         return {
           icon: 'xmark',
-          color: '#811812',
-          borderColor: '#811812',
-          bgColor: '#FDF2F1',
+          color: '#C74646',
+          borderColor: '#C74646',
+          bgColor: '#FDF2F2',
         };
       case 'warning':
         return {
           icon: 'triangle-exclamation',
-          color: '#B54708',
-          borderColor: '#B54708',
-          bgColor: '#FFFAEB',
+          color: '#B58A5A',
+          borderColor: '#B58A5A',
+          bgColor: '#FDF9F2',
         };
       case 'confirm':
         return {
           icon: 'circle-question',
-          color: '#811812',
-          borderColor: '#811812',
-          bgColor: '#FDF2F1',
+          color: '#244A3D',
+          borderColor: '#244A3D',
+          bgColor: 'rgba(36, 74, 61, 0.08)',
         };
       case 'info':
       default:
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#D4CFC7',
+    borderColor: '#E5E1D8',
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
@@ -392,18 +392,18 @@ const styles = StyleSheet.create({
   cancelBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#4B5563',
+    color: '#777C76',
   },
   confirmBtn: {
     flex: 1,
-    backgroundColor: '#811812',
+    backgroundColor: '#244A3D',
     borderWidth: 1.5,
-    borderColor: '#811812',
+    borderColor: '#244A3D',
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#811812',
+    shadowColor: '#244A3D',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
