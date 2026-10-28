@@ -238,7 +238,7 @@ export default function DownloadAppPage() {
                     </button>
 
                     <a
-                      href="https://expo.dev/artifacts/eas/Egdmv35BKEkw6oEY0d_WOcrqELW0FT8avq2OzbJeTuA.apk"
+                      href="https://expo.dev/artifacts/eas/77N1FB1nvJ7Kh3xRqDvNYbkw-xzXiE0VzKtxDX5QhI0.apk"
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{
