@@ -221,36 +221,106 @@ export default async function HomePage() {
                     href={`/products?category=${cat.slug}`}
                     className="category-card"
                     style={{
-                      position: 'relative',
-                      height: '320px',
-                      borderRadius: '12px',
-                      overflow: 'hidden',
                       display: 'flex',
                       flexDirection: 'column',
-                      justifyContent: 'flex-end',
-                      padding: '24px',
-                      color: '#FFFFFF',
-                      backgroundImage: `linear-gradient(to top, rgba(20, 22, 27, 0.92) 0%, rgba(20, 22, 27, 0.3) 60%, rgba(0,0,0,0) 100%), url('${catImg}')`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      boxShadow: '0 4px 18px rgba(20, 22, 27, 0.08)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      transition: 'transform 0.3s ease',
+                      borderRadius: '14px',
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #E8E2D9',
+                      overflow: 'hidden',
+                      textDecoration: 'none',
+                      transition: 'all 0.3s ease',
+                      boxShadow: '0 2px 10px rgba(0, 0, 0, 0.04)',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                      <span style={{ backgroundColor: '#811812', color: '#FFFFFF', fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px' }}>
+                    {/* Clean Image Container without Dark Overlay */}
+                    <div
+                      style={{
+                        position: 'relative',
+                        width: '100%',
+                        height: '220px',
+                        backgroundColor: '#F8F5EF',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <img
+                        src={catImg}
+                        alt={cat.name}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'contain',
+                          padding: '12px',
+                          transition: 'transform 0.4s ease',
+                        }}
+                      />
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: '12px',
+                          right: '12px',
+                          backgroundColor: '#173F35',
+                          color: '#FFFFFF',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          padding: '4px 10px',
+                          borderRadius: '20px',
+                          boxShadow: '0 2px 6px rgba(0,0,0,0.12)',
+                        }}
+                      >
                         {cat.productCount} Pieces
                       </span>
                     </div>
-                    <h3 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '6px', textTransform: 'capitalize' }}>{cat.name}</h3>
-                    <p style={{ fontSize: '13px', color: '#E8E2D9', marginBottom: '14px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {cat.description}
-                    </p>
-                    <span style={{ fontSize: '12px', fontWeight: 700, textTransform: 'capitalize', color: '#E8A09B', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>Explore Collection</span>
-                      <i className="fa-solid fa-arrow-right" style={{ fontSize: '10px' }}></i>
-                    </span>
+
+                    {/* Content Section OUTSIDE Image Container */}
+                    <div
+                      style={{
+                        padding: '18px 20px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        flex: 1,
+                      }}
+                    >
+                      <h3
+                        style={{
+                          fontSize: '18px',
+                          fontWeight: 700,
+                          color: '#1D2026',
+                          marginBottom: '6px',
+                          textTransform: 'capitalize',
+                        }}
+                      >
+                        {cat.name}
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: '13px',
+                          color: '#6B7280',
+                          lineHeight: 1.5,
+                          marginBottom: '14px',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          flex: 1,
+                        }}
+                      >
+                        {cat.description || 'Exclusive solid wood heirloom collection.'}
+                      </p>
+                      <div
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 700,
+                          color: '#811812',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          marginTop: 'auto',
+                        }}
+                      >
+                        <span>Explore Collection</span>
+                        <i className="fa-solid fa-arrow-right" style={{ fontSize: '11px' }}></i>
+                      </div>
+                    </div>
                   </Link>
                 );
               })}

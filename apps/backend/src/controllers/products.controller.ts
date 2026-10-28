@@ -51,9 +51,13 @@ export const listProducts = async (req: Request, res: Response): Promise<void> =
   if (isNewArrival === 'true') where.isNewArrival = true;
 
   let orderBy: any = { createdAt: 'desc' };
-  if (sort === 'price_asc') orderBy = { basePrice: 'asc' };
-  if (sort === 'price_desc') orderBy = { basePrice: 'desc' };
-  if (sort === 'title') orderBy = { title: 'asc' };
+  const isPriceAsc = sort === 'price_asc' || sort === 'asc' || sort === 'price_low_high';
+  const isPriceDesc = sort === 'price_desc' || sort === 'desc' || sort === 'price_high_low';
+  const isTitleAsc = sort === 'title' || sort === 'name_asc';
+
+  if (isPriceAsc) orderBy = { basePrice: 'asc' };
+  if (isPriceDesc) orderBy = { basePrice: 'desc' };
+  if (isTitleAsc) orderBy = { title: 'asc' };
 
   const isAll = limit === 'all' || limit === '-1';
   const pageNum = parseInt(String(page), 10) || 1;
@@ -121,6 +125,36 @@ export const listProducts = async (req: Request, res: Response): Promise<void> =
       variants,
     };
   });
+
+  if (isPriceAsc) {
+    formatted.sort((a, b) => {
+      const getPrice = (p: any) => {
+        if (p.salePrice && p.salePrice > 0) return p.salePrice;
+        if (p.variants && p.variants.length > 0) {
+          const vPrices = p.variants.map((v: any) => v.salePrice || v.price).filter((n: number) => !isNaN(n) && n > 0);
+          if (vPrices.length > 0) return Math.min(...vPrices);
+        }
+        return p.basePrice || Number.MAX_SAFE_INTEGER;
+      };
+      const diff = getPrice(a) - getPrice(b);
+      if (diff !== 0) return diff;
+      return (a.title || '').localeCompare(b.title || '');
+    });
+  } else if (isPriceDesc) {
+    formatted.sort((a, b) => {
+      const getPrice = (p: any) => {
+        if (p.salePrice && p.salePrice > 0) return p.salePrice;
+        if (p.variants && p.variants.length > 0) {
+          const vPrices = p.variants.map((v: any) => v.salePrice || v.price).filter((n: number) => !isNaN(n) && n > 0);
+          if (vPrices.length > 0) return Math.max(...vPrices);
+        }
+        return p.basePrice || 0;
+      };
+      const diff = getPrice(b) - getPrice(a);
+      if (diff !== 0) return diff;
+      return (a.title || '').localeCompare(b.title || '');
+    });
+  }
 
   res.json({
     success: true,

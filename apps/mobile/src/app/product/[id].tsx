@@ -112,15 +112,17 @@ export default function ProductScreen() {
   const contextProduct: any = allProducts.find((p: any) => p.id === id);
   const product: any = liveProduct || contextProduct;
 
-  // Extract, normalize, and deduplicate all gallery images
-  const rawImages =
-    liveProduct?.images && Array.isArray(liveProduct.images) && liveProduct.images.length > 0
-      ? liveProduct.images
-      : contextProduct?.images && Array.isArray(contextProduct.images) && contextProduct.images.length > 0
-      ? contextProduct.images
-      : product?.image
-      ? [product.image]
-      : [];
+  // Extract, normalize, and deduplicate all gallery images (including variant-specific photography)
+  const variantImages = Array.isArray(product?.variants)
+    ? product.variants.map((v: any) => v.imageUrl).filter((url: any) => typeof url === 'string' && url.trim().length > 0)
+    : [];
+
+  const rawImages = [
+    ...(liveProduct?.images && Array.isArray(liveProduct.images) ? liveProduct.images : []),
+    ...(contextProduct?.images && Array.isArray(contextProduct.images) ? contextProduct.images : []),
+    ...(product?.image ? [product.image] : []),
+    ...variantImages,
+  ];
 
   const galleryImages: string[] = Array.from(
     new Set(
@@ -216,8 +218,23 @@ export default function ProductScreen() {
     );
   };
 
+  const handleSelectVariant = (v: any) => {
+    setSelectedVariant(v);
+    if (v.imageUrl) {
+      const normalizedVImg = normalizeImageUrl(v.imageUrl);
+      const imgIdx = galleryImages.findIndex((img) => img === normalizedVImg);
+      if (imgIdx !== -1) {
+        setActiveImageIndex(imgIdx);
+      }
+    }
+  };
+
   const handleWhatsAppEnquiry = () => {
-    const text = `Namaste Home Decor Furniture (Rajkot), I am interested in inquiring about this product:\n\n*Product:* ${product.title}\n*Price:* ${product.price}\n*Material:* ${product.material}\n\nPlease confirm availability for store pickup at your Rajkot workshop.`;
+    const activePriceStr = formatCurrency(currentNumericPrice);
+    const variantLine = selectedVariant
+      ? `\n*Selected Variation:* ${selectedVariant.title}${selectedVariant.size ? ` (${selectedVariant.size})` : ''}${selectedVariant.finish ? ` | Finish: ${selectedVariant.finish}` : ''}`
+      : '';
+    const text = `Namaste Home Decor Furniture (Rajkot), I am interested in inquiring about this product:\n\n*Product:* ${product.title}${variantLine}\n*Price:* ${activePriceStr}\n*Material:* ${product.material}\n\nPlease confirm availability for store pickup at your Rajkot workshop.`;
     Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent(text)}`);
   };
 
@@ -406,51 +423,113 @@ export default function ProductScreen() {
             </View>
           </View>
 
-          {/* Variant Selection Chips */}
-          {product.variants && product.variants.length > 1 && (
+          {/* Redesigned Luxury Product Variation Section */}
+          {product.variants && product.variants.length > 0 && (
             <View style={styles.variantsSection}>
-              <Text style={styles.variantsLabel}>
-                Configuration / Dimension:{' '}
-                <Text style={{ color: '#173F35', fontWeight: '800' }}>
-                  {selectedVariant?.title || 'Standard'}
-                </Text>
-              </Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.variantsRow}
-              >
+              <View style={styles.variantsHeaderRow}>
+                <View style={styles.variantsHeaderLeft}>
+                  <View style={styles.variantsIconWrap}>
+                    <FontAwesome6 name="sliders" size={12} color="#C49A57" />
+                  </View>
+                  <Text style={styles.variantsSectionTitle}>Select Variation & Size</Text>
+                </View>
+                {selectedVariant && (
+                  <View style={styles.variantSelectedPill}>
+                    <Text style={styles.variantSelectedPillText} numberOfLines={1}>
+                      {selectedVariant.title}
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              <View style={styles.variantsList}>
                 {product.variants.map((v: any) => {
                   const isSelected = selectedVariant?.id === v.id;
                   const vPrice = v.salePrice || v.price;
+                  const isOutOfStock = v.stockQuantity !== undefined && v.stockQuantity !== null && v.stockQuantity <= 0;
+                  const basePrice = baseVariant ? (baseVariant.salePrice || baseVariant.price || product.basePrice) : product.basePrice;
+                  const priceDiff = vPrice && basePrice ? vPrice - basePrice : 0;
+
                   return (
                     <TouchableOpacity
                       key={v.id}
-                      style={[styles.variantChip, isSelected && styles.variantChipActive]}
-                      onPress={() => setSelectedVariant(v)}
+                      style={[
+                        styles.variantCard,
+                        isSelected && styles.variantCardActive,
+                        isOutOfStock && styles.variantCardDisabled,
+                      ]}
+                      onPress={() => !isOutOfStock && handleSelectVariant(v)}
+                      activeOpacity={isOutOfStock ? 1 : 0.85}
+                      disabled={isOutOfStock}
                     >
-                      <Text
-                        style={[
-                          styles.variantChipTitle,
-                          isSelected && styles.variantChipTitleActive,
-                        ]}
-                      >
-                        {v.title}
-                      </Text>
-                      {vPrice ? (
-                        <Text
-                          style={[
-                            styles.variantChipPrice,
-                            isSelected && styles.variantChipPriceActive,
-                          ]}
-                        >
-                          {formatCurrency(vPrice)}
-                        </Text>
-                      ) : null}
+                      {/* Left: Custom Luxury Radio Indicator */}
+                      <View style={[styles.variantRadioCircle, isSelected && styles.variantRadioCircleActive]}>
+                        {isSelected && <FontAwesome6 name="check" size={10} color="#FFFFFF" />}
+                      </View>
+
+                      {/* Middle: Title, Specification Badges, Stock Indicator */}
+                      <View style={styles.variantDetailsCol}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                          <Text style={[styles.variantCardTitle, isSelected && styles.variantCardTitleActive]}>
+                            {v.title}
+                          </Text>
+                          {isSelected && (
+                            <View style={styles.variantActiveBadge}>
+                              <Text style={styles.variantActiveBadgeText}>Selected</Text>
+                            </View>
+                          )}
+                        </View>
+
+                        {/* Attribute Badges (Size, Finish, Color, Stock) */}
+                        <View style={styles.variantTagsRow}>
+                          {v.size ? (
+                            <View style={styles.variantSpecTag}>
+                              <FontAwesome6 name="ruler-combined" size={9} color="#173F35" />
+                              <Text style={styles.variantSpecTagText}>{v.size}</Text>
+                            </View>
+                          ) : null}
+                          {v.finish ? (
+                            <View style={styles.variantSpecTag}>
+                              <FontAwesome6 name="paint-roller" size={9} color="#173F35" />
+                              <Text style={styles.variantSpecTagText}>{v.finish}</Text>
+                            </View>
+                          ) : null}
+                          {v.color ? (
+                            <View style={styles.variantSpecTag}>
+                              <FontAwesome6 name="palette" size={9} color="#173F35" />
+                              <Text style={styles.variantSpecTagText}>{v.color}</Text>
+                            </View>
+                          ) : null}
+
+                          {/* Availability status */}
+                          {isOutOfStock ? (
+                            <View style={[styles.variantSpecTag, styles.variantTagOutOfStock]}>
+                              <Text style={styles.variantTagOutOfStockText}>Out of Stock</Text>
+                            </View>
+                          ) : (
+                            <View style={[styles.variantSpecTag, styles.variantTagInStock]}>
+                              <FontAwesome6 name="circle-check" size={9} color="#173F35" />
+                              <Text style={styles.variantTagInStockText}>In Stock (Workshop)</Text>
+                            </View>
+                          )}
+                        </View>
+                      </View>
+
+                      {/* Right: Price & Upgrade Difference */}
+                      <View style={styles.variantPriceCol}>
+                        {vPrice ? (
+                          <Text style={[styles.variantPriceText, isSelected && styles.variantPriceTextActive]}>
+                            {formatCurrency(vPrice)}
+                          </Text>
+                        ) : null}
+                        {priceDiff > 0 ? (
+                          <Text style={styles.variantDiffBadge}>+{formatCurrency(priceDiff)}</Text>
+                        ) : null}
+                      </View>
                     </TouchableOpacity>
                   );
                 })}
-              </ScrollView>
+              </View>
             </View>
           )}
 
@@ -1237,50 +1316,174 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   variantsSection: {
-    marginBottom: 14,
+    marginBottom: 20,
+    marginTop: 4,
   },
-  variantsLabel: {
-    fontSize: 12,
-    color: '#74776F',
-    marginBottom: 8,
-    fontWeight: '600',
+  variantsHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
   },
-  variantsRow: {
+  variantsHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
-    paddingVertical: 2,
   },
-  variantChip: {
-    paddingVertical: 7,
-    paddingHorizontal: 12,
-    borderRadius: 8,
+  variantsIconWrap: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     backgroundColor: '#F8F5EF',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#E7E0D5',
     alignItems: 'center',
-    minWidth: 80,
+    justifyContent: 'center',
   },
-  variantChipActive: {
+  variantsSectionTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#252923',
+  },
+  variantSelectedPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 14,
     backgroundColor: '#EBF2EE',
+    borderWidth: 1,
     borderColor: '#173F35',
+    maxWidth: 160,
   },
-  variantChipTitle: {
-    fontSize: 12,
+  variantSelectedPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#173F35',
+  },
+  variantsList: {
+    gap: 10,
+  },
+  variantCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#E7E0D5',
+    elevation: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+  },
+  variantCardActive: {
+    backgroundColor: '#F8F5EF',
+    borderColor: '#173F35',
+    borderWidth: 2,
+    shadowColor: '#173F35',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  variantCardDisabled: {
+    opacity: 0.55,
+    backgroundColor: '#F3EFEA',
+  },
+  variantRadioCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    borderColor: '#B8AFA2',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  variantRadioCircleActive: {
+    borderColor: '#173F35',
+    backgroundColor: '#173F35',
+  },
+  variantDetailsCol: {
+    flex: 1,
+    marginRight: 10,
+  },
+  variantCardTitle: {
+    fontSize: 13,
     fontWeight: '700',
     color: '#252923',
   },
-  variantChipTitleActive: {
+  variantCardTitleActive: {
     color: '#173F35',
     fontWeight: '800',
   },
-  variantChipPrice: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#74776F',
-    marginTop: 2,
+  variantActiveBadge: {
+    backgroundColor: '#C49A57',
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 4,
   },
-  variantChipPriceActive: {
-    color: '#173F35',
+  variantActiveBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+  },
+  variantTagsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 6,
+  },
+  variantSpecTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#EBF2EE',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  variantSpecTagText: {
+    fontSize: 10,
     fontWeight: '700',
+    color: '#173F35',
+  },
+  variantTagOutOfStock: {
+    backgroundColor: '#FCEBEA',
+  },
+  variantTagOutOfStockText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#C53030',
+  },
+  variantTagInStock: {
+    backgroundColor: '#EBF2EE',
+  },
+  variantTagInStockText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#173F35',
+  },
+  variantPriceCol: {
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  variantPriceText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#252923',
+  },
+  variantPriceTextActive: {
+    color: '#173F35',
+    fontWeight: '900',
+  },
+  variantDiffBadge: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#C49A57',
+    marginTop: 2,
   },
   modalZoomOverlay: {
     flex: 1,

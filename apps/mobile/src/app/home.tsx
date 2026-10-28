@@ -21,6 +21,7 @@ import BannerCarousel from '@/components/BannerCarousel';
 import { PrimaryButton, SecondaryButton, WhatsAppButton } from '@/components/ui/Button';
 import { normalizeImageUrl } from '@/services/api';
 import { sweetAlert } from '@/components/ui/SweetAlert';
+import { parsePrice } from '@/services/pricing';
 
 const { width } = Dimensions.get('window');
 
@@ -201,11 +202,52 @@ const ProductFeedCard = React.memo(
   }
 );
 
+// Robust effective price extractor for numeric sorting
+export function getProductEffectivePrice(product: any): number {
+  if (!product) return Number.MAX_SAFE_INTEGER;
+
+  if (Array.isArray(product.variants) && product.variants.length > 0) {
+    const validVariantPrices = product.variants
+      .map((v: any) => {
+        const vp = v.salePrice && v.salePrice > 0 ? v.salePrice : v.price;
+        return typeof vp === 'number' ? vp : parsePrice(vp);
+      })
+      .filter((p: number) => !isNaN(p) && p > 0);
+
+    if (validVariantPrices.length > 0) {
+      return Math.min(...validVariantPrices);
+    }
+  }
+
+  if (product.salePrice !== undefined && product.salePrice !== null) {
+    const sp = typeof product.salePrice === 'number' ? product.salePrice : parsePrice(product.salePrice);
+    if (!isNaN(sp) && sp > 0) return sp;
+  }
+
+  if (product.numericPrice !== undefined && product.numericPrice !== null) {
+    const np = typeof product.numericPrice === 'number' ? product.numericPrice : parsePrice(product.numericPrice);
+    if (!isNaN(np) && np > 0) return np;
+  }
+
+  if (product.basePrice !== undefined && product.basePrice !== null) {
+    const bp = typeof product.basePrice === 'number' ? product.basePrice : parsePrice(product.basePrice);
+    if (!isNaN(bp) && bp > 0) return bp;
+  }
+
+  if (product.price) {
+    const parsed = parsePrice(product.price);
+    if (!isNaN(parsed) && parsed > 0) return parsed;
+  }
+
+  return Number.MAX_SAFE_INTEGER;
+}
+
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [feedLimit, setFeedLimit] = useState<number>(20);
+  const [sortMode, setSortMode] = useState<'default' | 'price_asc' | 'price_desc' | 'name_asc'>('default');
 
   const {
     cartCount,
@@ -224,7 +266,11 @@ export default function HomeScreen() {
       c.productCount !== 0 &&
       c.title !== 'Custom Furniture' &&
       c.id !== 'custom-furniture' &&
-      c.slug !== 'custom-furniture'
+      c.slug !== 'custom-furniture' &&
+      !c.title?.toLowerCase().includes('solid work') &&
+      !c.title?.toLowerCase().includes('artisan work') &&
+      c.slug !== 'solid-work' &&
+      c.slug !== 'artisan-work'
   );
 
   const selectedCatObj: any = displayCategories.find(
@@ -245,13 +291,40 @@ export default function HomeScreen() {
     });
   }, [selectedCategory, displayProducts, selectedCatObj]);
 
+  // Stable numeric sorting for price ascending, price descending, and alphabetical
+  const sortedFilteredProducts = useMemo(() => {
+    const list = [...activeFilteredProducts];
+    if (sortMode === 'price_asc') {
+      return list.sort((a, b) => {
+        const pA = getProductEffectivePrice(a);
+        const pB = getProductEffectivePrice(b);
+        if (pA !== pB) return pA - pB;
+        return (a.title || '').localeCompare(b.title || '');
+      });
+    }
+    if (sortMode === 'price_desc') {
+      return list.sort((a, b) => {
+        const pA = getProductEffectivePrice(a);
+        const pB = getProductEffectivePrice(b);
+        if (pA === Number.MAX_SAFE_INTEGER && pB !== Number.MAX_SAFE_INTEGER) return 1;
+        if (pB === Number.MAX_SAFE_INTEGER && pA !== Number.MAX_SAFE_INTEGER) return -1;
+        if (pA !== pB) return pB - pA;
+        return (a.title || '').localeCompare(b.title || '');
+      });
+    }
+    if (sortMode === 'name_asc') {
+      return list.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+    }
+    return list;
+  }, [activeFilteredProducts, sortMode]);
+
   const visibleFilteredProducts = useMemo(() => {
-    return activeFilteredProducts.slice(0, feedLimit);
-  }, [activeFilteredProducts, feedLimit]);
+    return sortedFilteredProducts.slice(0, feedLimit);
+  }, [sortedFilteredProducts, feedLimit]);
 
   const visibleAllProducts = useMemo(() => {
-    return displayProducts.slice(0, feedLimit);
-  }, [displayProducts, feedLimit]);
+    return sortedFilteredProducts.slice(0, feedLimit);
+  }, [sortedFilteredProducts, feedLimit]);
 
   const isFilterActive = selectedCategory !== 'ALL';
 
@@ -294,13 +367,6 @@ export default function HomeScreen() {
     const sub = BackHandler.addEventListener('hardwareBackPress', onBackPress);
     return () => sub.remove();
   }, [isFilterActive, handleClearCategoryFilter]);
-
-  const galleryProduct = displayProducts.find(
-    (p: any) => p.id === '627eaf78-0294-4270-948f-ebffa0fc2665'
-  );
-  const galleryProductImage =
-    galleryProduct?.image || normalizeImageUrl('/uploads/catalog/hdf_ss_p26_img01.png');
-  const galleryProductPrice = galleryProduct?.price || '₹25,000';
 
   return (
     <View style={styles.container}>
@@ -416,6 +482,68 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
+        {/* Sorting Controls Bar */}
+        <View style={styles.sortBarWrapper}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.sortScrollContent}
+          >
+            <View style={styles.sortLabelWrap}>
+              <FontAwesome6 name="arrow-down-wide-short" size={11} color="#173F35" style={{ marginRight: 5 }} />
+              <Text style={styles.sortLabelText}>Sort:</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setSortMode('default')}
+              style={[styles.sortPill, sortMode === 'default' && styles.sortPillActive]}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.sortPillText, sortMode === 'default' && styles.sortPillTextActive]}>
+                Featured
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setSortMode('price_asc')}
+              style={[styles.sortPill, sortMode === 'price_asc' && styles.sortPillActive]}
+              activeOpacity={0.8}
+            >
+              <FontAwesome6
+                name="arrow-up"
+                size={10}
+                color={sortMode === 'price_asc' ? '#FFFFFF' : '#173F35'}
+                style={{ marginRight: 4 }}
+              />
+              <Text style={[styles.sortPillText, sortMode === 'price_asc' && styles.sortPillTextActive]}>
+                Price: Low to High
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setSortMode('price_desc')}
+              style={[styles.sortPill, sortMode === 'price_desc' && styles.sortPillActive]}
+              activeOpacity={0.8}
+            >
+              <FontAwesome6
+                name="arrow-down"
+                size={10}
+                color={sortMode === 'price_desc' ? '#FFFFFF' : '#173F35'}
+                style={{ marginRight: 4 }}
+              />
+              <Text style={[styles.sortPillText, sortMode === 'price_desc' && styles.sortPillTextActive]}>
+                Price: High to Low
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setSortMode('name_asc')}
+              style={[styles.sortPill, sortMode === 'name_asc' && styles.sortPillActive]}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.sortPillText, sortMode === 'name_asc' && styles.sortPillTextActive]}>
+                Name: A-Z
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+
         {/* Conditional View: Filtered Category Results vs Main Home Feed */}
         {isFilterActive ? (
           <View style={{ marginBottom: 20 }}>
@@ -423,7 +551,8 @@ export default function HomeScreen() {
             <View style={[styles.filterHeader, { marginHorizontal: 15 }]}>
               <View style={{ flex: 1, marginRight: 8 }}>
                 <Text style={styles.filterHeading}>
-                  Showing {activeFilteredProducts.length} {selectedCatObj?.title || 'Pieces'}
+                  Showing {sortedFilteredProducts.length} {selectedCatObj?.title || 'Pieces'}
+                  {sortMode === 'price_asc' ? ' (Price: Low to High)' : sortMode === 'price_desc' ? ' (Price: High to Low)' : ''}
                 </Text>
                 <Text style={{ fontSize: 11, color: '#74776F', marginTop: 2 }}>
                   Direct Store Workshop Pickup • Verified inventory
@@ -498,49 +627,7 @@ export default function HomeScreen() {
             {/* Dynamic CMS Banner Carousel */}
             <BannerCarousel banners={banners} categories={rawCategories} />
 
-            {/* Featured Multi-Image Gallery Piece Spotlight */}
-            <View style={styles.galleryShowcaseCard}>
-              <View style={styles.galleryShowcaseHeader}>
-                <View style={styles.galleryBadge}>
-                  <FontAwesome6 name="images" size={11} color="#FFFFFF" style={{ marginRight: 5 }} />
-                  <Text style={styles.galleryBadgeText}>6 GALLERY VIEWS AVAILABLE</Text>
-                </View>
-                <Text style={styles.galleryShowcaseTag}>SOLID WOOD ARTISAN WORK</Text>
-              </View>
-              <TouchableOpacity
-                activeOpacity={0.9}
-                onPress={() => router.push('/product/627eaf78-0294-4270-948f-ebffa0fc2665' as any)}
-              >
-                <Image
-                  source={{ uri: galleryProductImage }}
-                  style={styles.galleryShowcaseImage}
-                  resizeMode="contain"
-                />
-                <View style={styles.galleryShowcaseBody}>
-                  <Text style={styles.galleryProductTitle} numberOfLines={2}>
-                    {galleryProduct?.title || 'Damri Ornate Scrollwork Sofa Cum Bed with Bolsters'}
-                  </Text>
-                  <Text style={styles.galleryProductDesc} numberOfLines={2}>
-                    Heavy-gauge stainless steel & solid wood structure featuring multi-angle workshop gallery views and convertible bed mechanism.
-                  </Text>
-                  <View style={styles.galleryFooterRow}>
-                    <View>
-                      <Text style={{ fontSize: 10, color: '#74776F', textTransform: 'uppercase', fontWeight: '700' }}>Workshop Price</Text>
-                      <Text style={{ fontSize: 17, fontWeight: '800', color: '#173F35' }}>{galleryProductPrice}</Text>
-                    </View>
-                    <PrimaryButton
-                      title="View Gallery"
-                      size="sm"
-                      iconName="images"
-                      iconType="fa6"
-                      onPress={() => router.push('/product/627eaf78-0294-4270-948f-ebffa0fc2665' as any)}
-                    />
-                  </View>
-                </View>
-              </TouchableOpacity>
-            </View>
-
-            {/* Categories */}
+            {/* Categories / Collections without Overlays */}
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Explore Collections</Text>
             </View>
@@ -555,9 +642,8 @@ export default function HomeScreen() {
                 >
                   <View style={styles.categoryImageContainer}>
                     <Image source={{ uri: category.image }} style={styles.categoryImage} resizeMode="contain" />
-                    <View style={styles.categoryDarken} />
-                    <Text style={styles.categoryTitleInside} numberOfLines={2}>{category.title}</Text>
                   </View>
+                  <Text style={styles.categoryTitleOutside} numberOfLines={2}>{category.title}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -732,36 +818,33 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   categoryItem: {
-    width: 96,
-    marginHorizontal: 5,
+    width: 105,
+    marginHorizontal: 6,
+    alignItems: 'center',
   },
   categoryImageContainer: {
-    width: 96,
-    height: 115,
-    borderRadius: 8,
+    width: 105,
+    height: 95,
+    borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
+    borderWidth: 1.2,
     borderColor: '#E7E0D5',
+    padding: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   categoryImage: {
     width: '100%',
     height: '100%',
   },
-  categoryDarken: {
-    position: 'absolute',
-    inset: 0,
-    backgroundColor: 'rgba(23, 63, 53, 0.45)',
-  },
-  categoryTitleInside: {
-    position: 'absolute',
-    bottom: 8,
-    left: 6,
-    right: 6,
-    color: '#FFFFFF',
-    fontSize: 11,
+  categoryTitleOutside: {
+    marginTop: 6,
+    color: '#252923',
+    fontSize: 11.5,
     fontWeight: '700',
     textAlign: 'center',
+    lineHeight: 15,
   },
   popularScroll: {
     marginBottom: 28,
@@ -1035,6 +1118,51 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
   },
+  // Sort Bar Styles
+  sortBarWrapper: {
+    marginBottom: 14,
+    paddingHorizontal: 16,
+  },
+  sortScrollContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  sortLabelWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 2,
+  },
+  sortLabelText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#173F35',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  sortPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E7E0D5',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  sortPillActive: {
+    backgroundColor: '#173F35',
+    borderColor: '#173F35',
+  },
+  sortPillText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#252923',
+  },
+  sortPillTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
   // Filter Header
   filterHeader: {
     flexDirection: 'row',
@@ -1107,74 +1235,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  // Gallery Piece Spotlight
-  galleryShowcaseCard: {
-    marginHorizontal: 16,
-    marginBottom: 24,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#173F35',
-    overflow: 'hidden',
-    shadowColor: '#173F35',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  galleryShowcaseHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#173F35',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-  },
-  galleryBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  galleryBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  galleryShowcaseTag: {
-    color: '#C49A57',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  galleryShowcaseImage: {
-    width: '100%',
-    height: 185,
-    backgroundColor: '#F8F5EF',
-  },
-  galleryShowcaseBody: {
-    padding: 14,
-  },
-  galleryProductTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#252923',
-    marginBottom: 4,
-    lineHeight: 20,
-  },
-  galleryProductDesc: {
-    fontSize: 12,
-    color: '#74776F',
-    lineHeight: 17,
-    marginBottom: 12,
-  },
-  galleryFooterRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: '#E7E0D5',
-    paddingTop: 10,
   },
   loadMoreBtn: {
     flexDirection: 'row',

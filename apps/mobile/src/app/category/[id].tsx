@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   StyleSheet,
   View,
@@ -9,6 +9,7 @@ import {
   Dimensions,
   Alert,
   BackHandler,
+  ScrollView,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +18,7 @@ import { CATEGORIES, PRODUCTS } from '@/constants/data';
 import { useAppContext } from '@/context/AppContext';
 import { PrimaryButton } from '@/components/ui/Button';
 import { sweetAlert } from '@/components/ui/SweetAlert';
+import { getProductEffectivePrice } from '../home';
 
 const { width } = Dimensions.get('window');
 
@@ -24,6 +26,7 @@ export default function CategoryScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [sortMode, setSortMode] = useState<'default' | 'price_asc' | 'price_desc' | 'name_asc'>('default');
   const {
     addToCart,
     isFavorite,
@@ -56,12 +59,40 @@ export default function CategoryScreen() {
     CATEGORIES.find((c: any) => c.id === id);
 
   const allProducts = contextProducts && contextProducts.length > 0 ? contextProducts : PRODUCTS;
-  const categoryProducts = allProducts.filter(
-    (p: any) =>
-      p.categoryId === id ||
-      (category && p.categoryId === category.id) ||
-      (category?.title && p.category?.toLowerCase() === category.title.toLowerCase())
-  );
+  const rawCategoryProducts = useMemo(() => {
+    return allProducts.filter(
+      (p: any) =>
+        p.categoryId === id ||
+        (category && p.categoryId === category.id) ||
+        (category?.title && p.category?.toLowerCase() === category.title.toLowerCase())
+    );
+  }, [allProducts, id, category]);
+
+  const sortedCategoryProducts = useMemo(() => {
+    const list = [...rawCategoryProducts];
+    if (sortMode === 'price_asc') {
+      return list.sort((a, b) => {
+        const pA = getProductEffectivePrice(a);
+        const pB = getProductEffectivePrice(b);
+        if (pA !== pB) return pA - pB;
+        return (a.title || '').localeCompare(b.title || '');
+      });
+    }
+    if (sortMode === 'price_desc') {
+      return list.sort((a, b) => {
+        const pA = getProductEffectivePrice(a);
+        const pB = getProductEffectivePrice(b);
+        if (pA === Number.MAX_SAFE_INTEGER && pB !== Number.MAX_SAFE_INTEGER) return 1;
+        if (pB === Number.MAX_SAFE_INTEGER && pA !== Number.MAX_SAFE_INTEGER) return -1;
+        if (pA !== pB) return pB - pA;
+        return (a.title || '').localeCompare(b.title || '');
+      });
+    }
+    if (sortMode === 'name_asc') {
+      return list.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+    }
+    return list;
+  }, [rawCategoryProducts, sortMode]);
 
   const categoryTitle = category?.title || 'Collection';
 
@@ -131,8 +162,77 @@ export default function CategoryScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* Sort Options Bar */}
+      <View style={styles.sortBarWrapper}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.sortScrollContent}
+        >
+          <TouchableOpacity
+            style={[styles.sortPill, sortMode === 'default' && styles.sortPillActive]}
+            onPress={() => setSortMode('default')}
+            activeOpacity={0.7}
+          >
+            <FontAwesome6
+              name="arrow-down-short-wide"
+              size={11}
+              color={sortMode === 'default' ? '#FFFFFF' : '#74776F'}
+            />
+            <Text style={[styles.sortPillText, sortMode === 'default' && styles.sortPillTextActive]}>
+              Featured
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.sortPill, sortMode === 'price_asc' && styles.sortPillActive]}
+            onPress={() => setSortMode('price_asc')}
+            activeOpacity={0.7}
+          >
+            <FontAwesome6
+              name="arrow-up-1-9"
+              size={11}
+              color={sortMode === 'price_asc' ? '#FFFFFF' : '#74776F'}
+            />
+            <Text style={[styles.sortPillText, sortMode === 'price_asc' && styles.sortPillTextActive]}>
+              Price: Low to High
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.sortPill, sortMode === 'price_desc' && styles.sortPillActive]}
+            onPress={() => setSortMode('price_desc')}
+            activeOpacity={0.7}
+          >
+            <FontAwesome6
+              name="arrow-down-9-1"
+              size={11}
+              color={sortMode === 'price_desc' ? '#FFFFFF' : '#74776F'}
+            />
+            <Text style={[styles.sortPillText, sortMode === 'price_desc' && styles.sortPillTextActive]}>
+              Price: High to Low
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.sortPill, sortMode === 'name_asc' && styles.sortPillActive]}
+            onPress={() => setSortMode('name_asc')}
+            activeOpacity={0.7}
+          >
+            <FontAwesome6
+              name="arrow-down-a-z"
+              size={11}
+              color={sortMode === 'name_asc' ? '#FFFFFF' : '#74776F'}
+            />
+            <Text style={[styles.sortPillText, sortMode === 'name_asc' && styles.sortPillTextActive]}>
+              Name: A-Z
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </View>
+
       <FlatList
-        data={categoryProducts}
+        data={sortedCategoryProducts}
         keyExtractor={(item) => item.id}
         renderItem={renderProduct}
         numColumns={2}
@@ -312,5 +412,40 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 12,
+  },
+  sortBarWrapper: {
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E7E0D5',
+    paddingVertical: 10,
+  },
+  sortScrollContent: {
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    gap: 8,
+  },
+  sortPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: '#F8F5EF',
+    borderWidth: 1,
+    borderColor: '#E7E0D5',
+  },
+  sortPillActive: {
+    backgroundColor: '#173F35',
+    borderColor: '#173F35',
+  },
+  sortPillText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#555850',
+  },
+  sortPillTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '700',
   },
 });

@@ -163,9 +163,6 @@ export default function ExploreScreen() {
                     style={styles.categoryImg}
                     resizeMode="contain"
                   />
-                  <View style={styles.artisanBadge}>
-                    <Text style={styles.artisanBadgeText}>SOLID WOOD</Text>
-                  </View>
                 </View>
 
                 {/* Footer Bar */}
@@ -273,21 +270,6 @@ const styles = StyleSheet.create({
   categoryImg: {
     width: '100%',
     height: '100%',
-  },
-  artisanBadge: {
-    position: 'absolute',
-    top: 10,
-    left: 10,
-    backgroundColor: 'rgba(23, 63, 53, 0.85)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
-  },
-  artisanBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.8,
   },
   cardFooter: {
     flexDirection: 'row',
