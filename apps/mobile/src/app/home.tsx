@@ -117,7 +117,7 @@ export default function HomeScreen() {
           resizeMode="contain"
         />
         <View style={styles.ratingBadge}>
-          <FontAwesome name="star" size={11} color="#B58A5A" />
+          <FontAwesome name="star" size={11} color="#C49A57" />
           <Text style={styles.ratingText}>{product.rating}</Text>
         </View>
         <TouchableOpacity 
@@ -127,7 +127,7 @@ export default function HomeScreen() {
           <FontAwesome
             name={isFavorite(product.id) ? "heart" : "heart-o"}
             size={16}
-            color={isFavorite(product.id) ? "#244A3D" : "#777C76"}
+            color={isFavorite(product.id) ? "#173F35" : "#74776F"}
           />
         </TouchableOpacity>
       </View>
@@ -135,13 +135,13 @@ export default function HomeScreen() {
         <Text style={styles.productTitle} numberOfLines={1} ellipsizeMode="tail">{product.title}</Text>
         <Text style={styles.productMaterial} numberOfLines={1} ellipsizeMode="tail">{product.material || 'Solid Wood'}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6, gap: 4 }}>
-          <FontAwesome6 name="store" size={10} color="#244A3D" />
-          <Text style={{ fontSize: 10, color: '#244A3D', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
+          <FontAwesome6 name="store" size={10} color="#173F35" />
+          <Text style={{ fontSize: 10, color: '#173F35', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
             Store Pickup (Rajkot)
           </Text>
         </View>
         <View style={styles.productFooter}>
-          <Text style={[styles.productPrice, { color: '#244A3D', flexShrink: 0 }]}>{product.price}</Text>
+          <Text style={[styles.productPrice, { color: '#173F35', flexShrink: 0 }]}>{product.price}</Text>
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
             <TouchableOpacity 
               style={styles.cardWaBtn} 
@@ -178,7 +178,7 @@ export default function HomeScreen() {
           resizeMode="contain"
         />
         <View style={styles.feedRatingBadge}>
-          <FontAwesome name="star" size={12} color="#B58A5A" />
+          <FontAwesome name="star" size={12} color="#C49A57" />
           <Text style={styles.feedRatingText}>{product.rating}</Text>
         </View>
         <TouchableOpacity 
@@ -188,20 +188,20 @@ export default function HomeScreen() {
           <FontAwesome
             name={isFavorite(product.id) ? "heart" : "heart-o"}
             size={18}
-            color={isFavorite(product.id) ? "#244A3D" : "#777C76"}
+            color={isFavorite(product.id) ? "#173F35" : "#74776F"}
           />
         </TouchableOpacity>
       </View>
       <View style={styles.feedProductInfo}>
         <View style={styles.feedTitleRow}>
           <Text style={styles.feedProductTitle} numberOfLines={1} ellipsizeMode="tail">{product.title}</Text>
-          <Text style={[styles.feedProductPrice, { color: '#244A3D', flexShrink: 0 }]}>{product.price}</Text>
+          <Text style={[styles.feedProductPrice, { color: '#173F35', flexShrink: 0 }]}>{product.price}</Text>
         </View>
         <Text style={styles.feedProductDesc} numberOfLines={2} ellipsizeMode="tail">{product.description}</Text>
         
         <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 6, gap: 5 }}>
-          <FontAwesome6 name="store" size={11} color="#244A3D" />
-          <Text style={{ fontSize: 11, color: '#244A3D', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
+          <FontAwesome6 name="store" size={11} color="#173F35" />
+          <Text style={{ fontSize: 11, color: '#173F35', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
             Store Pickup Only • Rajkot Workshop (Gujarat)
           </Text>
         </View>
@@ -254,7 +254,7 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Account"
           >
-            <FontAwesome6 name="user" size={16} color="#262B28" />
+            <FontAwesome6 name="user" size={16} color="#252923" />
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.iconBtn, { marginLeft: 10 }]}
@@ -262,7 +262,7 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Shopping Bag"
           >
-            <FontAwesome6 name="bag-shopping" size={16} color="#262B28" />
+            <FontAwesome6 name="bag-shopping" size={16} color="#252923" />
             {cartCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>{cartCount}</Text>
@@ -294,7 +294,7 @@ export default function HomeScreen() {
               <FontAwesome6
                 name="layer-group"
                 size={11}
-                color={selectedCategory === 'ALL' ? '#FFFFFF' : '#244A3D'}
+                color={selectedCategory === 'ALL' ? '#FFFFFF' : '#173F35'}
                 style={{ marginRight: 6 }}
               />
               <Text
@@ -353,12 +353,12 @@ export default function HomeScreen() {
                 <Text style={styles.filterHeading}>
                   Showing {activeFilteredProducts.length} {selectedCatObj?.title || 'Pieces'}
                 </Text>
-                <Text style={{ fontSize: 11, color: '#777C76', marginTop: 2 }}>
+                <Text style={{ fontSize: 11, color: '#74776F', marginTop: 2 }}>
                   Direct Store Workshop Pickup • Verified inventory
                 </Text>
               </View>
               <TouchableOpacity onPress={handleClearCategoryFilter} style={styles.clearFilterBtn}>
-                <FontAwesome6 name="arrow-rotate-left" size={11} color="#244A3D" style={{ marginRight: 4 }} />
+                <FontAwesome6 name="arrow-rotate-left" size={11} color="#173F35" style={{ marginRight: 4 }} />
                 <Text style={styles.clearFilterText}>Reset</Text>
               </TouchableOpacity>
             </View>
@@ -366,7 +366,7 @@ export default function HomeScreen() {
             {activeFilteredProducts.length === 0 ? (
               /* No Results State */
               <View style={styles.noResultsBox}>
-                <FontAwesome6 name="couch" size={32} color="#B58A5A" style={{ marginBottom: 12 }} />
+                <FontAwesome6 name="couch" size={32} color="#C49A57" style={{ marginBottom: 12 }} />
                 <Text style={styles.noResultsTitle}>
                   No pieces currently in this category
                 </Text>
@@ -429,8 +429,8 @@ export default function HomeScreen() {
                   </Text>
                   <View style={styles.galleryFooterRow}>
                     <View>
-                      <Text style={{ fontSize: 10, color: '#777C76', textTransform: 'uppercase', fontWeight: '700' }}>Workshop Price</Text>
-                      <Text style={{ fontSize: 17, fontWeight: '800', color: '#244A3D' }}>{galleryProductPrice}</Text>
+                      <Text style={{ fontSize: 10, color: '#74776F', textTransform: 'uppercase', fontWeight: '700' }}>Workshop Price</Text>
+                      <Text style={{ fontSize: 17, fontWeight: '800', color: '#173F35' }}>{galleryProductPrice}</Text>
                     </View>
                     <PrimaryButton
                       title="View Gallery"
@@ -522,7 +522,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   header: {
     flexDirection: 'row',
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
   },
   logoContainer: {
     flexDirection: 'row',
@@ -549,14 +549,14 @@ const styles = StyleSheet.create({
   logoTitle: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#244A3D',
+    color: '#173F35',
     letterSpacing: 1.2,
     includeFontPadding: false,
   },
   logoSubtitle: {
     fontSize: 8.5,
     fontWeight: '700',
-    color: '#B58A5A',
+    color: '#C49A57',
     letterSpacing: 2,
     marginTop: 1,
     includeFontPadding: false,
@@ -569,11 +569,11 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   badge: {
     position: 'absolute',
@@ -582,7 +582,7 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#B58A5A',
+    backgroundColor: '#C49A57',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     letterSpacing: 0.3,
   },
   categoryItem: {
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   categoryImage: {
     width: '100%',
@@ -625,7 +625,7 @@ const styles = StyleSheet.create({
   categoryDarken: {
     position: 'absolute',
     inset: 0,
-    backgroundColor: 'rgba(36, 74, 61, 0.45)',
+    backgroundColor: 'rgba(23, 63, 53, 0.45)',
   },
   categoryTitleInside: {
     position: 'absolute',
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     marginBottom: 20,
   },
   horizontalCard: {
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 145,
     borderRadius: 6,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   ratingBadge: {
     position: 'absolute',
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
   ratingText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     marginLeft: 4,
   },
   heartBtn: {
@@ -700,12 +700,12 @@ const styles = StyleSheet.create({
   productTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     marginBottom: 4,
   },
   productMaterial: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     marginBottom: 8,
   },
   productFooter: {
@@ -713,13 +713,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
     paddingTop: 8,
   },
   productPrice: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
   },
   cardWaBtn: {
     width: 32,
@@ -740,18 +740,18 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 25,
     borderRadius: 10,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#B58A5A',
+    borderColor: '#C49A57',
   },
   bespokeOverlay: {
     padding: 22,
   },
   bespokeBadge: {
-    backgroundColor: 'rgba(181, 138, 90, 0.25)',
+    backgroundColor: 'rgba(196, 154, 87, 0.25)',
     borderWidth: 1,
-    borderColor: '#B58A5A',
+    borderColor: '#C49A57',
     alignSelf: 'flex-start',
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   bespokeSubtitle: {
-    color: '#F7F5F0',
+    color: '#F8F5EF',
     fontSize: 12,
     lineHeight: 18,
     marginBottom: 16,
@@ -784,7 +784,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     marginBottom: 20,
   },
   feedImageWrapper: {
@@ -795,7 +795,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 220,
     borderRadius: 6,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   feedRatingBadge: {
     position: 'absolute',
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
   feedRatingText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     marginLeft: 4,
   },
   feedHeartBtn: {
@@ -837,18 +837,18 @@ const styles = StyleSheet.create({
   feedProductTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     flex: 1,
   },
   feedProductPrice: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
     marginLeft: 10,
   },
   feedProductDesc: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
     lineHeight: 18,
     marginBottom: 14,
   },
@@ -857,25 +857,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
     paddingTop: 12,
   },
   feedTags: {
     flexDirection: 'row',
   },
   feedTag: {
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 4,
     marginRight: 8,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   feedTagText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#777C76',
+    color: '#74776F',
   },
   // Working Categories directly below Header
   categoriesBarWrapper: {
@@ -891,19 +891,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 7,
   },
   categoryChipActive: {
-    backgroundColor: '#244A3D',
-    borderColor: '#244A3D',
+    backgroundColor: '#173F35',
+    borderColor: '#173F35',
   },
   categoryChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#262B28',
+    color: '#252923',
   },
   categoryChipTextActive: {
     color: '#FFFFFF',
@@ -917,21 +917,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     padding: 12,
     marginBottom: 14,
   },
   filterHeading: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   clearFilterBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(36, 74, 61, 0.08)',
+    backgroundColor: 'rgba(23, 63, 53, 0.08)',
     borderWidth: 1,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -939,7 +939,7 @@ const styles = StyleSheet.create({
   clearFilterText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
   },
   noResultsBox: {
     marginHorizontal: 15,
@@ -948,23 +948,23 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   noResultsTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     textAlign: 'center',
   },
   noResultsSubtitle: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 6,
     textAlign: 'center',
     lineHeight: 18,
   },
   showAllBtn: {
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 8,
@@ -989,9 +989,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
     overflow: 'hidden',
-    shadowColor: '#244A3D',
+    shadowColor: '#173F35',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
@@ -1001,7 +1001,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
@@ -1016,7 +1016,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   galleryShowcaseTag: {
-    color: '#B58A5A',
+    color: '#C49A57',
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -1024,7 +1024,7 @@ const styles = StyleSheet.create({
   galleryShowcaseImage: {
     width: '100%',
     height: 185,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   galleryShowcaseBody: {
     padding: 14,
@@ -1032,13 +1032,13 @@ const styles = StyleSheet.create({
   galleryProductTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
     marginBottom: 4,
     lineHeight: 20,
   },
   galleryProductDesc: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
     lineHeight: 17,
     marginBottom: 12,
   },
@@ -1047,7 +1047,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
     paddingTop: 10,
   },
 });

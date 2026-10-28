@@ -118,7 +118,7 @@ export default function CartScreen() {
       {/* Header */}
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
         <TouchableOpacity onPress={handleBack} style={styles.backBtn}>
-          <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
+          <FontAwesome6 name="chevron-left" size={17} color="#252923" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>Shopping Bag ({cartCount})</Text>
         <View style={{ width: 40 }} />
@@ -127,7 +127,11 @@ export default function CartScreen() {
       {cart.length === 0 ? (
         <>
         <View style={styles.emptyContainer}>
-          <FontAwesome6 name="bag-shopping" size={54} color="#244A3D" />
+          <Image
+            source={require('../../assets/home-decor-logo.png')}
+            style={styles.emptyLogo}
+            resizeMode="contain"
+          />
           <Text style={styles.emptyTitle}>Your Shopping Bag is Empty</Text>
           <Text style={styles.emptySubtitle}>Explore handcrafted solid Saagwood furniture</Text>
           <PrimaryButton
@@ -143,7 +147,7 @@ export default function CartScreen() {
         <ScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom + 110, 140) }}>
           {/* Store Pickup Banner */}
           <View style={styles.perkBanner}>
-            <FontAwesome6 name="store" size={14} color="#244A3D" />
+            <FontAwesome6 name="store" size={14} color="#173F35" />
             <Text style={styles.perkText}>
               Direct Store Pickup from Rajkot Workshop (FREE / ₹0 Pickup Fee)
             </Text>
@@ -161,7 +165,7 @@ export default function CartScreen() {
                     <Text style={styles.itemTitle} numberOfLines={1}>{item.title}</Text>
                     {item.variantTitle ? (
                       <View style={styles.variantBadge}>
-                        <FontAwesome6 name="layer-group" size={10} color="#244A3D" />
+                        <FontAwesome6 name="layer-group" size={10} color="#173F35" />
                         <Text style={styles.variantBadgeText}>{item.variantTitle}</Text>
                       </View>
                     ) : null}
@@ -184,19 +188,19 @@ export default function CartScreen() {
                           style={styles.stepBtn}
                           onPress={() => updateQuantity(item.id, item.quantity - 1)}
                         >
-                          <FontAwesome6 name="minus" size={11} color="#262B28" />
+                          <FontAwesome6 name="minus" size={11} color="#252923" />
                         </TouchableOpacity>
                         <Text style={styles.stepQty}>{item.quantity}</Text>
                         <TouchableOpacity
                           style={styles.stepBtn}
                           onPress={() => updateQuantity(item.id, item.quantity + 1)}
                         >
-                          <FontAwesome6 name="plus" size={11} color="#262B28" />
+                          <FontAwesome6 name="plus" size={11} color="#252923" />
                         </TouchableOpacity>
                       </View>
 
                       <TouchableOpacity onPress={() => removeFromCart(item.id)}>
-                        <FontAwesome6 name="trash-can" size={15} color="#C74646" />
+                        <FontAwesome6 name="trash-can" size={15} color="#B84040" />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -211,7 +215,7 @@ export default function CartScreen() {
             {appliedCoupon ? (
               <View style={styles.activeCouponBox}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
-                  <FontAwesome6 name="tag" size={14} color="#2E7D5B" />
+                  <FontAwesome6 name="tag" size={14} color="#327653" />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.activeCouponCode}>{appliedCoupon.code} Applied</Text>
                     <Text style={styles.activeCouponSavings}>
@@ -252,10 +256,10 @@ export default function CartScreen() {
 
             {discount > 0 && (
               <View style={styles.summaryRow}>
-                <Text style={[styles.summaryLabel, { color: '#2E7D5B' }]}>
+                <Text style={[styles.summaryLabel, { color: '#327653' }]}>
                   Coupon Discount ({appliedCoupon?.code})
                 </Text>
-                <Text style={[styles.summaryValue, { color: '#2E7D5B' }]}>
+                <Text style={[styles.summaryValue, { color: '#327653' }]}>
                   -{formatCurrency(discount)}
                 </Text>
               </View>
@@ -263,23 +267,23 @@ export default function CartScreen() {
 
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Store Pickup (Rajkot Workshop)</Text>
-              <Text style={[styles.summaryValue, { color: '#2E7D5B', fontWeight: '800' }]}>
+              <Text style={[styles.summaryValue, { color: '#327653', fontWeight: '800' }]}>
                 FREE / ₹0
               </Text>
             </View>
 
             <View style={[styles.summaryRow, styles.totalRow]}>
               <Text style={styles.totalLabel}>Total Payable</Text>
-              <Text style={[styles.totalValue, { color: '#244A3D' }]}>{formatCurrency(grandTotal)}</Text>
+              <Text style={[styles.totalValue, { color: '#173F35' }]}>{formatCurrency(grandTotal)}</Text>
             </View>
 
             {/* Warranty & Service Policy Notice */}
-            <View style={{ marginTop: 12, padding: 10, backgroundColor: '#F7F5F0', borderRadius: 8, borderWidth: 1, borderColor: '#E5E1D8' }}>
+            <View style={{ marginTop: 12, padding: 10, backgroundColor: '#F8F5EF', borderRadius: 8, borderWidth: 1, borderColor: '#E7E0D5' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-                <FontAwesome6 name="shield-halved" size={12} color="#244A3D" />
-                <Text style={{ fontSize: 11, fontWeight: '700', color: '#262B28' }}>Service Policy Notice</Text>
+                <FontAwesome6 name="shield-halved" size={12} color="#173F35" />
+                <Text style={{ fontSize: 11, fontWeight: '700', color: '#252923' }}>Service Policy Notice</Text>
               </View>
-              <Text style={{ fontSize: 11, color: '#777C76', lineHeight: 15 }}>
+              <Text style={{ fontSize: 11, color: '#74776F', lineHeight: 15 }}>
                 No warranty provided on products. 6 months service support provided within Rajkot; chargeable thereafter.
               </Text>
             </View>
@@ -301,7 +305,7 @@ export default function CartScreen() {
         <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
           <View style={{ flex: 1, marginRight: 12 }}>
             <Text style={styles.barLabel}>Total Valuation</Text>
-            <Text style={[styles.barPrice, { color: '#244A3D' }]} numberOfLines={1}>{formatCurrency(grandTotal)}</Text>
+            <Text style={[styles.barPrice, { color: '#173F35' }]} numberOfLines={1}>{formatCurrency(grandTotal)}</Text>
           </View>
           <PrimaryButton
             title="Store Pickup Checkout"
@@ -320,7 +324,7 @@ export default function CartScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   header: {
     flexDirection: 'row',
@@ -330,22 +334,22 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     letterSpacing: 0.3,
   },
   emptyContainer: {
@@ -354,21 +358,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 30,
   },
+  emptyLogo: {
+    width: 90,
+    height: 90,
+    marginBottom: 4,
+  },
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     marginTop: 18,
   },
   emptySubtitle: {
     fontSize: 13,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 6,
     marginBottom: 24,
     textAlign: 'center',
   },
   browseBtn: {
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingHorizontal: 22,
     paddingVertical: 12,
     borderRadius: 6,
@@ -392,11 +401,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
   },
   perkText: {
     fontSize: 12,
-    color: '#244A3D',
+    color: '#173F35',
     fontWeight: '600',
     flex: 1,
   },
@@ -411,13 +420,13 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   itemImage: {
     width: 86,
     height: 86,
     borderRadius: 6,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   itemDetails: {
     flex: 1,
@@ -427,16 +436,16 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   itemMaterial: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
   },
   itemPrice: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
   },
   actionRow: {
     flexDirection: 'row',
@@ -447,10 +456,10 @@ const styles = StyleSheet.create({
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   stepBtn: {
     width: 28,
@@ -461,7 +470,7 @@ const styles = StyleSheet.create({
   stepQty: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     paddingHorizontal: 10,
   },
   couponContainer: {
@@ -471,12 +480,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   sectionHeading: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     marginBottom: 10,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -488,16 +497,16 @@ const styles = StyleSheet.create({
   couponInput: {
     flex: 1,
     height: 42,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     paddingHorizontal: 12,
     fontSize: 13,
-    color: '#262B28',
+    color: '#252923',
   },
   applyBtn: {
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingHorizontal: 18,
     borderRadius: 4,
     justifyContent: 'center',
@@ -512,7 +521,7 @@ const styles = StyleSheet.create({
   },
   couponSuccess: {
     fontSize: 12,
-    color: '#2E7D5B',
+    color: '#327653',
     fontWeight: '600',
     marginTop: 8,
   },
@@ -523,7 +532,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   summaryRow: {
     flexDirection: 'row',
@@ -532,28 +541,28 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
   },
   summaryValue: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#262B28',
+    color: '#252923',
   },
   totalRow: {
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
     paddingTop: 10,
     marginTop: 6,
   },
   totalLabel: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   totalValue: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
   },
   bottomBar: {
     position: 'absolute',
@@ -562,7 +571,7 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
     paddingHorizontal: 20,
     paddingVertical: 14,
     flexDirection: 'row',
@@ -571,25 +580,25 @@ const styles = StyleSheet.create({
   },
   barLabel: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   barPrice: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
   },
   checkoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingHorizontal: 22,
     paddingVertical: 12,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
   },
   checkoutBtnText: {
     color: '#FFFFFF',
@@ -614,7 +623,7 @@ const styles = StyleSheet.create({
   variantBadgeText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
   },
   itemPricingRow: {
     flexDirection: 'row',
@@ -625,7 +634,7 @@ const styles = StyleSheet.create({
   },
   lineSubtotal: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     fontWeight: '500',
   },
   activeCouponBox: {
@@ -642,11 +651,11 @@ const styles = StyleSheet.create({
   activeCouponCode: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#2E7D5B',
+    color: '#327653',
   },
   activeCouponSavings: {
     fontSize: 11,
-    color: '#2E7D5B',
+    color: '#327653',
     fontWeight: '600',
     marginTop: 1,
   },
@@ -656,11 +665,11 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   removeCouponText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#C74646',
+    color: '#B84040',
   },
 });

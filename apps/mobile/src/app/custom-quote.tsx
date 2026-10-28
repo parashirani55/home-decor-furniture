@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   TextInput,
   BackHandler,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -116,17 +117,21 @@ export default function CustomQuoteScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
+          <FontAwesome6 name="chevron-left" size={17} color="#252923" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>Custom Enquiry</Text>
         <TouchableOpacity onPress={() => router.push('/quotations' as any)} style={styles.historyBtn}>
-          <FontAwesome6 name="list-check" size={16} color="#244A3D" />
+          <FontAwesome6 name="list-check" size={16} color="#173F35" />
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: Math.max(insets.bottom + 40, 60) }} showsVerticalScrollIndicator={false}>
         <View style={styles.introBox}>
-          <FontAwesome6 name="wand-magic-sparkles" size={20} color="#244A3D" />
+          <Image
+            source={require('../../assets/home-decor-logo.png')}
+            style={styles.introLogo}
+            resizeMode="contain"
+          />
           <Text style={styles.introTitle}>Home Decor Furniture Bespoke Commissions</Text>
           <Text style={styles.introText}>
             Order custom dining tables, handcrafted swings (Jhullas), living room sofas, and wooden furniture engineered to your room dimensions at our Rajkot workshop.
@@ -161,7 +166,7 @@ export default function CustomQuoteScreen() {
           <TextInput style={styles.input} value={woodType} onChangeText={setWoodType} />
 
           <Text style={styles.fieldLabel}>Required Dimensions (L x W x H) *</Text>
-          <TextInput style={styles.input} value={dimensions} onChangeText={setDimensions} placeholder="e.g. 6ft x 3ft x 30in" placeholderTextColor="#777C76" />
+          <TextInput style={styles.input} value={dimensions} onChangeText={setDimensions} placeholder="e.g. 6ft x 3ft x 30in" placeholderTextColor="#74776F" />
 
           <Text style={styles.fieldLabel}>Custom Specifications & Notes</Text>
           <TextInput
@@ -170,7 +175,7 @@ export default function CustomQuoteScreen() {
             onChangeText={setNotes}
             multiline
             placeholder="Carving details, finish preference, fabric style..."
-            placeholderTextColor="#777C76"
+            placeholderTextColor="#74776F"
           />
 
           <PrimaryButton
@@ -188,7 +193,7 @@ export default function CustomQuoteScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F5F0' },
+  container: { flex: 1, backgroundColor: '#F8F5EF' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -197,57 +202,62 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
-  headerTitle: { fontSize: 16, fontWeight: '800', color: '#262B28' },
+  headerTitle: { fontSize: 16, fontWeight: '800', color: '#252923' },
   historyBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(36, 74, 61, 0.08)',
+    backgroundColor: 'rgba(23, 63, 53, 0.08)',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
   },
   introBox: {
-    backgroundColor: 'rgba(36, 74, 61, 0.06)',
+    backgroundColor: 'rgba(23, 63, 53, 0.06)',
     borderWidth: 1.5,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
     padding: 18,
     borderRadius: 12,
     alignItems: 'center',
     marginBottom: 16,
   },
-  introTitle: { color: '#244A3D', fontSize: 15, fontWeight: '800', marginTop: 8, marginBottom: 4, textAlign: 'center' },
-  introText: { color: '#777C76', fontSize: 12, textAlign: 'center', lineHeight: 18 },
+  introLogo: {
+    width: 75,
+    height: 82,
+    marginBottom: 4,
+  },
+  introTitle: { color: '#173F35', fontSize: 15, fontWeight: '800', marginTop: 4, marginBottom: 4, textAlign: 'center' },
+  introText: { color: '#74776F', fontSize: 12, textAlign: 'center', lineHeight: 18 },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
-  fieldLabel: { fontSize: 11, fontWeight: '700', color: '#262B28', marginBottom: 5, textTransform: 'uppercase' },
+  fieldLabel: { fontSize: 11, fontWeight: '700', color: '#252923', marginBottom: 5, textTransform: 'uppercase' },
   input: {
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
     marginBottom: 12,
-    backgroundColor: '#F7F5F0',
-    color: '#262B28',
+    backgroundColor: '#F8F5EF',
+    color: '#252923',
   },
 });

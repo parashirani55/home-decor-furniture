@@ -62,7 +62,7 @@ export default function WishlistScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back to Home"
         >
-          <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
+          <FontAwesome6 name="chevron-left" size={17} color="#252923" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>Saved Wishlist ({favoriteProducts.length})</Text>
         <View style={{ width: 38 }} />
@@ -70,7 +70,11 @@ export default function WishlistScreen() {
 
       {favoriteProducts.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <FontAwesome name="heart-o" size={54} color="#244A3D" />
+          <Image
+            source={require('../../assets/home-decor-logo.png')}
+            style={styles.emptyLogo}
+            resizeMode="contain"
+          />
           <Text style={styles.emptyTitle}>Your Wishlist is Empty</Text>
           <Text style={styles.emptySubtitle}>
             Save your favorite handcrafted solid Saagwood pieces to review and order anytime.
@@ -107,7 +111,7 @@ export default function WishlistScreen() {
                     onPress={() => toggleFavorite(p.id)}
                     style={styles.heartBtn}
                   >
-                    <FontAwesome name="heart" size={18} color="#244A3D" />
+                    <FontAwesome name="heart" size={18} color="#173F35" />
                   </TouchableOpacity>
                 </View>
 
@@ -116,7 +120,7 @@ export default function WishlistScreen() {
                 </Text>
 
                 <View style={styles.storePickupTag}>
-                  <FontAwesome6 name="store" size={10} color="#244A3D" />
+                  <FontAwesome6 name="store" size={10} color="#173F35" />
                   <Text style={styles.storePickupText} numberOfLines={1} ellipsizeMode="tail">Store Pickup (Rajkot Workshop)</Text>
                 </View>
 
@@ -157,7 +161,7 @@ export default function WishlistScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   header: {
     flexDirection: 'row',
@@ -167,22 +171,22 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   scrollContent: {
     padding: 16,
@@ -194,22 +198,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 30,
   },
+  emptyLogo: {
+    width: 90,
+    height: 90,
+    marginBottom: 4,
+  },
   emptyTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
     marginTop: 16,
   },
   emptySubtitle: {
     fontSize: 13,
-    color: '#777C76',
+    color: '#74776F',
     textAlign: 'center',
     marginTop: 6,
     marginBottom: 24,
     lineHeight: 18,
   },
   browseBtn: {
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingHorizontal: 22,
     paddingVertical: 12,
     borderRadius: 8,
@@ -224,7 +233,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     overflow: 'hidden',
     elevation: 2,
     shadowColor: '#000',
@@ -235,7 +244,7 @@ const styles = StyleSheet.create({
   productImg: {
     width: '100%',
     height: 180,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   cardInfo: {
     padding: 14,
@@ -248,14 +257,14 @@ const styles = StyleSheet.create({
   productTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   heartBtn: {
     padding: 4,
   },
   materialText: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 2,
   },
   storePickupTag: {
@@ -267,7 +276,7 @@ const styles = StyleSheet.create({
   storePickupText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
   },
   footerRow: {
     flexDirection: 'row',
@@ -276,12 +285,12 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
   },
   price: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#244A3D',
+    color: '#173F35',
   },
   btnRow: {
     flexDirection: 'row',
@@ -299,7 +308,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 8,

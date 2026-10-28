@@ -194,30 +194,30 @@ export const SweetAlertProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       case 'success':
         return {
           icon: 'check',
-          color: '#2E7D5B',
-          borderColor: '#2E7D5B',
-          bgColor: '#EDF7EE',
+          color: '#327653',
+          borderColor: '#327653',
+          bgColor: '#EFF7F2',
         };
       case 'error':
         return {
           icon: 'xmark',
-          color: '#C74646',
-          borderColor: '#C74646',
+          color: '#B84040',
+          borderColor: '#B84040',
           bgColor: '#FDF2F2',
         };
       case 'warning':
         return {
           icon: 'triangle-exclamation',
-          color: '#B58A5A',
-          borderColor: '#B58A5A',
+          color: '#C49A57',
+          borderColor: '#C49A57',
           bgColor: '#FDF9F2',
         };
       case 'confirm':
         return {
           icon: 'circle-question',
-          color: '#244A3D',
-          borderColor: '#244A3D',
-          bgColor: 'rgba(36, 74, 61, 0.08)',
+          color: '#173F35',
+          borderColor: '#173F35',
+          bgColor: 'rgba(23, 63, 53, 0.08)',
         };
       case 'info':
       default:
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E6E1D8',
+    borderColor: '#E7E0D5',
     paddingVertical: 26,
     paddingHorizontal: 22,
     alignItems: 'center',
@@ -360,14 +360,14 @@ const styles = StyleSheet.create({
   dialogTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#14161B',
+    color: '#252923',
     textAlign: 'center',
     marginBottom: 8,
     lineHeight: 24,
   },
   dialogText: {
     fontSize: 13,
-    color: '#4B5563',
+    color: '#74776F',
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 20,
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
@@ -392,18 +392,18 @@ const styles = StyleSheet.create({
   cancelBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#777C76',
+    color: '#74776F',
   },
   confirmBtn: {
     flex: 1,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     borderWidth: 1.5,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#244A3D',
+    shadowColor: '#173F35',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,

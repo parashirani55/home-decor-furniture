@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   bannerBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 6,
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   bannerSubtitle: {
-    color: '#F7F5F0',
+    color: '#F8F5EF',
     fontSize: 11,
     fontWeight: '500',
     lineHeight: 15,
@@ -271,10 +271,10 @@ const styles = StyleSheet.create({
   },
   activeDot: {
     width: 20,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
   },
   inactiveDot: {
     width: 6,
-    backgroundColor: '#E5E1D8',
+    backgroundColor: '#E7E0D5',
   },
 });

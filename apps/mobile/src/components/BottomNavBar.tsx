@@ -59,13 +59,13 @@ function TabButton({ tab, isActive, onPress }: TabButtonProps) {
           <FontAwesome
             name={tab.icon as any}
             size={19}
-            color={isActive ? '#244A3D' : '#777C76'}
+            color={isActive ? '#173F35' : '#74776F'}
           />
         ) : (
           <FontAwesome6
             name={tab.icon as any}
             size={18}
-            color={isActive ? '#244A3D' : '#777C76'}
+            color={isActive ? '#173F35' : '#74776F'}
           />
         )}
         {tab.badge !== undefined && (
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
     paddingVertical: 8,
     paddingBottom: 10,
     elevation: 8,
@@ -176,18 +176,18 @@ const styles = StyleSheet.create({
   tabLabel: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 3,
   },
   tabLabelActive: {
-    color: '#244A3D',
+    color: '#173F35',
     fontWeight: '700',
   },
   badge: {
     position: 'absolute',
     top: -5,
     right: -10,
-    backgroundColor: '#B58A5A',
+    backgroundColor: '#C49A57',
     borderRadius: 8,
     minWidth: 16,
     height: 16,
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     marginTop: 2,
   },
 });

@@ -7,16 +7,26 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+import { BRAND, HomeDecorBrand } from './brand';
+export { BRAND, HomeDecorBrand };
+
 export const Palette = {
-  primary: '#244A3D', // deep forest green
-  secondary: '#B58A5A', // warm wood-inspired bronze
-  background: '#F7F5F0', // warm off-white
-  surface: '#FFFFFF', // white cards and panels
-  textPrimary: '#262B28', // charcoal
-  textSecondary: '#777C76', // muted grey-green
-  borders: '#E5E1D8', // soft neutral borders
-  success: '#2E7D5B',
-  error: '#C74646',
+  primary: '#173F35',        // Primary forest green
+  deepGreen: '#102D27',      // Deep green
+  brandEmerald: '#2F6654',   // Brand emerald
+  warmBrass: '#C49A57',      // Warm brass
+  lightBrass: '#E0C28B',     // Light brass
+  background: '#F8F5EF',     // Ivory background
+  surface: '#FFFFFF',        // Warm white surface
+  textPrimary: '#252923',    // Dark text
+  textSecondary: '#74776F',  // Secondary text
+  borders: '#E7E0D5',        // Border
+  success: '#327653',        // Success
+  error: '#B84040',          // Error
+
+  // Secondary & Accent aliases for backward-compatible screen styling
+  secondary: '#C49A57',
+  accent: '#C49A57',
 } as const;
 
 export const Colors = {
@@ -24,53 +34,41 @@ export const Colors = {
     text: Palette.textPrimary,
     background: Palette.background,
     backgroundElement: Palette.surface,
-    backgroundSelected: '#EAE6DC',
+    backgroundSelected: '#EAE4D8',
     textSecondary: Palette.textSecondary,
     primary: Palette.primary,
-    secondary: Palette.secondary,
-    accent: Palette.secondary,
-    accentLight: 'rgba(181, 138, 90, 0.12)',
+    deepGreen: Palette.deepGreen,
+    brandEmerald: Palette.brandEmerald,
+    warmBrass: Palette.warmBrass,
+    lightBrass: Palette.lightBrass,
+    secondary: Palette.warmBrass,
+    accent: Palette.warmBrass,
+    accentLight: 'rgba(196, 154, 87, 0.14)',
     border: Palette.borders,
     surface: Palette.surface,
     success: Palette.success,
     error: Palette.error,
   },
   dark: {
-    text: '#F7F5F0',
-    background: '#1A2420',
-    backgroundElement: '#22302A',
-    backgroundSelected: '#2C3D36',
-    textSecondary: '#9BA39D',
-    primary: '#326654',
-    secondary: Palette.secondary,
-    accent: Palette.secondary,
-    accentLight: 'rgba(181, 138, 90, 0.25)',
-    border: '#2C3D36',
-    surface: '#22302A',
+    text: '#F8F5EF',
+    background: '#102D27',
+    backgroundElement: '#173F35',
+    backgroundSelected: '#204E42',
+    textSecondary: '#A2A89F',
+    primary: '#2F6654',
+    deepGreen: '#102D27',
+    brandEmerald: '#2F6654',
+    warmBrass: '#C49A57',
+    lightBrass: '#E0C28B',
+    secondary: '#C49A57',
+    accent: '#C49A57',
+    accentLight: 'rgba(196, 154, 87, 0.22)',
+    border: '#244D41',
+    surface: '#173F35',
     success: Palette.success,
     error: Palette.error,
   },
 } as const;
-
-export const HomeDecorBrand = {
-  name: 'Home Decor Furniture',
-  tagline: 'Designing Timeless Spaces, One Piece at a Time.',
-  subTagline: 'Handcrafted Luxury & Bespoke Solid Wood Furniture',
-  established: '2020',
-  experience: 'Excellence in Home Furniture & Bespoke Craftsmanship',
-  address: 'Khad Pith Grass Market, Opp. Shiv Krupa Weigh Bridge, Bapu Nagar, Rajkot, Gujarat 360002',
-  city: 'Rajkot',
-  state: 'Gujarat',
-  pincode: '360002',
-  phone: '+91 76003 20003',
-  whatsapp: '+91 76003 20003',
-  email: 'contact@homedecorfurniture.in',
-  website: 'https://homedecorfurniture.in/',
-  logoUrl: 'https://homedecorfurniture.in/wp-content/uploads/2020/10/hom_decor_logo__1_-removebg-preview.png',
-  mapsUrl: 'https://maps.google.com/?q=Home+Decor+Furniture+Rajkot+Gujarat',
-} as const;
-
-export const VarinaBrand = HomeDecorBrand; // Backwards compatibility alias
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 

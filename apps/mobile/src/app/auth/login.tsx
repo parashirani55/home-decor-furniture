@@ -90,7 +90,7 @@ export default function LoginScreen() {
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity onPress={handleBack} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back">
-              <FontAwesome6 name="arrow-left" size={17} color="#262B28" />
+              <FontAwesome6 name="arrow-left" size={17} color="#252923" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Sign In</Text>
             <View style={{ width: 38 }} />
@@ -118,7 +118,7 @@ export default function LoginScreen() {
 
             {errorMessage ? (
               <View style={styles.errorBox}>
-                <FontAwesome6 name="circle-exclamation" size={14} color="#C74646" />
+                <FontAwesome6 name="circle-exclamation" size={14} color="#B84040" />
                 <Text style={styles.errorText}>{errorMessage}</Text>
               </View>
             ) : null}
@@ -200,7 +200,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   backBtn: {
     width: 38,
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -240,13 +240,13 @@ const styles = StyleSheet.create({
   brandNameText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#244A3D',
+    color: '#173F35',
     letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
   brandSubtitle: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 4,
     textAlign: 'center',
   },
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     elevation: 3,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -265,11 +265,11 @@ const styles = StyleSheet.create({
   cardHeading: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   cardSubheading: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 4,
     marginBottom: 16,
     lineHeight: 18,
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FDF2F2',
     borderWidth: 1,
-    borderColor: '#C74646',
+    borderColor: '#B84040',
     borderRadius: 8,
     padding: 10,
     marginBottom: 14,
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   errorText: {
     flex: 1,
     fontSize: 12,
-    color: '#C74646',
+    color: '#B84040',
     fontWeight: '600',
   },
   inputGroup: {
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     marginBottom: 6,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
@@ -306,9 +306,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     borderRadius: 8,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     paddingHorizontal: 12,
   },
   inputIcon: {
@@ -318,14 +318,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 44,
     fontSize: 14,
-    color: '#262B28',
+    color: '#252923',
   },
   eyeBtn: {
     padding: 8,
   },
   submitBtn: {
     flexDirection: 'row',
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingVertical: 13,
     borderRadius: 8,
     justifyContent: 'center',
@@ -346,11 +346,11 @@ const styles = StyleSheet.create({
   },
   registerText: {
     fontSize: 13,
-    color: '#777C76',
+    color: '#74776F',
   },
   registerLink: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
   },
 });

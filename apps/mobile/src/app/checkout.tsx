@@ -220,7 +220,7 @@ export default function CheckoutScreen() {
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
         <TouchableOpacity onPress={handleBack} style={styles.backBtn}>
-          <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
+          <FontAwesome6 name="chevron-left" size={17} color="#252923" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
           Store Pickup Checkout
@@ -258,14 +258,14 @@ export default function CheckoutScreen() {
           <TextInput
             style={styles.input}
             placeholder="Full Name"
-            placeholderTextColor="#777C76"
+            placeholderTextColor="#74776F"
             value={fullName}
             onChangeText={setFullName}
           />
           <TextInput
             style={styles.input}
             placeholder="Email Address"
-            placeholderTextColor="#777C76"
+            placeholderTextColor="#74776F"
             keyboardType="email-address"
             value={email}
             onChangeText={setEmail}
@@ -273,7 +273,7 @@ export default function CheckoutScreen() {
           <TextInput
             style={styles.input}
             placeholder="Phone Number"
-            placeholderTextColor="#777C76"
+            placeholderTextColor="#74776F"
             keyboardType="phone-pad"
             value={phone}
             onChangeText={setPhone}
@@ -286,7 +286,7 @@ export default function CheckoutScreen() {
           <TextInput
             style={styles.input}
             placeholder="Street / Residence Details"
-            placeholderTextColor="#777C76"
+            placeholderTextColor="#74776F"
             value={street}
             onChangeText={setStreet}
           />
@@ -294,14 +294,14 @@ export default function CheckoutScreen() {
             <TextInput
               style={[styles.input, { flex: 1 }]}
               placeholder="City in Gujarat"
-              placeholderTextColor="#777C76"
+              placeholderTextColor="#74776F"
               value={city}
               onChangeText={setCity}
             />
             <TextInput
               style={[styles.input, { flex: 1 }]}
               placeholder="Pincode (360002)"
-              placeholderTextColor="#777C76"
+              placeholderTextColor="#74776F"
               keyboardType="number-pad"
               value={postalCode}
               onChangeText={setPostalCode}
@@ -351,7 +351,7 @@ export default function CheckoutScreen() {
                 Pay in cash upon physical workshop inspection in Rajkot
               </Text>
             </View>
-            <FontAwesome6 name="circle-check" size={20} color="#244A3D" />
+            <FontAwesome6 name="circle-check" size={20} color="#173F35" />
           </View>
         </View>
 
@@ -368,10 +368,10 @@ export default function CheckoutScreen() {
 
           {displayDiscount > 0 && (
             <View style={styles.summaryRow}>
-              <Text style={[styles.summaryLabel, { color: '#2E7D5B' }]}>
+              <Text style={[styles.summaryLabel, { color: '#327653' }]}>
                 Coupon Discount ({appliedCoupon?.code || 'Applied'})
               </Text>
-              <Text style={[styles.summaryVal, { color: '#2E7D5B' }]}>
+              <Text style={[styles.summaryVal, { color: '#327653' }]}>
                 -{formatCurrency(displayDiscount)}
               </Text>
             </View>
@@ -379,7 +379,7 @@ export default function CheckoutScreen() {
 
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Store Workshop Pickup (Rajkot)</Text>
-            <Text style={[styles.summaryVal, { color: '#2E7D5B', fontWeight: '800' }]}>
+            <Text style={[styles.summaryVal, { color: '#327653', fontWeight: '800' }]}>
               FREE / ₹0
             </Text>
           </View>
@@ -392,16 +392,16 @@ export default function CheckoutScreen() {
           <View
             style={[
               styles.summaryRow,
-              { borderTopWidth: 1, borderTopColor: '#E5E1D8', paddingTop: 10, marginTop: 4 },
+              { borderTopWidth: 1, borderTopColor: '#E7E0D5', paddingTop: 10, marginTop: 4 },
             ]}
           >
-            <Text style={[styles.summaryLabel, { fontWeight: '700', color: '#262B28' }]}>
+            <Text style={[styles.summaryLabel, { fontWeight: '700', color: '#252923' }]}>
               Final Payable Amount
             </Text>
             <Text
               style={[
                 styles.summaryVal,
-                { fontSize: 18, color: '#244A3D', fontWeight: '800' },
+                { fontSize: 18, color: '#173F35', fontWeight: '800' },
               ]}
             >
               {formatCurrency(displayTotal)}
@@ -472,33 +472,33 @@ export default function CheckoutScreen() {
                 </View>
                 {confirmedOrder?.discountAmount > 0 && (
                   <View style={styles.confirmedPriceRow}>
-                    <Text style={[styles.confirmedPriceLabel, { color: '#2E7D5B' }]}>
+                    <Text style={[styles.confirmedPriceLabel, { color: '#327653' }]}>
                       Discount
                     </Text>
-                    <Text style={[styles.confirmedPriceVal, { color: '#2E7D5B' }]}>
+                    <Text style={[styles.confirmedPriceVal, { color: '#327653' }]}>
                       -{formatCurrency(confirmedOrder?.discountAmount)}
                     </Text>
                   </View>
                 )}
                 <View style={styles.confirmedPriceRow}>
                   <Text style={styles.confirmedPriceLabel}>Workshop Pickup (Rajkot)</Text>
-                  <Text style={[styles.confirmedPriceVal, { color: '#2E7D5B' }]}>
+                  <Text style={[styles.confirmedPriceVal, { color: '#327653' }]}>
                     FREE / ₹0
                   </Text>
                 </View>
                 <View
                   style={[
                     styles.confirmedPriceRow,
-                    { borderTopWidth: 1, borderTopColor: '#E5E1D8', paddingTop: 8, marginTop: 4 },
+                    { borderTopWidth: 1, borderTopColor: '#E7E0D5', paddingTop: 8, marginTop: 4 },
                   ]}
                 >
-                  <Text style={[styles.confirmedPriceLabel, { fontWeight: '700', color: '#262B28' }]}>
+                  <Text style={[styles.confirmedPriceLabel, { fontWeight: '700', color: '#252923' }]}>
                     Total Payable on Pickup
                   </Text>
                   <Text
                     style={[
                       styles.confirmedPriceVal,
-                      { fontSize: 16, fontWeight: '800', color: '#244A3D' },
+                      { fontSize: 16, fontWeight: '800', color: '#173F35' },
                     ]}
                   >
                     {formatCurrency(confirmedOrder?.totalAmount)}
@@ -507,7 +507,7 @@ export default function CheckoutScreen() {
               </View>
 
               <View style={styles.workshopInfoBox}>
-                <FontAwesome6 name="location-dot" size={13} color="#244A3D" />
+                <FontAwesome6 name="location-dot" size={13} color="#173F35" />
                 <Text style={styles.workshopInfoText}>
                   Pickup Location: Home Decor Furniture Workshop, Opp. Shiv Krupa Weigh Bridge, Khad Pith Grass Market,
                   Bapu Nagar, Rajkot, Gujarat 360002
@@ -543,7 +543,7 @@ export default function CheckoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F5F0' },
+  container: { flex: 1, backgroundColor: '#F8F5EF' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -552,14 +552,14 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
   },
   backBtn: { padding: 6 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#262B28' },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: '#252923' },
   storePickupBanner: {
     backgroundColor: '#EBF2EE',
     borderWidth: 1.5,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
     borderRadius: 10,
     padding: 14,
     marginBottom: 16,
@@ -571,21 +571,21 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 8,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  storePickupBannerTitle: { fontSize: 13, fontWeight: '800', color: '#244A3D' },
+  storePickupBannerTitle: { fontSize: 13, fontWeight: '800', color: '#173F35' },
   storePickupBannerSubtitle: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 2,
     lineHeight: 17,
   },
   noticeBanner: {
     backgroundColor: '#FFFBEB',
     borderWidth: 1,
-    borderColor: '#B58A5A',
+    borderColor: '#C49A57',
     borderRadius: 8,
     padding: 12,
     marginBottom: 16,
@@ -605,10 +605,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     marginBottom: 16,
   },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: '#262B28', marginBottom: 12 },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: '#252923', marginBottom: 12 },
   summaryHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -622,19 +622,19 @@ const styles = StyleSheet.create({
   },
   syncingText: {
     fontSize: 11,
-    color: '#244A3D',
+    color: '#173F35',
     fontWeight: '600',
   },
   input: {
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
     marginBottom: 10,
     backgroundColor: '#FFFFFF',
-    color: '#262B28',
+    color: '#252923',
   },
   row: {
     flexDirection: 'row',
@@ -646,28 +646,28 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F7F5F0',
+    borderBottomColor: '#F8F5EF',
   },
   checkoutItemTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   checkoutItemVariant: {
     fontSize: 11,
-    color: '#244A3D',
+    color: '#173F35',
     fontWeight: '600',
     marginTop: 1,
   },
   checkoutItemMeta: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 2,
   },
   checkoutItemLineTotal: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   payOption: {
     flexDirection: 'row',
@@ -675,31 +675,31 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     marginBottom: 10,
     backgroundColor: '#FFFFFF',
   },
   payOptionActive: {
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
     backgroundColor: '#EBF2EE',
   },
   payIconBox: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  payName: { fontSize: 14, fontWeight: '600', color: '#262B28' },
-  payDesc: { fontSize: 12, color: '#777C76', marginTop: 2 },
+  payName: { fontSize: 14, fontWeight: '600', color: '#252923' },
+  payDesc: { fontSize: 12, color: '#74776F', marginTop: 2 },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 8,
   },
-  summaryLabel: { fontSize: 13, color: '#777C76' },
-  summaryVal: { fontSize: 13, fontWeight: '600', color: '#262B28' },
+  summaryLabel: { fontSize: 13, color: '#74776F' },
+  summaryVal: { fontSize: 13, fontWeight: '600', color: '#252923' },
   bottomBar: {
     position: 'absolute',
     bottom: 0,
@@ -708,7 +708,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
   },
   modalOverlay: {
     flex: 1,
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   confirmHeader: {
     flexDirection: 'row',
@@ -729,31 +729,31 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
   },
   checkIconWrap: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#2E7D5B',
+    backgroundColor: '#327653',
     justifyContent: 'center',
     alignItems: 'center',
   },
   confirmTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   confirmSubtitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
     marginTop: 2,
   },
   sectionSubhead: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 8,
@@ -764,30 +764,30 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#F7F5F0',
+    borderBottomColor: '#F8F5EF',
   },
   confirmedItemTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   confirmedItemMeta: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 1,
   },
   confirmedItemTotal: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   confirmedPricingBox: {
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     borderRadius: 8,
     padding: 12,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   confirmedPriceRow: {
     flexDirection: 'row',
@@ -796,12 +796,12 @@ const styles = StyleSheet.create({
   },
   confirmedPriceLabel: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
   },
   confirmedPriceVal: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   workshopInfoBox: {
     flexDirection: 'row',
@@ -812,11 +812,11 @@ const styles = StyleSheet.create({
     padding: 10,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
   },
   workshopInfoText: {
     fontSize: 11,
-    color: '#244A3D',
+    color: '#173F35',
     lineHeight: 15,
     flex: 1,
   },

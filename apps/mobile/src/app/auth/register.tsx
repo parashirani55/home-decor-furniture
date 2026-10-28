@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Alert,
   BackHandler,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -118,10 +119,23 @@ export default function RegisterScreen() {
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity onPress={handleBack} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back">
-              <FontAwesome6 name="arrow-left" size={17} color="#262B28" />
+              <FontAwesome6 name="arrow-left" size={17} color="#252923" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>New Client Registration</Text>
             <View style={{ width: 38 }} />
+          </View>
+
+          {/* Brand Logo */}
+          <View style={styles.brandContainer}>
+            <Image
+              source={require('../../../assets/home-decor-logo.png')}
+              style={styles.brandLogo}
+              resizeMode="contain"
+            />
+            <Text style={styles.brandNameText}>HOME DECOR FURNITURE</Text>
+            <Text style={styles.brandSubtitle}>
+              Handcrafted Luxury & Bespoke Solid Wood Creations
+            </Text>
           </View>
 
           {/* Form Card */}
@@ -133,7 +147,7 @@ export default function RegisterScreen() {
 
             {errorMessage ? (
               <View style={styles.errorBox}>
-                <FontAwesome6 name="circle-exclamation" size={14} color="#C74646" />
+                <FontAwesome6 name="circle-exclamation" size={14} color="#B84040" />
                 <Text style={styles.errorText}>{errorMessage}</Text>
               </View>
             ) : null}
@@ -296,7 +310,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -314,21 +328,21 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     elevation: 3,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -339,11 +353,11 @@ const styles = StyleSheet.create({
   cardHeading: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   cardSubheading: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 4,
     marginBottom: 16,
     lineHeight: 18,
@@ -353,7 +367,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FDF2F2',
     borderWidth: 1,
-    borderColor: '#C74646',
+    borderColor: '#B84040',
     borderRadius: 8,
     padding: 10,
     marginBottom: 14,
@@ -362,7 +376,7 @@ const styles = StyleSheet.create({
   errorText: {
     flex: 1,
     fontSize: 12,
-    color: '#C74646',
+    color: '#B84040',
     fontWeight: '600',
   },
   inputGroup: {
@@ -371,40 +385,40 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
     marginBottom: 5,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     borderRadius: 8,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 14,
-    color: '#262B28',
+    color: '#252923',
   },
   passwordWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     borderRadius: 8,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     paddingRight: 6,
   },
   b2bDivider: {
     marginVertical: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
   },
   b2bLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -413,7 +427,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   submitBtn: {
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingVertical: 13,
     borderRadius: 8,
     justifyContent: 'center',
@@ -433,11 +447,34 @@ const styles = StyleSheet.create({
   },
   loginText: {
     fontSize: 13,
-    color: '#777C76',
+    color: '#74776F',
   },
   loginLink: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
+  },
+  brandContainer: {
+    alignItems: 'center',
+    marginTop: 6,
+    marginBottom: 18,
+  },
+  brandLogo: {
+    width: 84,
+    height: 92,
+    marginBottom: 8,
+  },
+  brandNameText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#173F35',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+  },
+  brandSubtitle: {
+    fontSize: 11,
+    color: '#74776F',
+    marginTop: 4,
+    textAlign: 'center',
   },
 });

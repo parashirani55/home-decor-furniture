@@ -116,7 +116,7 @@ export default function LoadingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     width: 300,
     height: 300,
     borderRadius: 150,
-    backgroundColor: 'rgba(181, 138, 90, 0.22)',
+    backgroundColor: 'rgba(196, 154, 87, 0.22)',
   },
   preloaderBox: {
     alignItems: 'center',
@@ -141,6 +141,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#F8F5EF',
+    padding: 16,
+    borderRadius: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 6,
   },
   logoImage: {
     width: 140,
@@ -157,7 +165,7 @@ const styles = StyleSheet.create({
   brandSubtitle: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#B58A5A',
+    color: '#C49A57',
     letterSpacing: 2.2,
     marginTop: 6,
     textAlign: 'center',
@@ -177,7 +185,7 @@ const styles = StyleSheet.create({
     top: 0,
     height: '100%',
     width: '45%',
-    backgroundColor: '#B58A5A',
+    backgroundColor: '#C49A57',
     borderRadius: 3,
   },
 });

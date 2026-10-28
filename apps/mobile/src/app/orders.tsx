@@ -10,6 +10,7 @@ import {
   Alert,
   Modal,
   BackHandler,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -66,7 +67,7 @@ export default function OrdersScreen() {
       setOrders([
         {
           id: 'ord-fallback-1',
-          orderNumber: 'VAR-2026-9041',
+          orderNumber: 'HDF-2026-9041',
           status: 'SHIPPED',
           paymentStatus: 'PAID',
           subtotal: 145000,
@@ -75,7 +76,7 @@ export default function OrdersScreen() {
           taxAmount: 0,
           totalAmount: 145000,
           createdAt: new Date().toISOString(),
-          trackingNumber: 'VAR-DEL-88219',
+          trackingNumber: 'HDF-DEL-88219',
           items: [
             {
               id: 'item-1',
@@ -83,7 +84,7 @@ export default function OrdersScreen() {
               quantity: 1,
               unitPrice: 145000,
               totalPrice: 145000,
-              sku: 'VAR-JHULLA-10001',
+              sku: 'HDF-JHULLA-10001',
             },
           ],
         },
@@ -117,9 +118,9 @@ export default function OrdersScreen() {
         createdAt: order.createdAt,
         seller: {
           legalName: 'Home Decor Furniture Handcrafted Creations',
-          legalAddress: 'Plot 45-48, Sitapura Industrial Area, Phase III, Jaipur, Rajasthan - 302022',
-          gstin: '08AAACV1234F1Z0',
-          workshop: 'Opp. Shiv Krupa Weigh Bridge, Khad Pith Grass Market, Rajkot, Gujarat',
+          legalAddress: 'Khad Pith Grass Market, Opp. Shiv Krupa Weigh Bridge, Bapu Nagar, Rajkot, Gujarat - 360002',
+          gstin: '24AAACH1234F1Z0',
+          workshop: 'Opp. Shiv Krupa Weigh Bridge, Khad Pith Grass Market, Rajkot, Gujarat 360002',
         },
         buyer: {
           name: order.user?.name || user?.name || 'Valued Client',
@@ -163,13 +164,13 @@ export default function OrdersScreen() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'DELIVERED':
-        return { text: 'Picked Up / Delivered', bg: '#EBF7F0', color: '#2E7D5B' };
+        return { text: 'Picked Up / Delivered', bg: '#EBF7F0', color: '#327653' };
       case 'OUT_FOR_DELIVERY':
-        return { text: 'Ready for Workshop Pickup', bg: '#EBF2EE', color: '#244A3D' };
+        return { text: 'Ready for Workshop Pickup', bg: '#EBF2EE', color: '#173F35' };
       case 'SHIPPED':
         return { text: 'Ready at Rajkot Workshop', bg: '#EFF8FF', color: '#175CD3' };
       case 'PROCESSING':
-        return { text: 'In Production at Workshop', bg: '#FDF2FA', color: '#B58A5A' };
+        return { text: 'In Production at Workshop', bg: '#FDF2FA', color: '#C49A57' };
       case 'CONFIRMED':
         return { text: 'Order Confirmed', bg: '#F4F3FF', color: '#5925DC' };
       default:
@@ -187,14 +188,14 @@ export default function OrdersScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back to Home"
         >
-          <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
+          <FontAwesome6 name="chevron-left" size={17} color="#252923" />
         </TouchableOpacity>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Text style={styles.headerTitle} numberOfLines={1}>Order History</Text>
           <Text style={styles.headerSubtitle} numberOfLines={1}>Commissions & Pickup Tracking</Text>
         </View>
         <TouchableOpacity style={styles.refreshBtn} onPress={onRefresh}>
-          <FontAwesome6 name="rotate-right" size={15} color="#244A3D" />
+          <FontAwesome6 name="rotate-right" size={15} color="#173F35" />
         </TouchableOpacity>
       </View>
 
@@ -224,12 +225,16 @@ export default function OrdersScreen() {
 
       {loading ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#244A3D" />
+          <ActivityIndicator size="large" color="#173F35" />
           <Text style={styles.loadingText}>Retrieving your commissions...</Text>
         </View>
       ) : filteredOrders.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <FontAwesome6 name="box-open" size={54} color="#244A3D" />
+          <Image
+            source={require('../../assets/home-decor-logo.png')}
+            style={styles.emptyLogo}
+            resizeMode="contain"
+          />
           <Text style={styles.emptyTitle}>No Orders Found</Text>
           <Text style={styles.emptySubtitle}>
             You haven't placed any handcrafted furniture commissions in this category yet.
@@ -247,7 +252,7 @@ export default function OrdersScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#244A3D']} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#173F35']} />
           }
         >
           {filteredOrders.map((order) => {
@@ -279,14 +284,14 @@ export default function OrdersScreen() {
 
                 {/* Gujarat Workshop Pickup Badge */}
                 <View style={styles.pickupTagRow}>
-                  <FontAwesome6 name="store" size={11} color="#244A3D" />
+                  <FontAwesome6 name="store" size={11} color="#173F35" />
                   <Text style={styles.pickupTagText}>Store Pickup Only: Rajkot Workshop (Gujarat)</Text>
                 </View>
 
                 {/* Progress Pipeline */}
                 <View style={styles.progressContainer}>
                   <View style={styles.progressStep}>
-                    <View style={[styles.stepDot, { backgroundColor: '#244A3D' }]}>
+                    <View style={[styles.stepDot, { backgroundColor: '#173F35' }]}>
                       <FontAwesome6 name="check" size={10} color="#fff" />
                     </View>
                     <Text style={styles.stepLabel}>Confirmed</Text>
@@ -299,8 +304,8 @@ export default function OrdersScreen() {
                           ['PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(
                             order.status
                           )
-                            ? '#244A3D'
-                            : '#E5E1D8',
+                            ? '#173F35'
+                            : '#E7E0D5',
                       },
                     ]}
                   />
@@ -313,8 +318,8 @@ export default function OrdersScreen() {
                             ['PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(
                               order.status
                             )
-                              ? '#244A3D'
-                              : '#E5E1D8',
+                              ? '#173F35'
+                              : '#E7E0D5',
                         },
                       ]}
                     >
@@ -328,8 +333,8 @@ export default function OrdersScreen() {
                       {
                         backgroundColor:
                           ['SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status)
-                            ? '#244A3D'
-                            : '#E5E1D8',
+                            ? '#173F35'
+                            : '#E7E0D5',
                       },
                     ]}
                   />
@@ -340,8 +345,8 @@ export default function OrdersScreen() {
                         {
                           backgroundColor:
                             ['SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status)
-                              ? '#244A3D'
-                              : '#E5E1D8',
+                              ? '#173F35'
+                              : '#E7E0D5',
                         },
                       ]}
                     >
@@ -354,7 +359,7 @@ export default function OrdersScreen() {
                       styles.stepLine,
                       {
                         backgroundColor:
-                          order.status === 'DELIVERED' ? '#2E7D5B' : '#E5E1D8',
+                          order.status === 'DELIVERED' ? '#327653' : '#E7E0D5',
                       },
                     ]}
                   />
@@ -364,7 +369,7 @@ export default function OrdersScreen() {
                         styles.stepDot,
                         {
                           backgroundColor:
-                            order.status === 'DELIVERED' ? '#2E7D5B' : '#E5E1D8',
+                            order.status === 'DELIVERED' ? '#327653' : '#E7E0D5',
                         },
                       ]}
                     >
@@ -420,17 +425,17 @@ export default function OrdersScreen() {
                   </View>
                   {order.discountAmount > 0 && (
                     <View style={styles.orderSummaryRow}>
-                      <Text style={[styles.orderSummaryLabel, { color: '#2E7D5B' }]}>
+                      <Text style={[styles.orderSummaryLabel, { color: '#327653' }]}>
                         Coupon Discount
                       </Text>
-                      <Text style={[styles.orderSummaryVal, { color: '#2E7D5B' }]}>
+                      <Text style={[styles.orderSummaryVal, { color: '#327653' }]}>
                         -{formatCurrency(order.discountAmount)}
                       </Text>
                     </View>
                   )}
                   <View style={styles.orderSummaryRow}>
                     <Text style={styles.orderSummaryLabel}>Store Workshop Pickup (Rajkot)</Text>
-                    <Text style={[styles.orderSummaryVal, { color: '#2E7D5B', fontWeight: '700' }]}>
+                    <Text style={[styles.orderSummaryVal, { color: '#327653', fontWeight: '700' }]}>
                       FREE / ₹0
                     </Text>
                   </View>
@@ -449,7 +454,7 @@ export default function OrdersScreen() {
                   <View>
                     <Text style={styles.trackingLabel}>Consignment Reference</Text>
                     <Text style={styles.trackingVal}>
-                      {order.trackingNumber || 'VAR-WG-RAJ-49102'}
+                      {order.trackingNumber || 'HDF-WG-RAJ-49102'}
                     </Text>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
@@ -500,11 +505,11 @@ export default function OrdersScreen() {
               <View>
                 <Text style={styles.invoiceTitle}>Official Workshop Deed & Invoice</Text>
                 <Text style={styles.invoiceSubtitle}>
-                  Order #{selectedInvoice?.orderNumber || 'VAR-INVOICE'}
+                  Order #{selectedInvoice?.orderNumber || 'HDF-INVOICE'}
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setSelectedInvoice(null)}>
-                <FontAwesome6 name="xmark" size={20} color="#262B28" />
+                <FontAwesome6 name="xmark" size={20} color="#252923" />
               </TouchableOpacity>
             </View>
 
@@ -565,15 +570,15 @@ export default function OrdersScreen() {
                 </View>
                 {selectedInvoice?.financials?.discountAmount > 0 && (
                   <View style={styles.invRow}>
-                    <Text style={[styles.invLabel, { color: '#2E7D5B' }]}>Coupon Discount</Text>
-                    <Text style={[styles.invVal, { color: '#2E7D5B' }]}>
+                    <Text style={[styles.invLabel, { color: '#327653' }]}>Coupon Discount</Text>
+                    <Text style={[styles.invVal, { color: '#327653' }]}>
                       -{formatCurrency(selectedInvoice.financials.discountAmount)}
                     </Text>
                   </View>
                 )}
                 <View style={styles.invRow}>
                   <Text style={styles.invLabel}>Workshop Pickup (Rajkot)</Text>
-                  <Text style={[styles.invVal, { color: '#2E7D5B' }]}>FREE / ₹0</Text>
+                  <Text style={[styles.invVal, { color: '#327653' }]}>FREE / ₹0</Text>
                 </View>
                 {selectedInvoice?.financials?.taxAmount > 0 && (
                   <View style={styles.invRow}>
@@ -583,9 +588,9 @@ export default function OrdersScreen() {
                     </Text>
                   </View>
                 )}
-                <View style={[styles.invRow, { borderTopWidth: 1, borderTopColor: '#E5E1D8', paddingTop: 6, marginTop: 4 }]}>
-                  <Text style={[styles.invLabel, { fontWeight: '700', color: '#262B28' }]}>Total Recorded Valuation</Text>
-                  <Text style={[styles.invVal, { fontSize: 16, fontWeight: '800', color: '#244A3D' }]}>
+                <View style={[styles.invRow, { borderTopWidth: 1, borderTopColor: '#E7E0D5', paddingTop: 6, marginTop: 4 }]}>
+                  <Text style={[styles.invLabel, { fontWeight: '700', color: '#252923' }]}>Total Recorded Valuation</Text>
+                  <Text style={[styles.invVal, { fontSize: 16, fontWeight: '800', color: '#173F35' }]}>
                     {formatCurrency(selectedInvoice?.financials?.totalAmount || 0)}
                   </Text>
                 </View>
@@ -602,7 +607,7 @@ export default function OrdersScreen() {
                   'Service support is strictly limited to Rajkot.',
                 ]).map((t: string, idx: number) => (
                   <View key={idx} style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
-                    <Text style={{ color: '#244A3D', fontWeight: '800' }}>•</Text>
+                    <Text style={{ color: '#173F35', fontWeight: '800' }}>•</Text>
                     <Text style={styles.deedTermsText}>{t}</Text>
                   </View>
                 ))}
@@ -627,7 +632,7 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   header: {
     flexDirection: 'row',
@@ -637,27 +642,27 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
     textAlign: 'center',
   },
   headerSubtitle: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     textAlign: 'center',
     fontWeight: '600',
     marginTop: 1,
@@ -670,7 +675,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
   },
   tabContainer: {
     flexDirection: 'row',
@@ -678,7 +683,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
     gap: 8,
     alignItems: 'center',
   },
@@ -690,21 +695,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 20,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   tabBtnActiveFlex: {
     flex: 1.4,
   },
   tabBtnActive: {
-    backgroundColor: '#244A3D',
-    borderColor: '#244A3D',
+    backgroundColor: '#173F35',
+    borderColor: '#173F35',
   },
   tabText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#777C76',
+    color: '#74776F',
     textAlign: 'center',
   },
   tabTextActive: {
@@ -720,7 +725,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 14,
     fontSize: 13,
-    color: '#777C76',
+    color: '#74776F',
   },
   emptyContainer: {
     flex: 1,
@@ -728,15 +733,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 30,
   },
+  emptyLogo: {
+    width: 90,
+    height: 90,
+    marginBottom: 8,
+  },
   emptyTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
     marginTop: 16,
   },
   emptySubtitle: {
     fontSize: 13,
-    color: '#777C76',
+    color: '#74776F',
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 18,
@@ -744,7 +754,7 @@ const styles = StyleSheet.create({
   },
   shopBtn: {
     marginTop: 20,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingHorizontal: 22,
     paddingVertical: 12,
     borderRadius: 8,
@@ -764,7 +774,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -777,17 +787,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
     gap: 8,
   },
   orderNumber: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   orderDate: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 2,
   },
   statusBadge: {
@@ -817,7 +827,7 @@ const styles = StyleSheet.create({
   pickupTagText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#244A3D',
+    color: '#173F35',
   },
   progressContainer: {
     flexDirection: 'row',
@@ -839,7 +849,7 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     fontSize: 10,
-    color: '#777C76',
+    color: '#74776F',
     fontWeight: '600',
   },
   stepLine: {
@@ -849,7 +859,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   itemsList: {
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     borderRadius: 10,
     padding: 12,
     marginVertical: 4,
@@ -863,27 +873,27 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     marginRight: 10,
   },
   itemTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   itemMeta: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 1,
   },
   itemPrice: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   itemSkuText: {
     fontSize: 10,
-    color: '#777C76',
+    color: '#74776F',
     fontWeight: '600',
     marginTop: 1,
   },
@@ -893,7 +903,7 @@ const styles = StyleSheet.create({
     padding: 10,
     marginTop: 6,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     gap: 4,
   },
   orderSummaryRow: {
@@ -904,13 +914,13 @@ const styles = StyleSheet.create({
   },
   orderSummaryLabel: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
     fontWeight: '500',
   },
   orderSummaryVal: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   invItemRow: {
     flexDirection: 'row',
@@ -918,27 +928,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
   },
   invItemTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   invItemSku: {
     fontSize: 10,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 1,
   },
   invItemMeta: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 1,
   },
   invItemTotal: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   cardFooter: {
     flexDirection: 'row',
@@ -947,29 +957,29 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     marginTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
   },
   trackingLabel: {
     fontSize: 10,
-    color: '#777C76',
+    color: '#74776F',
     textTransform: 'uppercase',
     fontWeight: '600',
   },
   trackingVal: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   totalLabel: {
     fontSize: 10,
-    color: '#777C76',
+    color: '#74776F',
     textTransform: 'uppercase',
     fontWeight: '600',
   },
   totalValue: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#244A3D',
+    color: '#173F35',
   },
   actionRow: {
     flexDirection: 'row',
@@ -1002,14 +1012,14 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 9,
     borderRadius: 8,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   conciergeBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   detailsBtn: {
     flex: 1,
@@ -1019,7 +1029,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 9,
     borderRadius: 8,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
   },
   detailsBtnText: {
     fontSize: 12,
@@ -1037,7 +1047,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   invoiceHeader: {
     flexDirection: 'row',
@@ -1045,43 +1055,43 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
     paddingBottom: 10,
   },
   invoiceTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   invoiceSubtitle: {
     fontSize: 12,
-    color: '#244A3D',
+    color: '#173F35',
     fontWeight: '700',
     marginTop: 2,
   },
   deedSection: {
     marginBottom: 12,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     padding: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   deedHeading: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#777C76',
+    color: '#74776F',
     textTransform: 'uppercase',
     marginBottom: 3,
   },
   deedValBold: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   deedVal: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 1,
   },
   invRow: {
@@ -1091,35 +1101,35 @@ const styles = StyleSheet.create({
   },
   invLabel: {
     fontSize: 12,
-    color: '#777C76',
+    color: '#74776F',
   },
   invVal: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#262B28',
+    color: '#252923',
   },
   deedTermsBox: {
     backgroundColor: '#EBF2EE',
     borderRadius: 8,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
     marginBottom: 14,
   },
   deedTermsTitle: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#244A3D',
+    color: '#173F35',
     marginBottom: 6,
   },
   deedTermsText: {
     fontSize: 11,
-    color: '#244A3D',
+    color: '#173F35',
     lineHeight: 15,
     flex: 1,
   },
   closeInvoiceBtn: {
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',

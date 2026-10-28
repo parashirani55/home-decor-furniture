@@ -105,7 +105,7 @@ export default function ExploreScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back to Home"
         >
-          <FontAwesome6 name="chevron-left" size={17} color="#262B28" />
+          <FontAwesome6 name="chevron-left" size={17} color="#252923" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginHorizontal: 10 }}>
           <Text style={styles.headerTitle} numberOfLines={1}>Explore Collections</Text>
@@ -129,7 +129,7 @@ export default function ExploreScreen() {
       >
         {/* Gujarat Store Workshop Notice */}
         <View style={styles.noticeBox}>
-          <FontAwesome6 name="store" size={14} color="#244A3D" />
+          <FontAwesome6 name="store" size={14} color="#173F35" />
           <Text style={styles.noticeText}>
             Direct Store Workshop Pickup available at Rajkot, Gujarat (Home Decor Furniture Workshop).
           </Text>
@@ -193,7 +193,7 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
   },
   header: {
     flexDirection: 'row',
@@ -202,26 +202,26 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D8',
+    borderBottomColor: '#E7E0D5',
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
   },
   headerTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   headerSubtitle: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 2,
   },
   scrollContent: {
@@ -232,9 +232,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(36, 74, 61, 0.08)',
+    backgroundColor: 'rgba(23, 63, 53, 0.08)',
     borderWidth: 1,
-    borderColor: '#244A3D',
+    borderColor: '#173F35',
     borderRadius: 8,
     padding: 10,
     marginBottom: 16,
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   noticeText: {
     flex: 1,
     fontSize: 11,
-    color: '#244A3D',
+    color: '#173F35',
     fontWeight: '600',
     lineHeight: 15,
   },
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E1D8',
+    borderColor: '#E7E0D5',
     overflow: 'hidden',
     elevation: 2,
     shadowColor: '#000',
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   imageWrapper: {
     width: '100%',
     height: 155,
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#F8F5EF',
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 10,
     left: 10,
-    backgroundColor: 'rgba(36, 74, 61, 0.85)',
+    backgroundColor: 'rgba(23, 63, 53, 0.85)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 4,
@@ -297,16 +297,16 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#E5E1D8',
+    borderTopColor: '#E7E0D5',
   },
   catTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#262B28',
+    color: '#252923',
   },
   catCount: {
     fontSize: 11,
-    color: '#777C76',
+    color: '#74776F',
     marginTop: 2,
     fontWeight: '600',
   },
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#244A3D',
+    backgroundColor: '#173F35',
     justifyContent: 'center',
     alignItems: 'center',
   },
