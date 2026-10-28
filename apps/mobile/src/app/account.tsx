@@ -375,7 +375,13 @@ export default function AccountScreen() {
             </View>
 
             <Text style={styles.fieldLabel}>Full Name</Text>
-            <TextInput style={styles.modalInput} value={editName} onChangeText={setEditName} />
+            <TextInput
+              style={styles.modalInput}
+              value={editName}
+              onChangeText={setEditName}
+              placeholder="Your Full Name"
+              placeholderTextColor="#74776F"
+            />
 
             <Text style={styles.fieldLabel}>Phone Number</Text>
             <TextInput
@@ -383,10 +389,18 @@ export default function AccountScreen() {
               value={editPhone}
               onChangeText={setEditPhone}
               keyboardType="phone-pad"
+              placeholder="e.g. +91 90161 43088"
+              placeholderTextColor="#74776F"
             />
 
             <Text style={styles.fieldLabel}>Company Name (Optional)</Text>
-            <TextInput style={styles.modalInput} value={editCompany} onChangeText={setEditCompany} />
+            <TextInput
+              style={styles.modalInput}
+              value={editCompany}
+              onChangeText={setEditCompany}
+              placeholder="Studio or Company (optional)"
+              placeholderTextColor="#74776F"
+            />
 
             <Text style={styles.fieldLabel}>GST Number (Optional)</Text>
             <TextInput
@@ -394,6 +408,8 @@ export default function AccountScreen() {
               value={editGst}
               onChangeText={setEditGst}
               autoCapitalize="characters"
+              placeholder="24AAAAA0000A1Z5 (optional)"
+              placeholderTextColor="#74776F"
             />
 
             <TouchableOpacity
@@ -428,12 +444,19 @@ export default function AccountScreen() {
               value={addrStreet}
               onChangeText={setAddrStreet}
               placeholder="e.g. 150 Feet Ring Road"
+              placeholderTextColor="#74776F"
             />
 
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.fieldLabel}>City *</Text>
-                <TextInput style={styles.modalInput} value={addrCity} onChangeText={setAddrCity} />
+                <TextInput
+                  style={styles.modalInput}
+                  value={addrCity}
+                  onChangeText={setAddrCity}
+                  placeholder="e.g. Rajkot"
+                  placeholderTextColor="#74776F"
+                />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.fieldLabel}>Pincode *</Text>
@@ -442,12 +465,20 @@ export default function AccountScreen() {
                   value={addrPostal}
                   onChangeText={setAddrPostal}
                   keyboardType="number-pad"
+                  placeholder="e.g. 360002"
+                  placeholderTextColor="#74776F"
                 />
               </View>
             </View>
 
             <Text style={styles.fieldLabel}>State</Text>
-            <TextInput style={styles.modalInput} value={addrState} onChangeText={setAddrState} />
+            <TextInput
+              style={styles.modalInput}
+              value={addrState}
+              onChangeText={setAddrState}
+              placeholder="Gujarat"
+              placeholderTextColor="#74776F"
+            />
 
             <TouchableOpacity
               style={styles.modalSaveBtn}
@@ -877,7 +908,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E7E0D5',
     borderRadius: 8,
-    backgroundColor: '#F8F5EF',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 13,

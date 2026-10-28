@@ -131,7 +131,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="name@example.com"
-                  placeholderTextColor="#A0A6B2"
+                  placeholderTextColor="#74776F"
                   value={email}
                   onChangeText={(val) => {
                     setEmail(val);
@@ -151,7 +151,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={[styles.input, { paddingRight: 40 }]}
                   placeholder="Enter your password"
-                  placeholderTextColor="#A0A6B2"
+                  placeholderTextColor="#74776F"
                   value={password}
                   onChangeText={(val) => {
                     setPassword(val);
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E7E0D5',
     borderRadius: 8,
-    backgroundColor: '#F8F5EF',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
   },
   inputIcon: {

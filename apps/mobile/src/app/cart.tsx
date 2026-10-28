@@ -231,6 +231,7 @@ export default function CartScreen() {
               <View style={styles.couponRow}>
                 <TextInput
                   placeholder="Enter coupon code"
+                  placeholderTextColor="#74776F"
                   value={couponCode}
                   onChangeText={setCouponCode}
                   autoCapitalize="characters"
@@ -497,8 +498,8 @@ const styles = StyleSheet.create({
   couponInput: {
     flex: 1,
     height: 42,
-    backgroundColor: '#F8F5EF',
-    borderRadius: 4,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 6,
     borderWidth: 1,
     borderColor: '#E7E0D5',
     paddingHorizontal: 12,

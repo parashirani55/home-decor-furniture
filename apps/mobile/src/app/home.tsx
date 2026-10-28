@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   StyleSheet,
   View,
@@ -24,10 +24,188 @@ import { sweetAlert } from '@/components/ui/SweetAlert';
 
 const { width } = Dimensions.get('window');
 
+// Memoized Horizontal Card for smooth 60 FPS horizontal scrolling
+const ProductHorizontalCard = React.memo(
+  ({
+    product,
+    isFav,
+    onPress,
+    onToggleFav,
+    onAdd,
+    onWhatsApp,
+  }: {
+    product: any;
+    isFav: boolean;
+    onPress: () => void;
+    onToggleFav: () => void;
+    onAdd: () => void;
+    onWhatsApp: () => void;
+  }) => {
+    return (
+      <TouchableOpacity
+        style={[styles.productCard, styles.horizontalCard]}
+        onPress={onPress}
+        activeOpacity={0.9}
+      >
+        <View style={styles.imageWrapper}>
+          <Image
+            source={{ uri: product.image }}
+            style={styles.productImage}
+            resizeMode="contain"
+          />
+          <View style={styles.ratingBadge}>
+            <FontAwesome name="star" size={11} color="#C49A57" />
+            <Text style={styles.ratingText}>{product.rating}</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.heartBtn}
+            onPress={onToggleFav}
+          >
+            <FontAwesome
+              name={isFav ? 'heart' : 'heart-o'}
+              size={16}
+              color={isFav ? '#173F35' : '#74776F'}
+            />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.productInfo}>
+          <Text style={styles.productTitle} numberOfLines={1} ellipsizeMode="tail">
+            {product.title}
+          </Text>
+          <Text style={styles.productMaterial} numberOfLines={1} ellipsizeMode="tail">
+            {product.material || 'Solid Wood'}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6, gap: 4 }}>
+            <FontAwesome6 name="store" size={10} color="#173F35" />
+            <Text style={{ fontSize: 10, color: '#173F35', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
+              Store Pickup (Rajkot)
+            </Text>
+          </View>
+          <View style={styles.productFooter}>
+            <Text style={[styles.productPrice, { color: '#173F35', flexShrink: 0 }]}>
+              {product.price}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+              <TouchableOpacity
+                style={styles.cardWaBtn}
+                onPress={onWhatsApp}
+                accessibilityRole="button"
+                accessibilityLabel="Enquire on WhatsApp"
+              >
+                <FontAwesome name="whatsapp" size={15} color="#fff" />
+              </TouchableOpacity>
+              <PrimaryButton
+                size="sm"
+                iconName="plus"
+                iconType="fa6"
+                onPress={onAdd}
+                style={styles.cardAddBtn}
+              />
+            </View>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  }
+);
+
+// Memoized Feed Card for fast list rendering and zero lag
+const ProductFeedCard = React.memo(
+  ({
+    product,
+    isFav,
+    onPress,
+    onToggleFav,
+    onAdd,
+    onWhatsApp,
+  }: {
+    product: any;
+    isFav: boolean;
+    onPress: () => void;
+    onToggleFav: () => void;
+    onAdd: () => void;
+    onWhatsApp: () => void;
+  }) => {
+    return (
+      <TouchableOpacity
+        style={styles.feedCard}
+        onPress={onPress}
+        activeOpacity={0.9}
+      >
+        <View style={styles.feedImageWrapper}>
+          <Image
+            source={{ uri: product.image }}
+            style={styles.feedProductImage}
+            resizeMode="contain"
+          />
+          <View style={styles.feedRatingBadge}>
+            <FontAwesome name="star" size={12} color="#C49A57" />
+            <Text style={styles.feedRatingText}>{product.rating}</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.feedHeartBtn}
+            onPress={onToggleFav}
+          >
+            <FontAwesome
+              name={isFav ? 'heart' : 'heart-o'}
+              size={18}
+              color={isFav ? '#173F35' : '#74776F'}
+            />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.feedProductInfo}>
+          <View style={styles.feedTitleRow}>
+            <Text style={styles.feedProductTitle} numberOfLines={1} ellipsizeMode="tail">
+              {product.title}
+            </Text>
+            <Text style={[styles.feedProductPrice, { color: '#173F35', flexShrink: 0 }]}>
+              {product.price}
+            </Text>
+          </View>
+          <Text style={styles.feedProductDesc} numberOfLines={2} ellipsizeMode="tail">
+            {product.description}
+          </Text>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 6, gap: 5 }}>
+            <FontAwesome6 name="store" size={11} color="#173F35" />
+            <Text style={{ fontSize: 11, color: '#173F35', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
+              Store Pickup Only • Rajkot Workshop (Gujarat)
+            </Text>
+          </View>
+
+          <View style={styles.feedFooter}>
+            <View style={styles.feedTags}>
+              <View style={styles.feedTag}>
+                <Text style={styles.feedTagText} numberOfLines={1}>
+                  {product.material || 'Solid Wood'}
+                </Text>
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+              <WhatsAppButton
+                size="sm"
+                onPress={onWhatsApp}
+              />
+              <PrimaryButton
+                title="Add"
+                size="sm"
+                iconName="bag-shopping"
+                iconType="fa6"
+                onPress={onAdd}
+              />
+            </View>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  }
+);
+
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [feedLimit, setFeedLimit] = useState<number>(20);
 
   const {
     cartCount,
@@ -67,21 +245,42 @@ export default function HomeScreen() {
     });
   }, [selectedCategory, displayProducts, selectedCatObj]);
 
+  const visibleFilteredProducts = useMemo(() => {
+    return activeFilteredProducts.slice(0, feedLimit);
+  }, [activeFilteredProducts, feedLimit]);
+
+  const visibleAllProducts = useMemo(() => {
+    return displayProducts.slice(0, feedLimit);
+  }, [displayProducts, feedLimit]);
+
   const isFilterActive = selectedCategory !== 'ALL';
 
-  const handleClearCategoryFilter = () => {
-    setSelectedCategory('ALL');
-  };
+  // Reset feed pagination on category change
+  useEffect(() => {
+    setFeedLimit(20);
+  }, [selectedCategory]);
 
-  const handleAddToCart = (product: any) => {
+  const handleClearCategoryFilter = useCallback(() => {
+    setSelectedCategory('ALL');
+  }, []);
+
+  const handleAddToCart = useCallback((product: any) => {
     addToCart(product);
     sweetAlert.success('Added to Bag', `${product.title} has been added to your shopping bag.`);
-  };
+  }, [addToCart]);
 
-  const handleWhatsAppEnquiry = (product: any) => {
+  const handleWhatsAppEnquiry = useCallback((product: any) => {
     const text = `Namaste Home Decor Furniture (Rajkot), I am inquiring about:\n\n*Product:* ${product.title}\n*Price:* ${product.price}\n*Material:* ${product.material}\n\nPlease confirm availability for store pickup at your Rajkot workshop.`;
     Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent(text)}`);
-  };
+  }, []);
+
+  const handleToggleFav = useCallback((productId: string) => {
+    toggleFavorite(productId);
+  }, [toggleFavorite]);
+
+  const handleProductPress = useCallback((productId: string) => {
+    router.push(`/product/${productId}` as any);
+  }, [router]);
 
   // Android Hardware Back Button to clear category filter before exiting
   useEffect(() => {
@@ -94,7 +293,7 @@ export default function HomeScreen() {
     };
     const sub = BackHandler.addEventListener('hardwareBackPress', onBackPress);
     return () => sub.remove();
-  }, [isFilterActive]);
+  }, [isFilterActive, handleClearCategoryFilter]);
 
   const galleryProduct = displayProducts.find(
     (p: any) => p.id === '627eaf78-0294-4270-948f-ebffa0fc2665'
@@ -102,133 +301,6 @@ export default function HomeScreen() {
   const galleryProductImage =
     galleryProduct?.image || normalizeImageUrl('/uploads/catalog/hdf_ss_p26_img01.png');
   const galleryProductPrice = galleryProduct?.price || '₹25,000';
-
-  const renderProductCard = (product: any, isHorizontal = false) => (
-    <TouchableOpacity 
-      key={product.id} 
-      style={[styles.productCard, isHorizontal ? styles.horizontalCard : styles.gridCard]}
-      onPress={() => router.push(`/product/${product.id}` as any)}
-      activeOpacity={0.9}
-    >
-      <View style={styles.imageWrapper}>
-        <Image
-          source={{ uri: product.image }}
-          style={styles.productImage}
-          resizeMode="contain"
-        />
-        <View style={styles.ratingBadge}>
-          <FontAwesome name="star" size={11} color="#C49A57" />
-          <Text style={styles.ratingText}>{product.rating}</Text>
-        </View>
-        <TouchableOpacity 
-          style={styles.heartBtn} 
-          onPress={() => toggleFavorite(product.id)}
-        >
-          <FontAwesome
-            name={isFavorite(product.id) ? "heart" : "heart-o"}
-            size={16}
-            color={isFavorite(product.id) ? "#173F35" : "#74776F"}
-          />
-        </TouchableOpacity>
-      </View>
-      <View style={styles.productInfo}>
-        <Text style={styles.productTitle} numberOfLines={1} ellipsizeMode="tail">{product.title}</Text>
-        <Text style={styles.productMaterial} numberOfLines={1} ellipsizeMode="tail">{product.material || 'Solid Wood'}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6, gap: 4 }}>
-          <FontAwesome6 name="store" size={10} color="#173F35" />
-          <Text style={{ fontSize: 10, color: '#173F35', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
-            Store Pickup (Rajkot)
-          </Text>
-        </View>
-        <View style={styles.productFooter}>
-          <Text style={[styles.productPrice, { color: '#173F35', flexShrink: 0 }]}>{product.price}</Text>
-          <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-            <TouchableOpacity 
-              style={styles.cardWaBtn} 
-              onPress={() => handleWhatsAppEnquiry(product)}
-              accessibilityRole="button"
-              accessibilityLabel="Enquire on WhatsApp"
-            >
-              <FontAwesome name="whatsapp" size={15} color="#fff" />
-            </TouchableOpacity>
-            <PrimaryButton
-              size="sm"
-              iconName="plus"
-              iconType="fa6"
-              onPress={() => handleAddToCart(product)}
-              style={styles.cardAddBtn}
-            />
-          </View>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-
-  const renderFeedCard = (product: any) => (
-    <TouchableOpacity 
-      key={`feed-${product.id}`} 
-      style={styles.feedCard}
-      onPress={() => router.push(`/product/${product.id}` as any)}
-      activeOpacity={0.9}
-    >
-      <View style={styles.feedImageWrapper}>
-        <Image
-          source={{ uri: product.image }}
-          style={styles.feedProductImage}
-          resizeMode="contain"
-        />
-        <View style={styles.feedRatingBadge}>
-          <FontAwesome name="star" size={12} color="#C49A57" />
-          <Text style={styles.feedRatingText}>{product.rating}</Text>
-        </View>
-        <TouchableOpacity 
-          style={styles.feedHeartBtn} 
-          onPress={() => toggleFavorite(product.id)}
-        >
-          <FontAwesome
-            name={isFavorite(product.id) ? "heart" : "heart-o"}
-            size={18}
-            color={isFavorite(product.id) ? "#173F35" : "#74776F"}
-          />
-        </TouchableOpacity>
-      </View>
-      <View style={styles.feedProductInfo}>
-        <View style={styles.feedTitleRow}>
-          <Text style={styles.feedProductTitle} numberOfLines={1} ellipsizeMode="tail">{product.title}</Text>
-          <Text style={[styles.feedProductPrice, { color: '#173F35', flexShrink: 0 }]}>{product.price}</Text>
-        </View>
-        <Text style={styles.feedProductDesc} numberOfLines={2} ellipsizeMode="tail">{product.description}</Text>
-        
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 6, gap: 5 }}>
-          <FontAwesome6 name="store" size={11} color="#173F35" />
-          <Text style={{ fontSize: 11, color: '#173F35', fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
-            Store Pickup Only • Rajkot Workshop (Gujarat)
-          </Text>
-        </View>
-
-        <View style={styles.feedFooter}>
-          <View style={styles.feedTags}>
-            <View style={styles.feedTag}>
-              <Text style={styles.feedTagText} numberOfLines={1}>{product.material || 'Solid Wood'}</Text>
-            </View>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-            <WhatsAppButton
-              size="sm"
-              onPress={() => handleWhatsAppEnquiry(product)}
-            />
-            <PrimaryButton
-              title="Add"
-              size="sm"
-              iconName="bag-shopping"
-              iconType="fa6"
-              onPress={() => handleAddToCart(product)}
-            />
-          </View>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
 
   return (
     <View style={styles.container}>
@@ -391,9 +463,33 @@ export default function HomeScreen() {
               </View>
             ) : (
               /* Product List for Filter */
-              <View style={styles.feedContainer}>
-                {activeFilteredProducts.map((product: any) => renderFeedCard(product))}
-              </View>
+              <>
+                <View style={styles.feedContainer}>
+                  {visibleFilteredProducts.map((product: any) => (
+                    <ProductFeedCard
+                      key={`filter-${product.id}`}
+                      product={product}
+                      isFav={isFavorite(product.id)}
+                      onPress={() => handleProductPress(product.id)}
+                      onToggleFav={() => handleToggleFav(product.id)}
+                      onAdd={() => handleAddToCart(product)}
+                      onWhatsApp={() => handleWhatsAppEnquiry(product)}
+                    />
+                  ))}
+                </View>
+                {activeFilteredProducts.length > feedLimit && (
+                  <TouchableOpacity
+                    style={styles.loadMoreBtn}
+                    onPress={() => setFeedLimit((prev) => prev + 24)}
+                    activeOpacity={0.8}
+                  >
+                    <FontAwesome6 name="arrow-down" size={12} color="#173F35" style={{ marginRight: 6 }} />
+                    <Text style={styles.loadMoreBtnText}>
+                      Load More Pieces ({activeFilteredProducts.length - feedLimit} remaining)
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </>
             )}
           </View>
         ) : (
@@ -495,9 +591,17 @@ export default function HomeScreen() {
             </View>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.popularScroll} contentContainerStyle={{ paddingHorizontal: 16 }}>
-              {displayProducts.slice(0, 5).map((product: any) => 
-                renderProductCard(product, true)
-              )}
+              {displayProducts.slice(0, 8).map((product: any) => (
+                <ProductHorizontalCard
+                  key={`featured-${product.id}`}
+                  product={product}
+                  isFav={isFavorite(product.id)}
+                  onPress={() => handleProductPress(product.id)}
+                  onToggleFav={() => handleToggleFav(product.id)}
+                  onAdd={() => handleAddToCart(product)}
+                  onWhatsApp={() => handleWhatsAppEnquiry(product)}
+                />
+              ))}
             </ScrollView>
 
             {/* All Products Feed */}
@@ -506,8 +610,30 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.feedContainer}>
-              {displayProducts.map((product: any) => renderFeedCard(product))}
+              {visibleAllProducts.map((product: any) => (
+                <ProductFeedCard
+                  key={`all-${product.id}`}
+                  product={product}
+                  isFav={isFavorite(product.id)}
+                  onPress={() => handleProductPress(product.id)}
+                  onToggleFav={() => handleToggleFav(product.id)}
+                  onAdd={() => handleAddToCart(product)}
+                  onWhatsApp={() => handleWhatsAppEnquiry(product)}
+                />
+              ))}
             </View>
+            {displayProducts.length > feedLimit && (
+              <TouchableOpacity
+                style={styles.loadMoreBtn}
+                onPress={() => setFeedLimit((prev) => prev + 24)}
+                activeOpacity={0.8}
+              >
+                <FontAwesome6 name="arrow-down" size={12} color="#173F35" style={{ marginRight: 6 }} />
+                <Text style={styles.loadMoreBtnText}>
+                  Load More Pieces ({displayProducts.length - feedLimit} remaining)
+                </Text>
+              </TouchableOpacity>
+            )}
           </>
         )}
 
@@ -1049,5 +1175,23 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#E7E0D5',
     paddingTop: 10,
+  },
+  loadMoreBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#173F35',
+    borderRadius: 8,
+    paddingVertical: 12,
+    marginHorizontal: 16,
+    marginTop: 14,
+    marginBottom: 10,
+  },
+  loadMoreBtnText: {
+    color: '#173F35',
+    fontWeight: '800',
+    fontSize: 13,
   },
 });

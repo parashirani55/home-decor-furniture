@@ -7,6 +7,7 @@ export default function LoadingScreen() {
   const router = useRouter();
   const glowOpacity = useRef(new Animated.Value(0.7)).current;
   const glowScale = useRef(new Animated.Value(1)).current;
+  const logoScale = useRef(new Animated.Value(1)).current;
   const loadingProgress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -19,6 +20,11 @@ export default function LoadingScreen() {
             duration: 1200,
             useNativeDriver: true,
           }),
+          Animated.timing(logoScale, {
+            toValue: 1.03,
+            duration: 1200,
+            useNativeDriver: true,
+          }),
           Animated.timing(glowOpacity, {
             toValue: 0.35,
             duration: 1200,
@@ -27,6 +33,11 @@ export default function LoadingScreen() {
         ]),
         Animated.parallel([
           Animated.timing(glowScale, {
+            toValue: 1,
+            duration: 1200,
+            useNativeDriver: true,
+          }),
+          Animated.timing(logoScale, {
             toValue: 1,
             duration: 1200,
             useNativeDriver: true,
@@ -85,7 +96,7 @@ export default function LoadingScreen() {
           style={[
             styles.logoWrapper,
             {
-              transform: [{ scale: glowScale }],
+              transform: [{ scale: logoScale }],
             },
           ]}
         >
@@ -142,8 +153,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#F8F5EF',
-    padding: 16,
-    borderRadius: 24,
+    padding: 12,
+    borderRadius: 18,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
@@ -151,8 +162,8 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   logoImage: {
-    width: 140,
-    height: 152,
+    width: 110,
+    height: 119,
   },
   brandTitle: {
     fontSize: 16,

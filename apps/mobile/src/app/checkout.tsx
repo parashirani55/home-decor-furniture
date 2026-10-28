@@ -14,7 +14,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { useAppContext } from '@/context/AppContext';
-import { checkoutApi } from '@/services/api';
+import { checkoutApi, ordersApi } from '@/services/api';
 import { PrimaryButton, SecondaryButton } from '@/components/ui/Button';
 import { sweetAlert } from '@/components/ui/SweetAlert';
 import {
@@ -197,6 +197,9 @@ export default function CheckoutScreen() {
       if (!createdOrder || !createdOrder.orderNumber) {
         throw new Error('Order creation was not confirmed by the server.');
       }
+
+      // Persist to local placed orders cache for immediate availability in Orders tab
+      await ordersApi.saveLocalPlacedOrder(createdOrder);
 
       // Clear cart only after verified backend order creation
       clearCart();

@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
   CART: 'varina_mobile_cart',
   FAVORITES: 'varina_mobile_favorites',
   COUPON: 'varina_mobile_coupon',
+  LOCAL_ORDERS: 'hdf_local_placed_orders',
 };
 
 // Check if a key contains sensitive authentication credentials

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   StyleSheet,
   View,
@@ -12,7 +12,7 @@ import {
   BackHandler,
   Image,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6, FontAwesome } from '@expo/vector-icons';
 import { useAppContext } from '@/context/AppContext';
@@ -55,40 +55,49 @@ export default function OrdersScreen() {
 
   const fetchOrders = async () => {
     try {
-      const data = await ordersApi.getOrders();
-      if (Array.isArray(data)) {
-        setOrders(data);
-        setLoading(false);
-        setRefreshing(false);
-        return;
+      // 1. Fetch remote orders from backend
+      let remoteOrders: any[] = [];
+      try {
+        const data = await ordersApi.getOrders();
+        if (Array.isArray(data)) {
+          remoteOrders = data;
+        }
+      } catch (apiErr) {
+        console.log('Remote orders fetch notice:', apiErr);
       }
 
-      // Offline / fallback mock orders
-      setOrders([
-        {
-          id: 'ord-fallback-1',
-          orderNumber: 'HDF-2026-9041',
-          status: 'SHIPPED',
-          paymentStatus: 'PAID',
-          subtotal: 145000,
-          discountAmount: 0,
-          shippingFee: 0,
-          taxAmount: 0,
-          totalAmount: 145000,
-          createdAt: new Date().toISOString(),
-          trackingNumber: 'HDF-DEL-88219',
-          items: [
-            {
-              id: 'item-1',
-              title: 'Royal Shekhawati Handcrafted Saagwood Jhulla',
-              quantity: 1,
-              unitPrice: 145000,
-              totalPrice: 145000,
-              sku: 'HDF-JHULLA-10001',
-            },
-          ],
-        },
-      ]);
+      // 2. Fetch locally placed orders (from checkout sessions)
+      let localOrders: any[] = [];
+      try {
+        localOrders = await ordersApi.getLocalPlacedOrders();
+      } catch (localErr) {
+        console.log('Local orders read notice:', localErr);
+      }
+
+      // 3. Merge: remote orders are authoritative, but newly placed local orders are kept until synced
+      const combinedMap = new Map<string, any>();
+
+      // Insert remote orders first
+      for (const ord of remoteOrders) {
+        const key = String(ord.orderNumber || ord.id);
+        combinedMap.set(key, ord);
+      }
+
+      // Prepend local orders if not already in remote
+      for (const ord of localOrders) {
+        const key = String(ord.orderNumber || ord.id);
+        if (!combinedMap.has(key)) {
+          combinedMap.set(key, ord);
+        }
+      }
+
+      const finalOrders = Array.from(combinedMap.values()).sort((a, b) => {
+        const dateA = new Date(a.createdAt || 0).getTime();
+        const dateB = new Date(b.createdAt || 0).getTime();
+        return dateB - dateA;
+      });
+
+      setOrders(finalOrders);
     } catch (err) {
       console.error('Fetch orders error', err);
     } finally {
@@ -97,9 +106,11 @@ export default function OrdersScreen() {
     }
   };
 
-  useEffect(() => {
-    fetchOrders();
-  }, [token]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchOrders();
+    }, [token])
+  );
 
   const onRefresh = () => {
     setRefreshing(true);

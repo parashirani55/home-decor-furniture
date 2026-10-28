@@ -158,7 +158,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Paras Hirani"
-                placeholderTextColor="#A0A6B2"
+                placeholderTextColor="#74776F"
                 value={name}
                 onChangeText={setName}
               />
@@ -170,7 +170,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g. paras@example.com"
-                placeholderTextColor="#A0A6B2"
+                placeholderTextColor="#74776F"
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
@@ -185,7 +185,7 @@ export default function RegisterScreen() {
                 <TextInput
                   style={[styles.input, { flex: 1, borderWidth: 0, marginBottom: 0 }]}
                   placeholder="Create a strong password"
-                  placeholderTextColor="#A0A6B2"
+                  placeholderTextColor="#74776F"
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
@@ -209,7 +209,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g. +91 90161 43088"
-                placeholderTextColor="#A0A6B2"
+                placeholderTextColor="#74776F"
                 value={phone}
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
@@ -226,7 +226,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Royal Interiors"
-                placeholderTextColor="#A0A6B2"
+                placeholderTextColor="#74776F"
                 value={companyName}
                 onChangeText={setCompanyName}
               />
@@ -237,7 +237,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g. 24AAAAA0000A1Z5"
-                placeholderTextColor="#A0A6B2"
+                placeholderTextColor="#74776F"
                 value={gstNumber}
                 onChangeText={setGstNumber}
                 autoCapitalize="characters"
@@ -254,7 +254,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g. 150 Feet Ring Road"
-                placeholderTextColor="#A0A6B2"
+                placeholderTextColor="#74776F"
                 value={street}
                 onChangeText={setStreet}
               />
@@ -265,19 +265,21 @@ export default function RegisterScreen() {
                 <Text style={styles.label}>City</Text>
                 <TextInput
                   style={styles.input}
+                  placeholder="e.g. Rajkot"
                   value={city}
                   onChangeText={setCity}
-                  placeholderTextColor="#A0A6B2"
+                  placeholderTextColor="#74776F"
                 />
               </View>
               <View style={[styles.inputGroup, { flex: 1 }]}>
                 <Text style={styles.label}>Pincode</Text>
                 <TextInput
                   style={styles.input}
+                  placeholder="e.g. 360002"
                   value={postalCode}
                   onChangeText={setPostalCode}
                   keyboardType="number-pad"
-                  placeholderTextColor="#A0A6B2"
+                  placeholderTextColor="#74776F"
                 />
               </View>
             </View>
@@ -394,7 +396,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E7E0D5',
     borderRadius: 8,
-    backgroundColor: '#F8F5EF',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 14,
@@ -406,7 +408,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E7E0D5',
     borderRadius: 8,
-    backgroundColor: '#F8F5EF',
+    backgroundColor: '#FFFFFF',
     paddingRight: 6,
   },
   b2bDivider: {

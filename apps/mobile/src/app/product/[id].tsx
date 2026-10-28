@@ -39,6 +39,35 @@ export default function ProductScreen() {
   const [liveProduct, setLiveProduct] = useState<any>(null);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
 
+  // Zoom States
+  const [inlineZoom, setInlineZoom] = useState<number>(1.0);
+  const [fullscreenZoomModal, setFullscreenZoomModal] = useState<boolean>(false);
+  const [modalZoomScale, setModalZoomScale] = useState<number>(1.0);
+
+  const handleZoomIn = () => {
+    setInlineZoom((prev) => Math.min(Number((prev + 0.25).toFixed(2)), 2.5));
+  };
+
+  const handleZoomOut = () => {
+    setInlineZoom((prev) => Math.max(Number((prev - 0.25).toFixed(2)), 1.0));
+  };
+
+  const handleZoomReset = () => {
+    setInlineZoom(1.0);
+  };
+
+  const handleModalZoomIn = () => {
+    setModalZoomScale((prev) => Math.min(Number((prev + 0.5).toFixed(2)), 4.0));
+  };
+
+  const handleModalZoomOut = () => {
+    setModalZoomScale((prev) => Math.max(Number((prev - 0.5).toFixed(2)), 1.0));
+  };
+
+  const handleModalZoomReset = () => {
+    setModalZoomScale(1.0);
+  };
+
   // Reviews State
   const [reviews, setReviews] = useState<any[]>([]);
   const [loadingReviews, setLoadingReviews] = useState(false);
@@ -239,13 +268,78 @@ export default function ProductScreen() {
       <StatusBar style="dark" />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
-        {/* Main Product Image */}
+        {/* Main Product Image (Enlarged display section with zoom controls) */}
         <View style={styles.imageContainer}>
-          <Image
-            source={{ uri: currentImage }}
-            style={styles.image}
-            resizeMode="contain"
-          />
+          <TouchableOpacity
+            activeOpacity={0.96}
+            onPress={() => {
+              setModalZoomScale(Math.max(inlineZoom, 1.0));
+              setFullscreenZoomModal(true);
+            }}
+            style={styles.imageTouchable}
+          >
+            <View style={[styles.imageTransformWrapper, { transform: [{ scale: inlineZoom }] }]}>
+              <Image
+                source={{ uri: currentImage }}
+                style={styles.image}
+                resizeMode="contain"
+              />
+            </View>
+          </TouchableOpacity>
+
+          {/* Floating Zoom Controls Bar */}
+          <View style={styles.zoomControlsBar}>
+            <TouchableOpacity
+              style={styles.zoomBtn}
+              onPress={handleZoomOut}
+              disabled={inlineZoom <= 1.0}
+              accessibilityLabel="Zoom Out"
+            >
+              <FontAwesome6
+                name="minus"
+                size={12}
+                color={inlineZoom <= 1.0 ? '#A0A6B2' : '#173F35'}
+              />
+            </TouchableOpacity>
+
+            <View style={styles.zoomLevelBadge}>
+              <Text style={styles.zoomLevelText}>{Math.round(inlineZoom * 100)}%</Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.zoomBtn}
+              onPress={handleZoomIn}
+              disabled={inlineZoom >= 2.5}
+              accessibilityLabel="Zoom In"
+            >
+              <FontAwesome6
+                name="plus"
+                size={12}
+                color={inlineZoom >= 2.5 ? '#A0A6B2' : '#173F35'}
+              />
+            </TouchableOpacity>
+
+            {inlineZoom > 1.0 && (
+              <TouchableOpacity
+                style={styles.zoomBtn}
+                onPress={handleZoomReset}
+                accessibilityLabel="Reset Zoom"
+              >
+                <FontAwesome6 name="arrow-rotate-left" size={11} color="#C49A57" />
+              </TouchableOpacity>
+            )}
+
+            <TouchableOpacity
+              style={[styles.zoomBtn, styles.fullscreenExpandBtn]}
+              onPress={() => {
+                setModalZoomScale(Math.max(inlineZoom, 1.0));
+                setFullscreenZoomModal(true);
+              }}
+              accessibilityLabel="Open Fullscreen Zoom"
+            >
+              <FontAwesome6 name="expand" size={12} color="#173F35" />
+            </TouchableOpacity>
+          </View>
 
           {/* Navigation and Favorite buttons */}
           <View style={[styles.headerButtons, { top: Math.max(insets.top + 8, 16) }]}>
@@ -276,7 +370,10 @@ export default function ProductScreen() {
                   <TouchableOpacity
                     key={`thumb-${idx}`}
                     style={[styles.thumbnailWrap, isSelected && styles.thumbnailWrapActive]}
-                    onPress={() => setActiveImageIndex(idx)}
+                    onPress={() => {
+                      setActiveImageIndex(idx);
+                      setInlineZoom(1.0);
+                    }}
                     activeOpacity={0.8}
                   >
                     <Image
@@ -567,6 +664,120 @@ export default function ProductScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Fullscreen Interactive Zoom Modal with Pinch & Pan Gestures */}
+      <Modal
+        visible={fullscreenZoomModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setFullscreenZoomModal(false)}
+      >
+        <View style={styles.modalZoomOverlay}>
+          <StatusBar style="light" />
+
+          {/* Top Bar with Title, Gallery Index, and Close Button */}
+          <View style={[styles.modalZoomHeader, { paddingTop: Math.max(insets.top, 14) }]}>
+            <View style={{ flex: 1, marginRight: 12 }}>
+              <Text style={styles.modalZoomProductTitle} numberOfLines={1}>
+                {product.title}
+              </Text>
+              <Text style={styles.modalZoomSubtitle}>
+                Inspection View {activeImageIndex + 1} of {galleryImages.length || 1} • {Math.round(modalZoomScale * 100)}% Scale
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.modalZoomCloseBtn}
+              onPress={() => setFullscreenZoomModal(false)}
+              accessibilityLabel="Close Zoom View"
+            >
+              <FontAwesome6 name="xmark" size={18} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Pinch-to-zoom Native ScrollView Container */}
+          <ScrollView
+            style={styles.modalZoomScrollView}
+            contentContainerStyle={styles.modalZoomScrollContent}
+            maximumZoomScale={4.0}
+            minimumZoomScale={1.0}
+            zoomScale={modalZoomScale}
+            showsHorizontalScrollIndicator={false}
+            showsVerticalScrollIndicator={false}
+            centerContent
+          >
+            <Image
+              source={{ uri: currentImage }}
+              style={styles.modalZoomImage}
+              resizeMode="contain"
+            />
+          </ScrollView>
+
+          {/* Bottom Zoom Controls & Gallery Thumbnail Strip */}
+          <View style={[styles.modalZoomBottomBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+            {galleryImages.length > 1 && (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.modalThumbsRow}
+                style={{ maxHeight: 60, marginBottom: 12 }}
+              >
+                {galleryImages.map((uri, idx) => (
+                  <TouchableOpacity
+                    key={`modal-thumb-${idx}`}
+                    onPress={() => {
+                      setActiveImageIndex(idx);
+                      setInlineZoom(1.0);
+                    }}
+                    style={[
+                      styles.modalThumbItem,
+                      idx === activeImageIndex && styles.modalThumbItemActive,
+                    ]}
+                  >
+                    <Image source={{ uri }} style={styles.modalThumbImg} resizeMode="contain" />
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
+
+            <View style={styles.modalControlsRow}>
+              <TouchableOpacity
+                style={styles.modalActionBtn}
+                onPress={handleModalZoomOut}
+                disabled={modalZoomScale <= 1.0}
+                accessibilityLabel="Zoom Out"
+              >
+                <FontAwesome6
+                  name="minus"
+                  size={14}
+                  color={modalZoomScale <= 1.0 ? '#555555' : '#FFFFFF'}
+                />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalResetBtn}
+                onPress={handleModalZoomReset}
+                accessibilityLabel="Reset Zoom Fit"
+              >
+                <FontAwesome6 name="arrow-rotate-left" size={13} color="#C49A57" style={{ marginRight: 6 }} />
+                <Text style={styles.modalResetText}>Reset Fit ({Math.round(modalZoomScale * 100)}%)</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalActionBtn}
+                onPress={handleModalZoomIn}
+                disabled={modalZoomScale >= 4.0}
+                accessibilityLabel="Zoom In"
+              >
+                <FontAwesome6
+                  name="plus"
+                  size={14}
+                  color={modalZoomScale >= 4.0 ? '#555555' : '#FFFFFF'}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -595,13 +806,69 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: width,
-    height: width * 1.05,
+    height: Math.min(Math.round(width * 1.18), 470),
     position: 'relative',
     backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  image: {
+  imageTouchable: {
     width: '100%',
     height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  imageTransformWrapper: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  image: {
+    width: '92%',
+    height: '92%',
+  },
+  zoomControlsBar: {
+    position: 'absolute',
+    bottom: 14,
+    right: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 20,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: '#E7E0D5',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 5,
+    gap: 4,
+    zIndex: 5,
+  },
+  zoomBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#F8F5EF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  zoomLevelBadge: {
+    paddingHorizontal: 6,
+    minWidth: 40,
+    alignItems: 'center',
+  },
+  zoomLevelText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#173F35',
+  },
+  fullscreenExpandBtn: {
+    backgroundColor: '#EBF2EE',
   },
   headerButtons: {
     position: 'absolute',
@@ -944,7 +1211,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E7E0D5',
     borderRadius: 8,
-    backgroundColor: '#F8F5EF',
+    backgroundColor: '#FFFFFF',
     padding: 10,
     fontSize: 13,
     color: '#252923',
@@ -1014,5 +1281,109 @@ const styles = StyleSheet.create({
   variantChipPriceActive: {
     color: '#173F35',
     fontWeight: '700',
+  },
+  modalZoomOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 17, 21, 0.98)',
+  },
+  modalZoomHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  modalZoomProductTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  modalZoomSubtitle: {
+    fontSize: 12,
+    color: '#C49A57',
+    marginTop: 2,
+    fontWeight: '600',
+  },
+  modalZoomCloseBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalZoomScrollView: {
+    flex: 1,
+  },
+  modalZoomScrollContent: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 10,
+  },
+  modalZoomImage: {
+    width: width,
+    height: width * 1.25,
+  },
+  modalZoomBottomBar: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(15, 17, 21, 0.95)',
+  },
+  modalThumbsRow: {
+    gap: 10,
+    alignItems: 'center',
+  },
+  modalThumbItem: {
+    width: 52,
+    height: 52,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+    backgroundColor: '#FFFFFF',
+    padding: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalThumbItemActive: {
+    borderColor: '#C49A57',
+    borderWidth: 2,
+  },
+  modalThumbImg: {
+    width: '100%',
+    height: '100%',
+  },
+  modalControlsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
+  },
+  modalActionBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalResetBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(196, 154, 87, 0.2)',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#C49A57',
+  },
+  modalResetText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
 });

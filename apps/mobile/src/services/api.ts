@@ -349,8 +349,35 @@ export const ordersApi = {
     if (params?.page) query.append('page', String(params.page));
     if (params?.limit) query.append('limit', String(params.limit));
 
-    const res = await request<any[]>(`/orders?${query.toString()}`);
-    return res.data || [];
+    const res: any = await request<any>(`/orders?${query.toString()}`);
+    if (Array.isArray(res?.data)) return res.data;
+    if (Array.isArray(res?.data?.data)) return res.data.data;
+    if (Array.isArray(res?.orders)) return res.orders;
+    if (Array.isArray(res)) return res;
+    return [];
+  },
+
+  async saveLocalPlacedOrder(order: any) {
+    if (!order) return;
+    try {
+      const existing = (await storage.getJSON<any[]>(STORAGE_KEYS.LOCAL_ORDERS)) || [];
+      const filtered = existing.filter(
+        (o) => o.id !== order.id && o.orderNumber !== order.orderNumber
+      );
+      const updated = [order, ...filtered].slice(0, 50);
+      await storage.setJSON(STORAGE_KEYS.LOCAL_ORDERS, updated);
+    } catch (e) {
+      console.warn('Failed to save local placed order:', e);
+    }
+  },
+
+  async getLocalPlacedOrders(): Promise<any[]> {
+    try {
+      const orders = await storage.getJSON<any[]>(STORAGE_KEYS.LOCAL_ORDERS);
+      return Array.isArray(orders) ? orders : [];
+    } catch {
+      return [];
+    }
   },
 
   async getOrderById(id: string) {

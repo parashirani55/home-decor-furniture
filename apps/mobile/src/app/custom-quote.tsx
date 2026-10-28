@@ -140,7 +140,13 @@ export default function CustomQuoteScreen() {
 
         <View style={styles.card}>
           <Text style={styles.fieldLabel}>Client Name *</Text>
-          <TextInput style={styles.input} value={customerName} onChangeText={setCustomerName} />
+          <TextInput
+            style={styles.input}
+            value={customerName}
+            onChangeText={setCustomerName}
+            placeholder="e.g. Paras Hirani"
+            placeholderTextColor="#74776F"
+          />
 
           <Text style={styles.fieldLabel}>Phone Number *</Text>
           <TextInput
@@ -148,6 +154,8 @@ export default function CustomQuoteScreen() {
             value={customerPhone}
             onChangeText={setCustomerPhone}
             keyboardType="phone-pad"
+            placeholder="e.g. +91 90161 43088"
+            placeholderTextColor="#74776F"
           />
 
           <Text style={styles.fieldLabel}>Email Address *</Text>
@@ -157,16 +165,36 @@ export default function CustomQuoteScreen() {
             onChangeText={setCustomerEmail}
             autoCapitalize="none"
             keyboardType="email-address"
+            placeholder="e.g. client@example.com"
+            placeholderTextColor="#74776F"
           />
 
           <Text style={styles.fieldLabel}>Room / Placement *</Text>
-          <TextInput style={styles.input} value={roomType} onChangeText={setRoomType} />
+          <TextInput
+            style={styles.input}
+            value={roomType}
+            onChangeText={setRoomType}
+            placeholder="e.g. Formal Dining Atelier"
+            placeholderTextColor="#74776F"
+          />
 
           <Text style={styles.fieldLabel}>Timber / Wood Type</Text>
-          <TextInput style={styles.input} value={woodType} onChangeText={setWoodType} />
+          <TextInput
+            style={styles.input}
+            value={woodType}
+            onChangeText={setWoodType}
+            placeholder="e.g. Certified Solid Saagwood"
+            placeholderTextColor="#74776F"
+          />
 
           <Text style={styles.fieldLabel}>Required Dimensions (L x W x H) *</Text>
-          <TextInput style={styles.input} value={dimensions} onChangeText={setDimensions} placeholder="e.g. 6ft x 3ft x 30in" placeholderTextColor="#74776F" />
+          <TextInput
+            style={styles.input}
+            value={dimensions}
+            onChangeText={setDimensions}
+            placeholder="e.g. 6ft x 3ft x 30in"
+            placeholderTextColor="#74776F"
+          />
 
           <Text style={styles.fieldLabel}>Custom Specifications & Notes</Text>
           <TextInput
@@ -257,7 +285,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 14,
     marginBottom: 12,
-    backgroundColor: '#F8F5EF',
+    backgroundColor: '#FFFFFF',
     color: '#252923',
   },
 });
