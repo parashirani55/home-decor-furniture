@@ -10,18 +10,34 @@ export const submitReview = async (req: Request, res: Response): Promise<void> =
     return;
   }
 
-  if (!productId || !comment) {
-    res.status(400).json({ success: false, message: 'productId and comment are required.' });
+  if (!productId || !comment || typeof comment !== 'string') {
+    res.status(400).json({ success: false, message: 'Valid productId and comment are required.' });
     return;
   }
 
+  // Ensure product exists
+  const product = await prisma.product.findUnique({ where: { id: String(productId) } });
+  if (!product) {
+    res.status(404).json({ success: false, message: 'Product not found.' });
+    return;
+  }
+
+  // Sanitize comment and title against XSS
+  const cleanTitle = typeof title === 'string'
+    ? title.replace(/<[^>]*>/g, '').trim().slice(0, 150)
+    : 'Exceptional Craftsmanship';
+  const cleanComment = comment.replace(/<[^>]*>/g, '').trim().slice(0, 2000);
+
+  // Constrain rating to 1 - 5
+  const numericRating = Math.max(1, Math.min(5, parseInt(String(rating), 10) || 5));
+
   const review = await prisma.productReview.create({
     data: {
-      productId,
+      productId: product.id,
       userId,
-      rating: parseInt(String(rating), 10),
-      title,
-      comment,
+      rating: numericRating,
+      title: cleanTitle,
+      comment: cleanComment,
       isApproved: true,
     },
     include: {

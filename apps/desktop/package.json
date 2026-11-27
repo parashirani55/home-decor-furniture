@@ -1,0 +1,51 @@
+{
+  "name": "varina-furniture-desktop",
+  "version": "1.0.0",
+  "description": "Varina Furniture Windows Desktop Application",
+  "main": "main.js",
+  "author": "Varina Furniture (Rajkot)",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "in.varinafurniture.desktop",
+    "productName": "Varina Furniture",
+    "copyright": "Copyright © 2026 Varina Furniture",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Varina Furniture",
+      "artifactName": "Varina-Furniture-Setup-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}

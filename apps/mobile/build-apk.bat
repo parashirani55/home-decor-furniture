@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 
 echo ===================================================
-echo   Varina Furniture - Android Production APK Builder
+echo   Home Decor Furniture - Android Production APK Builder
 echo ===================================================
 echo.
 

@@ -33,10 +33,9 @@ const allowedOrigins = process.env.CORS_ORIGIN
       'http://localhost:8081',
       'http://127.0.0.1:3000',
       'http://127.0.0.1:3001',
-      'http://shop.varinafurniture.in',
-      'https://shop.varinafurniture.in',
-      'https://varinafurniture.in',
-      'https://admin.varinafurniture.in',
+      'https://homedecorfurniture.in',
+      'https://admin.homedecorfurniture.in',
+      'https://shop.homedecorfurniture.in',
     ];
 
 app.use(
@@ -55,26 +54,28 @@ app.use(
   })
 );
 
-// General Rate Limiter (Protects against DDoS / traffic spikes)
+// General Rate Limiter (Protects against DDoS / traffic spikes with humanized friendly messaging)
 const generalLimiter = rateLimitFn({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 1000, // max 1000 requests per 15 mins per IP
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: 'Too many requests from this IP, please try again later.' },
+  message: { success: false, message: 'We are experiencing high visitor demand right now. Please take a brief moment and refresh to continue.' },
 });
 app.use('/api', generalLimiter);
 
-// Strict Rate Limiter for Authentication (Brute force protection)
+// Strict Rate Limiter for Authentication (Brute force protection with humanized friendly messaging)
 const authLimiter = rateLimitFn({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 30, // max 30 login/register attempts per 15 mins
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: 'Too many login attempts. Please try again after 15 minutes.' },
+  message: { success: false, message: 'For your security, sign-in attempts have been briefly paused. Please try again in 15 minutes, or reset your password if you need instant access.' },
 });
 app.use('/api/v1/auth/login', authLimiter);
 app.use('/api/v1/auth/register', authLimiter);
+app.use('/api/v1/auth/forgot-password', authLimiter);
+app.use('/api/v1/auth/reset-password', authLimiter);
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -88,12 +89,13 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-// Serve Favicons directly for backend
+// Serve Public Static Assets & Favicons directly for backend
+app.use(express.static(path.join(__dirname, '../public')));
 app.get('/favicon.ico', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/favicon.ico'));
 });
-app.get('/varina-favicon.png', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/varina-favicon.png'));
+app.get('/favicon.png', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/favicon.png'));
 });
 
 // Root Gateway Status Page with Favicon & Documentation Links
@@ -103,8 +105,9 @@ app.get('/', (req, res) => {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Varina Furniture | REST API Gateway</title>
-  <link rel="icon" type="image/png" sizes="150x150" href="/varina-favicon.png">
+  <title>Home Decor Furniture | REST API Gateway</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="shortcut icon" href="/favicon.ico">
   <style>
     body {
@@ -223,7 +226,7 @@ app.get('/', (req, res) => {
       <span class="pulse-dot"></span>
       REST API Gateway Active
     </div>
-    <h1>Varina Luxury Furniture</h1>
+    <h1>Home Decor Furniture</h1>
     <p>Centralized REST API & Catalogue Services for Customer Storefront, Mobile App, and Executive Admin Dashboard.</p>
     
     <div class="grid">
@@ -263,7 +266,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 app.get('/health', (req, res) => {
   res.json({
     status: 'healthy',
-    service: 'Varina Luxury Furniture REST API',
+    service: 'Home Decor Furniture REST API',
     version: '1.0.0',
     timestamp: new Date().toISOString(),
   });
@@ -308,7 +311,7 @@ app.get('/api/v1/db-status', async (req, res) => {
 // API Documentation Metadata
 app.get('/api/v1', (req, res) => {
   res.json({
-    title: 'Varina Furniture Centralized REST API',
+    title: 'Home Decor Furniture REST API',
     version: 'v1',
     description: 'Powers Customer Storefront (Web), Admin Dashboard (Web), and Expo Mobile Application',
     endpoints: [
@@ -355,7 +358,7 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   const status = err.status || 500;
   const message =
     process.env.NODE_ENV === 'production' && status === 500
-      ? 'An unexpected error occurred. Please contact Varina concierge support.'
+      ? 'An unexpected error occurred. Please contact Home Decor Furniture support.'
       : err.message || 'Internal Server Error';
 
   res.status(status).json({
@@ -367,7 +370,7 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 // Start Server (only when not in Vercel serverless environment and not in test)
 if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(config.port, () => {
-    console.log(`✨ Varina Furniture REST API running on http://localhost:${config.port}`);
+    console.log(`✨ Home Decor Furniture REST API running on http://localhost:${config.port}`);
     console.log(`📦 Health check: http://localhost:${config.port}/health`);
     console.log(`📋 API Overview: http://localhost:${config.port}/api/v1`);
   });

@@ -6,12 +6,12 @@ import * as SecureStore from 'expo-secure-store';
 const memoryStorage: Record<string, string> = {};
 
 export const STORAGE_KEYS = {
-  AUTH_TOKEN: 'varina_mobile_token',
-  REFRESH_TOKEN: 'varina_mobile_refresh_token',
-  USER_PROFILE: 'varina_mobile_user',
-  CART: 'varina_mobile_cart',
-  FAVORITES: 'varina_mobile_favorites',
-  COUPON: 'varina_mobile_coupon',
+  AUTH_TOKEN: 'hdf_mobile_token',
+  REFRESH_TOKEN: 'hdf_mobile_refresh_token',
+  USER_PROFILE: 'hdf_mobile_user',
+  CART: 'hdf_mobile_cart',
+  FAVORITES: 'hdf_mobile_favorites',
+  COUPON: 'hdf_mobile_coupon',
   LOCAL_ORDERS: 'hdf_local_placed_orders',
 };
 

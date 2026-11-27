@@ -42,6 +42,8 @@ deploy-package/
 *.sql
 .env.production
 .env
+database_backup*/
+*.backup
 
 # Native and Gradle caches
 .gradle/

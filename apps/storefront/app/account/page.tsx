@@ -52,7 +52,7 @@ export default function AccountPage() {
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const refreshOrders = async () => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('varina_token') : null;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('hdf_token') : null;
     if (!token) return;
     setOrdersRefreshing(true);
     try {
@@ -83,7 +83,7 @@ export default function AccountPage() {
 
     async function loadAccountData() {
       try {
-        const token = localStorage.getItem('varina_token');
+        const token = localStorage.getItem('hdf_token');
         if (!token) {
           router.push('/auth/login');
           return;
@@ -121,8 +121,8 @@ export default function AccountPage() {
             setAvatarPreview(userData.avatar);
           }
         } else if (userRes.status === 401) {
-          localStorage.removeItem('varina_token');
-          localStorage.removeItem('varina_user');
+          localStorage.removeItem('hdf_token');
+          localStorage.removeItem('hdf_user');
           router.push('/auth/login');
           return;
         }
@@ -145,8 +145,8 @@ export default function AccountPage() {
   }, [router]);
 
   const handleLogout = () => {
-    localStorage.removeItem('varina_token');
-    localStorage.removeItem('varina_user');
+    localStorage.removeItem('hdf_token');
+    localStorage.removeItem('hdf_user');
     window.dispatchEvent(new Event('authChanged'));
     router.push('/auth/login');
   };
@@ -222,7 +222,7 @@ export default function AccountPage() {
     setIsSaving(true);
 
     try {
-      const token = localStorage.getItem('varina_token');
+      const token = localStorage.getItem('hdf_token');
       if (!token) {
         router.push('/auth/login');
         return;
@@ -259,7 +259,7 @@ export default function AccountPage() {
       // Update local storage user data
       const updatedUser = data.data;
       setUser(updatedUser);
-      localStorage.setItem('varina_user', JSON.stringify({
+      localStorage.setItem('hdf_user', JSON.stringify({
         id: updatedUser.id,
         name: updatedUser.name,
         email: updatedUser.email,
@@ -291,7 +291,7 @@ export default function AccountPage() {
   const getOrderStatusBadge = (status: string) => {
     const config: { [key: string]: { label: string; bg: string; color: string } } = {
       DELIVERED: { label: 'Delivered / Collected', bg: '#EDF7EE', color: '#1E6B37' },
-      OUT_FOR_DELIVERY: { label: 'Ready for Store Pickup', bg: '#F8F4EE', color: '#811812' },
+      OUT_FOR_DELIVERY: { label: 'Ready for Store Pickup', bg: '#F8F4EE', color: '#173F35' },
       SHIPPED: { label: 'Ready for Pickup at Rajkot Workshop', bg: '#EFF8FF', color: '#175CD3' },
       PROCESSING: { label: 'In Production at Workshop', bg: '#FDF2FA', color: '#C11574' },
       CONFIRMED: { label: 'Order Confirmed', bg: '#F4F3FF', color: '#5925DC' },
@@ -311,8 +311,8 @@ export default function AccountPage() {
         <Navbar />
         <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
-            <i className="fa-solid fa-circle-notch fa-spin" style={{ color: '#811812', fontSize: '36px' }}></i>
-            <p style={{ color: '#811812', fontSize: '15px', fontWeight: 600 }}>Loading your account...</p>
+            <i className="fa-solid fa-circle-notch fa-spin" style={{ color: '#173F35', fontSize: '36px' }}></i>
+            <p style={{ color: '#173F35', fontSize: '15px', fontWeight: 600 }}>Loading your account...</p>
           </div>
         </div>
         <Footer />
@@ -357,7 +357,7 @@ export default function AccountPage() {
                       height: '84px',
                       borderRadius: '50%',
                       objectFit: 'cover',
-                      border: '3px solid #811812',
+                      border: '3px solid #173F35',
                       boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
                     }}
                   />
@@ -367,7 +367,7 @@ export default function AccountPage() {
                       width: '84px',
                       height: '84px',
                       borderRadius: '50%',
-                      backgroundColor: '#811812',
+                      backgroundColor: '#173F35',
                       color: '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
@@ -398,7 +398,7 @@ export default function AccountPage() {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                   <span style={{ fontSize: '11px', color: '#E8D2A6', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 700 }}>
-                    Varina Customer Account
+                    Home Decor Customer Account
                   </span>
                   <span
                     style={{
@@ -501,8 +501,8 @@ export default function AccountPage() {
                 fontSize: '14px',
                 fontWeight: 700,
                 padding: '12px 18px',
-                color: activeTab === 'profile' ? '#811812' : '#6B7280',
-                borderBottom: activeTab === 'profile' ? '3px solid #811812' : 'none',
+                color: activeTab === 'profile' ? '#173F35' : '#6B7280',
+                borderBottom: activeTab === 'profile' ? '3px solid #173F35' : 'none',
                 marginBottom: activeTab === 'profile' ? '-2px' : '0',
                 background: 'none',
                 borderTop: 'none',
@@ -514,7 +514,7 @@ export default function AccountPage() {
                 gap: '8px',
               }}
             >
-              <i className="fa-regular fa-id-badge" style={{ color: activeTab === 'profile' ? '#811812' : '#6B7280' }}></i>
+              <i className="fa-regular fa-id-badge" style={{ color: activeTab === 'profile' ? '#173F35' : '#6B7280' }}></i>
               Edit Profile & Photo
             </button>
             <button
@@ -523,8 +523,8 @@ export default function AccountPage() {
                 fontSize: '14px',
                 fontWeight: 700,
                 padding: '12px 18px',
-                color: activeTab === 'orders' ? '#811812' : '#6B7280',
-                borderBottom: activeTab === 'orders' ? '3px solid #811812' : 'none',
+                color: activeTab === 'orders' ? '#173F35' : '#6B7280',
+                borderBottom: activeTab === 'orders' ? '3px solid #173F35' : 'none',
                 marginBottom: activeTab === 'orders' ? '-2px' : '0',
                 background: 'none',
                 borderTop: 'none',
@@ -536,7 +536,7 @@ export default function AccountPage() {
                 gap: '8px',
               }}
             >
-              <i className="fa-solid fa-box-open" style={{ color: activeTab === 'orders' ? '#811812' : '#6B7280' }}></i>
+              <i className="fa-solid fa-box-open" style={{ color: activeTab === 'orders' ? '#173F35' : '#6B7280' }}></i>
               My Orders ({orders.length})
             </button>
             <button
@@ -545,8 +545,8 @@ export default function AccountPage() {
                 fontSize: '14px',
                 fontWeight: 700,
                 padding: '12px 18px',
-                color: activeTab === 'quotes' ? '#811812' : '#6B7280',
-                borderBottom: activeTab === 'quotes' ? '3px solid #811812' : 'none',
+                color: activeTab === 'quotes' ? '#173F35' : '#6B7280',
+                borderBottom: activeTab === 'quotes' ? '3px solid #173F35' : 'none',
                 marginBottom: activeTab === 'quotes' ? '-2px' : '0',
                 background: 'none',
                 borderTop: 'none',
@@ -558,7 +558,7 @@ export default function AccountPage() {
                 gap: '8px',
               }}
             >
-              <i className="fa-solid fa-comments" style={{ color: activeTab === 'quotes' ? '#811812' : '#6B7280' }}></i>
+              <i className="fa-solid fa-comments" style={{ color: activeTab === 'quotes' ? '#173F35' : '#6B7280' }}></i>
               Custom Inquiries ({quotes.length})
             </button>
           </div>
@@ -577,7 +577,7 @@ export default function AccountPage() {
             >
               <div style={{ borderBottom: '1px solid #F3EFEA', paddingBottom: '20px', marginBottom: '28px' }}>
                 <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#1D2026', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <i className="fa-solid fa-user-pen" style={{ color: '#811812', fontSize: '18px' }}></i>
+                  <i className="fa-solid fa-user-pen" style={{ color: '#173F35', fontSize: '18px' }}></i>
                   <span>Personal Details & Photo Management</span>
                 </h2>
                 <p style={{ fontSize: '13px', color: '#6B7280', marginTop: '4px' }}>
@@ -610,7 +610,7 @@ export default function AccountPage() {
                           height: '96px',
                           borderRadius: '50%',
                           objectFit: 'cover',
-                          border: '3px solid #811812',
+                          border: '3px solid #173F35',
                           boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
                         }}
                       />
@@ -654,7 +654,7 @@ export default function AccountPage() {
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         style={{
-                          backgroundColor: '#811812',
+                          backgroundColor: '#173F35',
                           color: '#FFFFFF',
                           border: 'none',
                           padding: '8px 16px',
@@ -719,7 +719,7 @@ export default function AccountPage() {
                         color: '#1D2026',
                         outline: 'none',
                       }}
-                      onFocus={(e) => (e.target.style.borderColor = '#811812')}
+                      onFocus={(e) => (e.target.style.borderColor = '#173F35')}
                       onBlur={(e) => (e.target.style.borderColor = '#D1D5DB')}
                     />
                   </div>
@@ -779,7 +779,7 @@ export default function AccountPage() {
                           color: '#1D2026',
                           outline: 'none',
                         }}
-                        onFocus={(e) => (e.target.style.borderColor = '#811812')}
+                        onFocus={(e) => (e.target.style.borderColor = '#173F35')}
                         onBlur={(e) => (e.target.style.borderColor = '#D1D5DB')}
                       />
                     </div>
@@ -804,7 +804,7 @@ export default function AccountPage() {
                         color: '#1D2026',
                         outline: 'none',
                       }}
-                      onFocus={(e) => (e.target.style.borderColor = '#811812')}
+                      onFocus={(e) => (e.target.style.borderColor = '#173F35')}
                       onBlur={(e) => (e.target.style.borderColor = '#D1D5DB')}
                     />
                   </div>
@@ -830,7 +830,7 @@ export default function AccountPage() {
                         outline: 'none',
                         textTransform: 'uppercase',
                       }}
-                      onFocus={(e) => (e.target.style.borderColor = '#811812')}
+                      onFocus={(e) => (e.target.style.borderColor = '#173F35')}
                       onBlur={(e) => (e.target.style.borderColor = '#D1D5DB')}
                     />
                   </div>
@@ -854,7 +854,7 @@ export default function AccountPage() {
                         color: '#1D2026',
                         outline: 'none',
                       }}
-                      onFocus={(e) => (e.target.style.borderColor = '#811812')}
+                      onFocus={(e) => (e.target.style.borderColor = '#173F35')}
                       onBlur={(e) => (e.target.style.borderColor = '#D1D5DB')}
                     />
                   </div>
@@ -878,7 +878,7 @@ export default function AccountPage() {
                         color: '#1D2026',
                         outline: 'none',
                       }}
-                      onFocus={(e) => (e.target.style.borderColor = '#811812')}
+                      onFocus={(e) => (e.target.style.borderColor = '#173F35')}
                       onBlur={(e) => (e.target.style.borderColor = '#D1D5DB')}
                     />
                   </div>
@@ -902,7 +902,7 @@ export default function AccountPage() {
                         color: '#1D2026',
                         outline: 'none',
                       }}
-                      onFocus={(e) => (e.target.style.borderColor = '#811812')}
+                      onFocus={(e) => (e.target.style.borderColor = '#173F35')}
                       onBlur={(e) => (e.target.style.borderColor = '#D1D5DB')}
                     />
                   </div>
@@ -927,7 +927,7 @@ export default function AccountPage() {
                         color: '#1D2026',
                         outline: 'none',
                       }}
-                      onFocus={(e) => (e.target.style.borderColor = '#811812')}
+                      onFocus={(e) => (e.target.style.borderColor = '#173F35')}
                       onBlur={(e) => (e.target.style.borderColor = '#D1D5DB')}
                     />
                   </div>
@@ -954,7 +954,7 @@ export default function AccountPage() {
                     type="submit"
                     disabled={isSaving}
                     style={{
-                      backgroundColor: '#811812',
+                      backgroundColor: '#173F35',
                       color: '#FFFFFF',
                       border: 'none',
                       padding: '12px 28px',
@@ -966,7 +966,7 @@ export default function AccountPage() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '10px',
-                      boxShadow: '0 4px 12px rgba(129, 24, 18, 0.25)',
+                      boxShadow: '0 4px 12px rgba(23, 63, 53, 0.25)',
                     }}
                   >
                     {isSaving ? (
@@ -992,7 +992,7 @@ export default function AccountPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
                 <div>
                   <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#1D2026', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-box-open" style={{ color: '#811812' }}></i>
+                    <i className="fa-solid fa-box-open" style={{ color: '#173F35' }}></i>
                     <span>Store Pickup Orders ({orders.length})</span>
                   </h2>
                   <p style={{ fontSize: '13px', color: '#6B7280', margin: '4px 0 0' }}>
@@ -1013,7 +1013,7 @@ export default function AccountPage() {
                     borderRadius: '6px',
                     fontSize: '13px',
                     fontWeight: 600,
-                    color: '#811812',
+                    color: '#173F35',
                     cursor: ordersRefreshing ? 'not-allowed' : 'pointer',
                   }}
                 >
@@ -1024,7 +1024,7 @@ export default function AccountPage() {
 
               {orders.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '60px 20px', backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E8E2D9' }}>
-                  <i className="fa-solid fa-box-open" style={{ fontSize: '42px', color: '#811812', margin: '0 auto 16px', display: 'block' }}></i>
+                  <i className="fa-solid fa-box-open" style={{ fontSize: '42px', color: '#173F35', margin: '0 auto 16px', display: 'block' }}></i>
                   <h3 style={{ fontSize: '20px', color: '#1D2026', marginBottom: '8px', fontWeight: 700 }}>No Orders Recorded Yet</h3>
                   <p style={{ color: '#6B7280', marginBottom: '24px', fontSize: '14px' }}>
                     All your store pickup reservations placed with your account will appear here.
@@ -1032,7 +1032,7 @@ export default function AccountPage() {
                   <Link
                     href="/products"
                     style={{
-                      backgroundColor: '#811812',
+                      backgroundColor: '#173F35',
                       color: '#FFFFFF',
                       padding: '12px 24px',
                       borderRadius: '8px',
@@ -1102,10 +1102,10 @@ export default function AccountPage() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #E8E2D9', paddingTop: '16px', flexWrap: 'wrap', gap: '12px' }}>
                         <div>
                           <div style={{ fontSize: '12px', color: '#6B7280' }}>
-                            Pickup Location: <strong style={{ color: '#811812' }}>Rajkot Workshop (Free Store Pickup)</strong>
+                            Pickup Location: <strong style={{ color: '#173F35' }}>Rajkot Workshop (Free Store Pickup)</strong>
                           </div>
                           <a
-                            href={`https://wa.me/917600320003?text=Namaste%20Varina%20Furniture%2C%20I%20am%20enquiring%20about%20my%20Order%20%23${ord.orderNumber}`}
+                            href={`https://wa.me/917600320003?text=Namaste%20Home%20Decor%20Furniture%2C%20I%20am%20enquiring%20about%20my%20Order%20%23${ord.orderNumber}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             style={{
@@ -1123,7 +1123,7 @@ export default function AccountPage() {
                             <span>Coordinate Pickup on WhatsApp</span>
                           </a>
                         </div>
-                        <span style={{ fontSize: '18px', fontWeight: 800, color: '#811812' }}>
+                        <span style={{ fontSize: '18px', fontWeight: 800, color: '#173F35' }}>
                           Total: ₹{ord.totalAmount?.toLocaleString('en-IN')}
                         </span>
                       </div>
@@ -1139,7 +1139,7 @@ export default function AccountPage() {
             <div>
               {quotes.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '60px 20px', backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E8E2D9' }}>
-                  <i className="fa-solid fa-ruler-combined" style={{ fontSize: '42px', color: '#811812', margin: '0 auto 16px', display: 'block' }}></i>
+                  <i className="fa-solid fa-ruler-combined" style={{ fontSize: '42px', color: '#173F35', margin: '0 auto 16px', display: 'block' }}></i>
                   <h3 style={{ fontSize: '20px', color: '#1D2026', marginBottom: '8px', fontWeight: 700 }}>No Custom Inquiries</h3>
                   <p style={{ color: '#6B7280', marginBottom: '24px', fontSize: '14px' }}>
                     Request custom solid wood dining tables, royal swings, or sofas built to your exact dimensions in Rajkot.
@@ -1147,7 +1147,7 @@ export default function AccountPage() {
                   <Link
                     href="/custom-quote"
                     style={{
-                      backgroundColor: '#811812',
+                      backgroundColor: '#173F35',
                       color: '#FFFFFF',
                       padding: '12px 24px',
                       borderRadius: '8px',
@@ -1176,7 +1176,7 @@ export default function AccountPage() {
                         <span style={{ fontSize: '16px', fontWeight: 700, color: '#1D2026' }}>
                           Inquiry #{q.quoteNumber} — {q.roomType}
                         </span>
-                        <span style={{ backgroundColor: 'rgba(129, 24, 18, 0.1)', color: '#811812', padding: '4px 10px', borderRadius: '4px', fontSize: '11px', fontWeight: 700 }}>
+                        <span style={{ backgroundColor: 'rgba(23, 63, 53, 0.1)', color: '#173F35', padding: '4px 10px', borderRadius: '4px', fontSize: '11px', fontWeight: 700 }}>
                           {q.status}
                         </span>
                       </div>

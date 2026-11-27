@@ -191,7 +191,7 @@ export const updateMember = async (req: Request, res: Response): Promise<void> =
   }
 
   // Enforce Static Super Admin protection
-  if (targetUser.role?.name === 'SUPER_ADMIN' || targetUser.email === 'admin@varinafurniture.in') {
+  if (targetUser.role?.name === 'SUPER_ADMIN' || targetUser.email === 'admin@homedecorfurniture.in') {
     if (roleId && roleId !== targetUser.roleId) {
       res.status(403).json({
         success: false,
@@ -263,7 +263,7 @@ export const toggleMemberStatus = async (req: Request, res: Response): Promise<v
     return;
   }
 
-  if (user.role?.name === 'SUPER_ADMIN' || user.email === 'admin@varinafurniture.in') {
+  if (user.role?.name === 'SUPER_ADMIN' || user.email === 'admin@homedecorfurniture.in') {
     res.status(403).json({
       success: false,
       message: 'The static Super Admin cannot be suspended or deactivated.',
@@ -296,7 +296,7 @@ export const deleteMember = async (req: Request, res: Response): Promise<void> =
     return;
   }
 
-  if (user.role?.name === 'SUPER_ADMIN' || user.email === 'admin@varinafurniture.in') {
+  if (user.role?.name === 'SUPER_ADMIN' || user.email === 'admin@homedecorfurniture.in') {
     res.status(403).json({
       success: false,
       message: 'Platform safety violation: The static Super Admin cannot be deleted.',
@@ -522,7 +522,7 @@ export const deleteCustomer = async (req: Request, res: Response): Promise<void>
     if (user.role?.name !== 'CUSTOMER') {
       res.status(403).json({
         success: false,
-        message: 'Security protection: Only customer accounts can be removed here.',
+        message: 'For your security and safety, administrator and staff accounts are protected and cannot be deleted here.',
       });
       return;
     }

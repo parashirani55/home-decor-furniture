@@ -11,7 +11,7 @@ export default function MobileBottomNav() {
   useEffect(() => {
     const updateCart = () => {
       try {
-        const stored = localStorage.getItem('varina_cart');
+        const stored = localStorage.getItem('hdf_cart');
         if (stored) {
           const items = JSON.parse(stored);
           const count = items.reduce((acc: number, it: any) => acc + (it.quantity || 1), 0);
@@ -84,7 +84,7 @@ export default function MobileBottomNav() {
                 <i
                   className={item.icon}
                   style={{
-                    color: item.label === 'WhatsApp' ? '#25D366' : item.active ? '#811812' : '#6B7280',
+                    color: item.label === 'WhatsApp' ? '#25D366' : item.active ? '#173F35' : '#6B7280',
                     fontSize: item.label === 'WhatsApp' ? '20px' : '18px',
                   }}
                 ></i>
@@ -95,7 +95,7 @@ export default function MobileBottomNav() {
               <span
                 className="mobile-nav-label"
                 style={{
-                  color: item.active ? '#811812' : '#6B7280',
+                  color: item.active ? '#173F35' : '#6B7280',
                   fontWeight: item.active ? 700 : 500,
                 }}
               >

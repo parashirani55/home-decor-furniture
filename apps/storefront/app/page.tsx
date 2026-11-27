@@ -70,8 +70,8 @@ export default async function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  backgroundColor: 'rgba(129, 24, 18, 0.35)',
-                  border: '1px solid rgba(129, 24, 18, 0.65)',
+                  backgroundColor: 'rgba(23, 63, 53, 0.35)',
+                  border: '1px solid rgba(23, 63, 53, 0.65)',
                   padding: '6px 16px',
                   borderRadius: '30px',
                   fontSize: '11px',
@@ -121,7 +121,7 @@ export default async function HomePage() {
                   Explore Furniture <i className="fa-solid fa-arrow-right" style={{ fontSize: '12px' }}></i>
                 </Link>
                 <a
-                  href="https://wa.me/917600320003?text=Namaste%20Varina%20Furniture%2C%20I%20have%20an%20enquiry%20regarding%20furniture%20store%20pickup%20in%20Rajkot."
+                  href="https://wa.me/917600320003?text=Namaste%20Home%20Decor%20Furniture%2C%20I%20have%20an%20enquiry%20regarding%20furniture%20store%20pickup%20in%20Rajkot."
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
@@ -150,8 +150,8 @@ export default async function HomePage() {
         <section className="home-promise-section" style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8E2D9', padding: '32px 0' }}>
           <div className="container promise-badges-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '28px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#FDF2F1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <i className="fa-solid fa-shield-halved" style={{ color: '#811812', fontSize: '20px' }}></i>
+              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#EAF2EE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <i className="fa-solid fa-shield-halved" style={{ color: '#173F35', fontSize: '20px' }}></i>
               </div>
               <div>
                 <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#1D2026', textTransform: 'capitalize' }}>100% Genuine Saagwood</h4>
@@ -160,8 +160,8 @@ export default async function HomePage() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#FDF2F1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <i className="fa-solid fa-store" style={{ color: '#811812', fontSize: '20px' }}></i>
+              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#EAF2EE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <i className="fa-solid fa-store" style={{ color: '#173F35', fontSize: '20px' }}></i>
               </div>
               <div>
                 <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#1D2026', textTransform: 'capitalize' }}>Store Pickup Only</h4>
@@ -170,8 +170,8 @@ export default async function HomePage() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#FDF2F1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <i className="fa-solid fa-pen-ruler" style={{ color: '#811812', fontSize: '20px' }}></i>
+              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#EAF2EE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <i className="fa-solid fa-pen-ruler" style={{ color: '#173F35', fontSize: '20px' }}></i>
               </div>
               <div>
                 <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#1D2026', textTransform: 'capitalize' }}>Custom Dimensions</h4>
@@ -180,8 +180,8 @@ export default async function HomePage() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#FDF2F1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <i className="fa-solid fa-award" style={{ color: '#811812', fontSize: '20px' }}></i>
+              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#EAF2EE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <i className="fa-solid fa-award" style={{ color: '#173F35', fontSize: '20px' }}></i>
               </div>
               <div>
                 <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#1D2026', textTransform: 'capitalize' }}>10-Year Framework Warranty</h4>
@@ -196,14 +196,14 @@ export default async function HomePage() {
           <div className="container">
             <div className="categories-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '36px' }}>
               <div>
-                <span style={{ fontSize: '12px', letterSpacing: '0.08em', textTransform: 'capitalize', color: '#811812', fontWeight: 700, display: 'block', marginBottom: '8px' }}>
+                <span style={{ fontSize: '12px', letterSpacing: '0.08em', textTransform: 'capitalize', color: '#173F35', fontWeight: 700, display: 'block', marginBottom: '8px' }}>
                   Handcrafted Collections
                 </span>
                 <h2 className="section-title" style={{ fontSize: '34px', color: '#1D2026', fontWeight: 700, textTransform: 'capitalize' }}>
                   Explore Available Master Categories
                 </h2>
               </div>
-              <Link href="/products" className="view-all-link" style={{ color: '#811812', fontWeight: 700, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1.5px solid #811812', paddingBottom: '3px', textTransform: 'capitalize' }}>
+              <Link href="/products" className="view-all-link" style={{ color: '#173F35', fontWeight: 700, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1.5px solid #173F35', paddingBottom: '3px', textTransform: 'capitalize' }}>
                 <span>View All 285+ Pieces</span>
                 <i className="fa-solid fa-arrow-right" style={{ fontSize: '12px' }}></i>
               </Link>
@@ -310,7 +310,7 @@ export default async function HomePage() {
                         style={{
                           fontSize: '13px',
                           fontWeight: 700,
-                          color: '#811812',
+                          color: '#173F35',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '6px',
@@ -332,7 +332,7 @@ export default async function HomePage() {
         <section className="home-products-section" style={{ padding: '70px 0', backgroundColor: '#FAF8F5', borderTop: '1px solid #E8E2D9' }}>
           <div className="container">
             <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 48px' }}>
-              <span style={{ fontSize: '12px', letterSpacing: '0.08em', textTransform: 'capitalize', color: '#811812', fontWeight: 700, display: 'block', marginBottom: '8px' }}>
+              <span style={{ fontSize: '12px', letterSpacing: '0.08em', textTransform: 'capitalize', color: '#173F35', fontWeight: 700, display: 'block', marginBottom: '8px' }}>
                 Heirloom Masterpieces
               </span>
               <h2 style={{ fontSize: '34px', color: '#1D2026', fontWeight: 700, marginBottom: '14px', textTransform: 'capitalize' }}>
@@ -358,18 +358,18 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* BESPOKE ATELIER SPOTLIGHT (PREMIUM #811812 GRADIENT PALETTE) */}
+        {/* BESPOKE ATELIER SPOTLIGHT (PREMIUM #173F35 GRADIENT PALETTE) */}
         <section
           className="home-bespoke-section"
           style={{
             margin: '70px 0',
-            background: 'linear-gradient(135deg, #1C1213 0%, #2A1416 50%, #170E0F 100%)',
+            background: 'linear-gradient(135deg, #102D27 0%, #173F35 50%, #0C231E 100%)',
             color: '#FFFFFF',
             position: 'relative',
             overflow: 'hidden',
-            borderTop: '2px solid rgba(129, 24, 18, 0.5)',
-            borderBottom: '2px solid rgba(129, 24, 18, 0.5)',
-            boxShadow: '0 20px 60px rgba(129, 24, 18, 0.12)',
+            borderTop: '2px solid rgba(23, 63, 53, 0.5)',
+            borderBottom: '2px solid rgba(23, 63, 53, 0.5)',
+            boxShadow: '0 20px 60px rgba(23, 63, 53, 0.12)',
           }}
         >
           <div className="container bespoke-container" style={{ padding: '70px 24px' }}>
@@ -377,7 +377,7 @@ export default async function HomePage() {
               <div>
                 <span
                   style={{
-                    backgroundColor: '#811812',
+                    backgroundColor: '#173F35',
                     color: '#FFFFFF',
                     fontWeight: 700,
                     letterSpacing: '0.06em',
@@ -389,7 +389,7 @@ export default async function HomePage() {
                     padding: '5px 14px',
                     borderRadius: '20px',
                     marginBottom: '16px',
-                    boxShadow: '0 2px 8px rgba(129, 24, 18, 0.35)',
+                    boxShadow: '0 2px 8px rgba(23, 63, 53, 0.35)',
                   }}
                 >
                   <i className="fa-solid fa-gem" style={{ fontSize: '11px', color: '#E8D2A6' }}></i>
@@ -403,15 +403,15 @@ export default async function HomePage() {
                 </p>
 
                 <div className="bespoke-stats" style={{ display: 'flex', gap: '28px', marginBottom: '36px', flexWrap: 'wrap' }}>
-                  <div className="bespoke-stat-card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(129, 24, 18, 0.35)' }}>
+                  <div className="bespoke-stat-card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(23, 63, 53, 0.35)' }}>
                     <div className="bespoke-stat-num" style={{ fontSize: '28px', fontWeight: 800, color: '#FFFFFF' }}>48+ Yrs</div>
                     <div style={{ fontSize: '12px', color: '#BDB4AC', textTransform: 'capitalize', marginTop: '2px' }}>Solid Wood Heritage</div>
                   </div>
-                  <div className="bespoke-stat-card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(129, 24, 18, 0.35)' }}>
+                  <div className="bespoke-stat-card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(23, 63, 53, 0.35)' }}>
                     <div className="bespoke-stat-num" style={{ fontSize: '28px', fontWeight: 800, color: '#FFFFFF' }}>24h</div>
                     <div style={{ fontSize: '12px', color: '#BDB4AC', textTransform: 'capitalize', marginTop: '2px' }}>Quick Quote</div>
                   </div>
-                  <div className="bespoke-stat-card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(129, 24, 18, 0.35)' }}>
+                  <div className="bespoke-stat-card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(23, 63, 53, 0.35)' }}>
                     <div className="bespoke-stat-num" style={{ fontSize: '28px', fontWeight: 800, color: '#FFFFFF' }}>Direct</div>
                     <div style={{ fontSize: '12px', color: '#BDB4AC', textTransform: 'capitalize', marginTop: '2px' }}>Workshop Pickup</div>
                   </div>
@@ -428,7 +428,7 @@ export default async function HomePage() {
                   src="/images/spotlight-craft.jpg"
                   alt="Custom Crafted Furniture"
                   className="bespoke-img"
-                  style={{ width: '100%', height: '420px', objectFit: 'cover', borderRadius: '14px', boxShadow: '0 20px 48px rgba(0,0,0,0.5)', border: '1.5px solid rgba(129, 24, 18, 0.45)' }}
+                  style={{ width: '100%', height: '420px', objectFit: 'cover', borderRadius: '14px', boxShadow: '0 20px 48px rgba(0,0,0,0.5)', border: '1.5px solid rgba(23, 63, 53, 0.45)' }}
                 />
               </div>
             </div>
@@ -439,7 +439,7 @@ export default async function HomePage() {
         <section className="home-testimonials-section" style={{ padding: '50px 0 80px', backgroundColor: '#FAF8F5' }}>
           <div className="container">
             <div style={{ textAlign: 'center', maxWidth: '600px', margin: '0 auto 46px' }}>
-              <span style={{ fontSize: '12px', letterSpacing: '0.08em', textTransform: 'capitalize', color: '#811812', fontWeight: 700, display: 'block', marginBottom: '8px' }}>
+              <span style={{ fontSize: '12px', letterSpacing: '0.08em', textTransform: 'capitalize', color: '#173F35', fontWeight: 700, display: 'block', marginBottom: '8px' }}>
                 Customer Reviews
               </span>
               <h2 style={{ fontSize: '34px', color: '#1D2026', fontWeight: 700, textTransform: 'capitalize' }}>
@@ -456,7 +456,7 @@ export default async function HomePage() {
                         <i key={i} className="fa-solid fa-star" style={{ fontSize: '13px' }}></i>
                       ))}
                     </div>
-                    <span style={{ backgroundColor: '#FDF2F1', color: '#811812', fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px' }}>
+                    <span style={{ backgroundColor: '#EAF2EE', color: '#173F35', fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px' }}>
                       <i className="fa-solid fa-check" style={{ fontSize: '10px', marginRight: '4px' }}></i> Verified Buyer
                     </span>
                   </div>
@@ -478,7 +478,7 @@ export default async function HomePage() {
                         <i key={i} className="fa-solid fa-star" style={{ fontSize: '13px' }}></i>
                       ))}
                     </div>
-                    <span style={{ backgroundColor: '#FDF2F1', color: '#811812', fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px' }}>
+                    <span style={{ backgroundColor: '#EAF2EE', color: '#173F35', fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px' }}>
                       <i className="fa-solid fa-check" style={{ fontSize: '10px', marginRight: '4px' }}></i> Verified Buyer
                     </span>
                   </div>
@@ -500,7 +500,7 @@ export default async function HomePage() {
                         <i key={i} className="fa-solid fa-star" style={{ fontSize: '13px' }}></i>
                       ))}
                     </div>
-                    <span style={{ backgroundColor: '#FDF2F1', color: '#811812', fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px' }}>
+                    <span style={{ backgroundColor: '#EAF2EE', color: '#173F35', fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px' }}>
                       <i className="fa-solid fa-check" style={{ fontSize: '10px', marginRight: '4px' }}></i> Verified Owner
                     </span>
                   </div>

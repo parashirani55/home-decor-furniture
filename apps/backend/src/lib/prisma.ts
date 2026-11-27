@@ -14,6 +14,7 @@ function getDatabaseUrl(): string {
   // If Render env still has the dead cPanel host or railway internal host, route to TiDB
   if (
     envUrl.includes('shop.varinafurniture.in') ||
+    envUrl.includes('homedecorfurniture.in') ||
     envUrl.includes('railway') ||
     (envUrl.includes('localhost') && process.env.NODE_ENV === 'production')
   ) {

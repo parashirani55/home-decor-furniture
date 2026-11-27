@@ -120,6 +120,13 @@ export const getQuotationById = async (req: Request, res: Response): Promise<voi
     return;
   }
 
+  // Access Control: Customers can only view their own quotations
+  const isInternal = req.user?.roleName && req.user.roleName !== 'CUSTOMER';
+  if (!isInternal && quote.userId && quote.userId !== req.user?.id) {
+    res.status(403).json({ success: false, message: 'Access denied to this quotation.' });
+    return;
+  }
+
   res.json({ success: true, data: quote });
 };
 
@@ -257,7 +264,7 @@ export const convertToOrder = async (req: Request, res: Response): Promise<void>
         postalCode: '360002',
       }),
       deliveryNotes: `Bespoke commission converted from Quote #${quote.quoteNumber}. Dimensions: ${quote.dimensions}, Wood: ${quote.woodType}`,
-      carrier: 'Varina Master White-Glove Fleet',
+      carrier: 'Home Decor Furniture Delivery',
       estimatedDelivery: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000), // 3 weeks handcrafted made-to-order
       items: {
         create: quote.items.length > 0 ? quote.items.map((it) => ({

@@ -1,5 +1,5 @@
 {
-  "appId": "com.varina.storefront",
+  "appId": "com.homedecor.storefront",
   "appName": "storefront",
   "webDir": "out",
   "bundledWebRuntime": false

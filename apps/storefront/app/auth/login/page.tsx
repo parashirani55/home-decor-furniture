@@ -22,6 +22,9 @@ export default function LoginPage() {
       const params = new URLSearchParams(window.location.search);
       const r = params.get('redirect');
       if (r) setRedirectUrl(r);
+      if (params.get('reset') === 'success') {
+        setSuccessMsg('Your password has been successfully updated. Please sign in with your new password.');
+      }
     }
   }, []);
 
@@ -54,8 +57,8 @@ export default function LoginPage() {
       }
 
       setSuccessMsg('Sign in successful! Redirecting...');
-      localStorage.setItem('varina_token', data.data.token);
-      localStorage.setItem('varina_user', JSON.stringify(data.data.user));
+      localStorage.setItem('hdf_token', data.data.token);
+      localStorage.setItem('hdf_user', JSON.stringify(data.data.user));
 
       // Trigger custom storage event so navbar updates instantly
       window.dispatchEvent(new Event('authChanged'));
@@ -77,8 +80,8 @@ export default function LoginPage() {
       <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px 20px' }}>
         <div className="auth-card" style={{ width: '100%', maxWidth: '460px', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E6E1D8', padding: '40px', boxShadow: '0 10px 40px rgba(0,0,0,0.04)' }}>
           <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-            <span style={{ fontSize: '11px', color: '#811812', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 700, backgroundColor: '#FDF2F1', padding: '4px 12px', borderRadius: '20px' }}>
-              Varina Client Portal
+            <span style={{ fontSize: '11px', color: '#173F35', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 700, backgroundColor: '#EAF2EE', padding: '4px 12px', borderRadius: '20px' }}>
+              Home Decor Client Portal
             </span>
             <h1 style={{ fontSize: '28px', color: '#14161B', fontWeight: 700, marginTop: '8px' }}>
               Sign In
@@ -90,8 +93,8 @@ export default function LoginPage() {
 
           {/* Checkout Required Notice */}
           {redirectUrl.includes('checkout') && (
-            <div style={{ backgroundColor: '#FDF2F1', border: '1.5px solid #811812', color: '#811812', padding: '14px 16px', borderRadius: '8px', marginBottom: '20px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-              <i className="fa-solid fa-lock" style={{ fontSize: '16px', color: '#811812', marginTop: '2px' }}></i>
+            <div style={{ backgroundColor: '#EAF2EE', border: '1.5px solid #173F35', color: '#173F35', padding: '14px 16px', borderRadius: '8px', marginBottom: '20px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+              <i className="fa-solid fa-lock" style={{ fontSize: '16px', color: '#173F35', marginTop: '2px' }}></i>
               <div style={{ flex: 1 }}>
                 <strong style={{ display: 'block', fontSize: '13px', marginBottom: '2px' }}>Sign In Required for Checkout</strong>
                 <span style={{ fontSize: '12px' }}>Please sign in to complete your store pickup reservation. Your cart items are saved.</span>
@@ -140,9 +143,17 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#14161B', marginBottom: '6px' }}>
-                Password
-              </label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <label style={{ fontSize: '12px', fontWeight: 600, color: '#14161B' }}>
+                  Password
+                </label>
+                <Link
+                  href="/auth/forgot-password"
+                  style={{ fontSize: '12px', color: '#173F35', fontWeight: 600, textDecoration: 'none' }}
+                >
+                  Forgot Password?
+                </Link>
+              </div>
               <div style={{ position: 'relative' }}>
                 <i className="fa-solid fa-lock" style={{ position: 'absolute', left: '14px', top: '14px', color: '#8E95A2', fontSize: '13px' }}></i>
                 <input
@@ -177,7 +188,7 @@ export default function LoginPage() {
           {/* Workshop Support Info */}
           <div style={{ marginTop: '24px', padding: '14px', backgroundColor: '#FAF8F5', borderRadius: '8px', border: '1px solid #E6E1D8', textAlign: 'center', fontSize: '12px', color: '#6B7280' }}>
             <span>Need assistance with your account? Contact our Rajkot workshop at{' '}
-              <a href="tel:+917600320003" style={{ color: '#811812', fontWeight: 600, textDecoration: 'none' }}>
+              <a href="tel:+917600320003" style={{ color: '#173F35', fontWeight: 600, textDecoration: 'none' }}>
                 +91 76003 20003
               </a>
             </span>
@@ -187,7 +198,7 @@ export default function LoginPage() {
             Need an account?{' '}
             <Link
               href={redirectUrl && redirectUrl !== '/account' ? `/auth/register?redirect=${encodeURIComponent(redirectUrl)}` : '/auth/register'}
-              style={{ color: '#811812', fontWeight: 700 }}
+              style={{ color: '#173F35', fontWeight: 700 }}
             >
               Create Account
             </Link>

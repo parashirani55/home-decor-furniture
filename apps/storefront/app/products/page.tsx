@@ -92,25 +92,25 @@ export default async function ProductsPage({
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#FFFFFF' }}>
       <Navbar />
 
-      <main style={{ flex: 1, padding: '36px 0 80px' }}>
+      <main style={{ flex: 1, padding: '36px 0 80px' }} className="catalog-main">
         <div className="container">
           {/* Breadcrumb - Text Capitalize */}
-          <div style={{ marginBottom: '28px' }}>
-            <div style={{ fontSize: '13px', color: '#6B7280', marginBottom: '8px', textTransform: 'capitalize' }}>
+          <div className="products-header-banner" style={{ marginBottom: '28px' }}>
+            <div className="products-header-breadcrumb" style={{ fontSize: '13px', color: '#6B7280', marginBottom: '8px', textTransform: 'capitalize' }}>
               <Link href="/">Home</Link> / <span style={{ color: '#1D2026', fontWeight: 600 }}>Catalog</span>
               {activeCatObj && <span> / {activeCatObj.name}</span>}
             </div>
-            <h1 style={{ fontSize: '36px', color: '#1D2026', fontWeight: 800, textTransform: 'capitalize' }}>
+            <h1 className="products-header-title" style={{ fontSize: '36px', color: '#1D2026', fontWeight: 800, textTransform: 'capitalize' }}>
               {activeCatObj ? activeCatObj.name : 'All Masterpiece Creations'}
             </h1>
-            <p style={{ fontSize: '14px', color: '#6B7280', marginTop: '6px' }}>
+            <p className="products-header-subtitle" style={{ fontSize: '14px', color: '#6B7280', marginTop: '6px' }}>
               Showing {products.length > 0 ? (currentPage - 1) * pageSize + 1 : 0}–
               {Math.min(currentPage * pageSize, total)} of {total} authentic furniture pieces
               {activeCatObj && ` in ${activeCatObj.name}`}
             </p>
           </div>
 
-          {/* Filter Bar with Signature #811812 accents and Proper Spacing */}
+          {/* Filter Bar with Signature #173F35 accents and Proper Spacing */}
           <div
             className="products-filter-bar"
             style={{
@@ -129,7 +129,7 @@ export default async function ProductsPage({
             {/* Category Pills (Only available categories, no blank!) */}
             <div className="category-pills-row" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
               <span className="category-pills-label" style={{ fontSize: '13px', fontWeight: 700, color: '#1D2026', marginRight: '4px', display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                <i className="fa-solid fa-layer-group" style={{ color: '#811812', fontSize: '13px' }}></i> Categories:
+                <i className="fa-solid fa-layer-group" style={{ color: '#173F35', fontSize: '13px' }}></i> Categories:
               </span>
 
               {/* All Option */}
@@ -140,10 +140,10 @@ export default async function ProductsPage({
                   borderRadius: '20px',
                   fontSize: '13px',
                   fontWeight: 600,
-                  backgroundColor: !activeCategory ? '#811812' : '#FFFFFF',
+                  backgroundColor: !activeCategory ? '#173F35' : '#FFFFFF',
                   color: !activeCategory ? '#FFFFFF' : '#1D2026',
-                  border: !activeCategory ? '1px solid #811812' : '1px solid #E8E2D9',
-                  boxShadow: !activeCategory ? '0 2px 8px rgba(129, 24, 18, 0.25)' : 'none',
+                  border: !activeCategory ? '1px solid #173F35' : '1px solid #E8E2D9',
+                  boxShadow: !activeCategory ? '0 2px 8px rgba(23, 63, 53, 0.25)' : 'none',
                   textTransform: 'capitalize',
                   transition: 'all 0.2s ease',
                   flexShrink: 0,
@@ -166,10 +166,10 @@ export default async function ProductsPage({
                       borderRadius: '20px',
                       fontSize: '13px',
                       fontWeight: 600,
-                      backgroundColor: isSelected ? '#811812' : '#FFFFFF',
+                      backgroundColor: isSelected ? '#173F35' : '#FFFFFF',
                       color: isSelected ? '#FFFFFF' : '#1D2026',
-                      border: isSelected ? '1px solid #811812' : '1px solid #E8E2D9',
-                      boxShadow: isSelected ? '0 2px 8px rgba(129, 24, 18, 0.25)' : 'none',
+                      border: isSelected ? '1px solid #173F35' : '1px solid #E8E2D9',
+                      boxShadow: isSelected ? '0 2px 8px rgba(23, 63, 53, 0.25)' : 'none',
                       textTransform: 'capitalize',
                       transition: 'all 0.2s ease',
                       flexShrink: 0,
@@ -194,7 +194,7 @@ export default async function ProductsPage({
                     fontWeight: 600,
                     padding: '6px 14px',
                     borderRadius: '6px',
-                    backgroundColor: activeMaterial === 'SAAGWOOD' ? '#811812' : '#FFFFFF',
+                    backgroundColor: activeMaterial === 'SAAGWOOD' ? '#173F35' : '#FFFFFF',
                     color: activeMaterial === 'SAAGWOOD' ? '#FFFFFF' : '#1D2026',
                     border: '1px solid #E8E2D9',
                     textTransform: 'capitalize',
@@ -207,13 +207,13 @@ export default async function ProductsPage({
               {/* Price Sort */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: '#1D2026', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <i className="fa-solid fa-arrow-down-wide-short" style={{ color: '#811812', fontSize: '13px' }}></i> Sort:
+                  <i className="fa-solid fa-arrow-down-wide-short" style={{ color: '#173F35', fontSize: '13px' }}></i> Sort:
                 </span>
                 <Link
                   href={buildUrl({ sort: 'price_asc', page: 1 })}
                   style={{
                     fontSize: '13px',
-                    color: activeSort === 'price_asc' ? '#811812' : '#6B7280',
+                    color: activeSort === 'price_asc' ? '#173F35' : '#6B7280',
                     fontWeight: activeSort === 'price_asc' ? 700 : 500,
                     textTransform: 'capitalize',
                   }}
@@ -225,7 +225,7 @@ export default async function ProductsPage({
                   href={buildUrl({ sort: 'price_desc', page: 1 })}
                   style={{
                     fontSize: '13px',
-                    color: activeSort === 'price_desc' ? '#811812' : '#6B7280',
+                    color: activeSort === 'price_desc' ? '#173F35' : '#6B7280',
                     fontWeight: activeSort === 'price_desc' ? 700 : 500,
                     textTransform: 'capitalize',
                   }}
@@ -239,7 +239,7 @@ export default async function ProductsPage({
           {/* Product Grid - Attractive cards with images */}
           {products.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '80px 20px', backgroundColor: '#FAF8F5', borderRadius: '12px', border: '1px solid #E8E2D9' }}>
-              <i className="fa-solid fa-couch" style={{ fontSize: '48px', color: '#811812', margin: '0 auto 16px', display: 'block' }}></i>
+              <i className="fa-solid fa-couch" style={{ fontSize: '48px', color: '#173F35', margin: '0 auto 16px', display: 'block' }}></i>
               <h3 style={{ fontSize: '24px', fontWeight: 700, color: '#1D2026', marginBottom: '8px', textTransform: 'capitalize' }}>
                 No creations match your selected filters
               </h3>
@@ -323,10 +323,10 @@ export default async function ProductsPage({
                               justifyContent: 'center',
                               fontSize: '13px',
                               fontWeight: isCurrent ? 700 : 600,
-                              backgroundColor: isCurrent ? '#811812' : '#FFFFFF',
+                              backgroundColor: isCurrent ? '#173F35' : '#FFFFFF',
                               color: isCurrent ? '#FFFFFF' : '#1D2026',
-                              border: isCurrent ? '1px solid #811812' : '1px solid #E8E2D9',
-                              boxShadow: isCurrent ? '0 2px 8px rgba(129, 24, 18, 0.25)' : 'none',
+                              border: isCurrent ? '1px solid #173F35' : '1px solid #E8E2D9',
+                              boxShadow: isCurrent ? '0 2px 8px rgba(23, 63, 53, 0.25)' : 'none',
                               transition: 'all 0.2s ease',
                             }}
                           >

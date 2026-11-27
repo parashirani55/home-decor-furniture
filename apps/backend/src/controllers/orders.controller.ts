@@ -345,14 +345,14 @@ export const getOrderInvoice = async (req: Request, res: Response): Promise<void
       currency: order.currency || 'INR',
     },
     seller: {
-      companyName: 'Varina Luxury Furniture Atelier Pvt. Ltd.',
-      brand: 'Varina Furniture (Est. 1977)',
+      companyName: 'Home Decor Furniture',
+      brand: 'Home Decor Furniture',
       legalAddress: 'Plot 45-48, Sitapura Industrial Area, Phase III, Jaipur, Rajasthan - 302022',
       gstin: '08AAACV1234F1Z0',
       cin: 'U36100RJ1977PTC012345',
       state: 'Rajasthan',
       stateCode: '08',
-      email: 'care@varinafurniture.in',
+      email: 'care@homedecorfurniture.in',
       phone: '+91 141 277 8899',
     },
     buyer: {
@@ -392,7 +392,7 @@ export const getOrderInvoice = async (req: Request, res: Response): Promise<void
     terms: [
       'Authentic certified solid wood crafted under strict artisanal seasoning.',
       'Includes 5-Year Comprehensive Artisan Warranty covering structural integrity.',
-      'Goods once sold are covered under Varina Lifetime Concierge Support.',
+      'Goods once sold are covered under Home Decor Furniture Support.',
     ],
   };
 

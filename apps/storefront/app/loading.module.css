@@ -100,7 +100,7 @@
   left: 0;
   height: 100%;
   width: 45%;
-  background: linear-gradient(90deg, #811812, #C4A46C, #F3E7D3);
+  background: linear-gradient(90deg, #173F35, #C4A46C, #F3E7D3);
   border-radius: 9999px;
   animation: loadingSlide 1.4s ease-in-out infinite;
   box-shadow: 0 0 12px rgba(196, 164, 108, 0.8);

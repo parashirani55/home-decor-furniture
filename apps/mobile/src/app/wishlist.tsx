@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Image,
   Alert,
-  Linking,
   BackHandler,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -17,6 +16,9 @@ import { useAppContext } from '@/context/AppContext';
 import BottomNavBar from '@/components/BottomNavBar';
 import { PrimaryButton } from '@/components/ui/Button';
 import { sweetAlert } from '@/components/ui/SweetAlert';
+import { normalizeImageUrl } from '@/services/api';
+import { parsePrice } from '@/services/pricing';
+import { enquireOnWhatsApp } from '@/services/whatsappShare';
 
 export default function WishlistScreen() {
   const router = useRouter();
@@ -48,8 +50,11 @@ export default function WishlistScreen() {
   };
 
   const handleWhatsApp = (product: any) => {
-    const text = `Namaste Home Decor Furniture (Rajkot), I am interested in inquiring about this piece from my wishlist:\n\n*Product:* ${product.title}\n*Price:* ${product.price}\n*Material:* ${product.material}\n\nPlease confirm availability for workshop pickup.`;
-    Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent(text)}`);
+    enquireOnWhatsApp({
+      product,
+      numericPrice: parsePrice(product?.basePrice || product?.price),
+      galleryImages: product?.image ? [normalizeImageUrl(product.image)] : [],
+    });
   };
 
   return (

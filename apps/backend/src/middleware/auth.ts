@@ -33,7 +33,7 @@ export const authenticateToken = async (
   if (!token) {
     res.status(401).json({
       success: false,
-      message: 'Access token required. Please sign in.',
+      message: 'Please sign in to your account to continue.',
     });
     return;
   }
@@ -57,14 +57,14 @@ export const authenticateToken = async (
     });
 
     if (!user) {
-      res.status(401).json({ success: false, message: 'User not found or account removed.' });
+      res.status(401).json({ success: false, message: 'We could not locate an active account for these details. Please sign in again or register.' });
       return;
     }
 
     if (user.status === 'SUSPENDED') {
       res.status(403).json({
         success: false,
-        message: 'Your account has been suspended. Please contact administrator.',
+        message: 'Your account has been temporarily placed on hold for safety. Please contact our support team on WhatsApp or phone for immediate assistance.',
       });
       return;
     }
@@ -83,7 +83,7 @@ export const authenticateToken = async (
 
     next();
   } catch (error) {
-    res.status(401).json({ success: false, message: 'Invalid or expired token.' });
+    res.status(401).json({ success: false, message: 'Your secure session has expired for your protection. Please sign in again.' });
   }
 };
 

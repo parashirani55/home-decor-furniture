@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const backendUrl = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:5000';
+
 const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
@@ -10,11 +12,11 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'https://varina-api.onrender.com/api/:path*',
+        destination: `${backendUrl}/api/:path*`,
       },
       {
         source: '/uploads/:path*',
-        destination: 'https://varina-api.onrender.com/uploads/:path*',
+        destination: `${backendUrl}/uploads/:path*`,
       },
     ];
   },

@@ -22,6 +22,7 @@ import { PrimaryButton, SecondaryButton, WhatsAppButton } from '@/components/ui/
 import { normalizeImageUrl } from '@/services/api';
 import { sweetAlert } from '@/components/ui/SweetAlert';
 import { parsePrice } from '@/services/pricing';
+import { enquireOnWhatsApp } from '@/services/whatsappShare';
 
 const { width } = Dimensions.get('window');
 
@@ -343,8 +344,11 @@ export default function HomeScreen() {
   }, [addToCart]);
 
   const handleWhatsAppEnquiry = useCallback((product: any) => {
-    const text = `Namaste Home Decor Furniture (Rajkot), I am inquiring about:\n\n*Product:* ${product.title}\n*Price:* ${product.price}\n*Material:* ${product.material}\n\nPlease confirm availability for store pickup at your Rajkot workshop.`;
-    Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent(text)}`);
+    enquireOnWhatsApp({
+      product,
+      numericPrice: parsePrice(product?.basePrice || product?.price),
+      galleryImages: product?.image ? [normalizeImageUrl(product.image)] : [],
+    });
   }, []);
 
   const handleToggleFav = useCallback((productId: string) => {

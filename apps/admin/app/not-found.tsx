@@ -27,7 +27,7 @@ export default function NotFound() {
         href="/"
         style={{
           display: 'inline-block',
-          backgroundColor: '#811812',
+          backgroundColor: '#173F35',
           color: '#FFFFFF',
           padding: '12px 28px',
           borderRadius: '4px',

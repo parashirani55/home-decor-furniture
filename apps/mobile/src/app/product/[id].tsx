@@ -8,7 +8,6 @@ import {
   Image,
   Dimensions,
   Alert,
-  Linking,
   Modal,
   TextInput,
   ActivityIndicator,
@@ -24,6 +23,7 @@ import { reviewsApi, productsApi, normalizeImageUrl } from '@/services/api';
 import { PrimaryButton, OutlineButton, WhatsAppButton } from '@/components/ui/Button';
 import { sweetAlert } from '@/components/ui/SweetAlert';
 import { formatCurrency, parsePrice } from '@/services/pricing';
+import { enquireOnWhatsApp } from '@/services/whatsappShare';
 
 const { width } = Dimensions.get('window');
 
@@ -38,6 +38,7 @@ export default function ProductScreen() {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [liveProduct, setLiveProduct] = useState<any>(null);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
+  const [isEnquiring, setIsEnquiring] = useState(false);
 
   // Zoom States
   const [inlineZoom, setInlineZoom] = useState<number>(1.0);
@@ -229,13 +230,22 @@ export default function ProductScreen() {
     }
   };
 
-  const handleWhatsAppEnquiry = () => {
-    const activePriceStr = formatCurrency(currentNumericPrice);
-    const variantLine = selectedVariant
-      ? `\n*Selected Variation:* ${selectedVariant.title}${selectedVariant.size ? ` (${selectedVariant.size})` : ''}${selectedVariant.finish ? ` | Finish: ${selectedVariant.finish}` : ''}`
-      : '';
-    const text = `Namaste Home Decor Furniture (Rajkot), I am interested in inquiring about this product:\n\n*Product:* ${product.title}${variantLine}\n*Price:* ${activePriceStr}\n*Material:* ${product.material}\n\nPlease confirm availability for store pickup at your Rajkot workshop.`;
-    Linking.openURL(`https://wa.me/917600320003?text=${encodeURIComponent(text)}`);
+  const handleWhatsAppEnquiry = async () => {
+    if (isEnquiring) return;
+    setIsEnquiring(true);
+    try {
+      await enquireOnWhatsApp({
+        product,
+        selectedVariant,
+        numericPrice: currentNumericPrice,
+        activeImageIndex,
+        galleryImages,
+      });
+    } catch (err) {
+      console.error('[Product Detail] WhatsApp enquiry failed:', err);
+    } finally {
+      setIsEnquiring(false);
+    }
   };
 
   const handleOpenReviewModal = async () => {
@@ -559,9 +569,10 @@ export default function ProductScreen() {
 
           {/* WhatsApp Direct Enquiry Row */}
           <WhatsAppButton
-            title="Enquire on WhatsApp (+91 76003 20003)"
+            title={isEnquiring ? "Preparing Enquiry..." : "Enquire on WhatsApp (+91 76003 20003)"}
             size="md"
             onPress={handleWhatsAppEnquiry}
+            disabled={isEnquiring}
             fullWidth
             style={{ marginVertical: 8 }}
           />
@@ -679,12 +690,17 @@ export default function ProductScreen() {
         </View>
 
         <TouchableOpacity 
-          style={styles.whatsappFab} 
+          style={[styles.whatsappFab, isEnquiring && { opacity: 0.7 }]} 
           onPress={handleWhatsAppEnquiry}
+          disabled={isEnquiring}
           accessibilityRole="button"
           accessibilityLabel="Enquire on WhatsApp"
         >
-          <FontAwesome name="whatsapp" size={20} color="#FFFFFF" />
+          {isEnquiring ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <FontAwesome name="whatsapp" size={20} color="#FFFFFF" />
+          )}
         </TouchableOpacity>
 
         <PrimaryButton

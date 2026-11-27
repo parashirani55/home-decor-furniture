@@ -3,7 +3,7 @@ setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
 echo ==========================================================
-echo   Varina Furniture - Offline Android Production APK Builder
+echo   Home Decor Furniture - Offline Android Production APK Builder
 echo ==========================================================
 echo.
 
@@ -38,13 +38,13 @@ if not exist "%OUTPUT_APK%" (
 )
 
 if exist "%OUTPUT_APK%" (
-    copy /y "%OUTPUT_APK%" "varina-furniture-production.apk" >nul
+    copy /y "%OUTPUT_APK%" "home-decor-furniture-production.apk" >nul
     echo.
     echo ==========================================================
     echo [SUCCESS] PRODUCTION APK GENERATED SUCCESSFULLY!
     echo.
     echo APK Location:
-    echo   %cd%\varina-furniture-production.apk
+    echo   %cd%\home-decor-furniture-production.apk
     echo.
     echo You can now install this APK on any Android test device
     echo or transfer it via USB / WhatsApp / Google Drive.

@@ -4,11 +4,11 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
 import { API_BASE } from './config';
-import logoLight from '../public/images/varina-logo-light.png';
-import logoDark from '../public/images/varina-logo-dark.png';
-import iconLight from '../public/images/varina-icon-light.png';
+import logoLight from '../public/images/home-decor-logo.png';
+import logoDark from '../public/images/home-decor-logo.png';
+import iconLight from '../public/images/home-decor-logo.png';
 
-// Varina Luxury SweetAlert Helper Utilities
+// Home Decor Furniture SweetAlert Helper Utilities
 const showToast = (title: string, icon: 'success' | 'info' | 'warning' | 'error' = 'success') => {
   Swal.fire({
     toast: true,
@@ -20,7 +20,7 @@ const showToast = (title: string, icon: 'success' | 'info' | 'warning' | 'error'
     timerProgressBar: true,
     background: '#1A1C23',
     color: '#F8F6F2',
-    iconColor: icon === 'success' ? '#247A50' : icon === 'error' ? '#811812' : '#C4A46C',
+    iconColor: icon === 'success' ? '#247A50' : icon === 'error' ? '#173F35' : '#C4A46C',
   });
 };
 
@@ -29,7 +29,7 @@ const showSuccessAlert = (title: string, text?: string) => {
     icon: 'success',
     title,
     text,
-    confirmButtonColor: '#811812',
+    confirmButtonColor: '#173F35',
     background: '#FFFFFF',
     color: '#1D2026',
     confirmButtonText: 'Done',
@@ -41,7 +41,7 @@ const showErrorAlert = (title: string, text?: string) => {
     icon: 'error',
     title,
     text,
-    confirmButtonColor: '#811812',
+    confirmButtonColor: '#173F35',
     background: '#FFFFFF',
     color: '#1D2026',
     confirmButtonText: 'Understood',
@@ -54,7 +54,7 @@ const showConfirmDialog = async (title: string, text: string, confirmText: strin
     text,
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#811812',
+    confirmButtonColor: '#173F35',
     cancelButtonColor: '#6B7280',
     confirmButtonText: confirmText,
     cancelButtonText: 'Cancel',
@@ -109,7 +109,7 @@ const parseShippingAddress = (rawAddress: any): ParsedAddress => {
     state ? (postalCode ? `${state} - ${postalCode}` : state) : postalCode,
   ].filter(Boolean);
 
-  const formattedText = parts.length > 0 ? parts.join(', ') : 'Varina Rajkot Workshop';
+  const formattedText = parts.length > 0 ? parts.join(', ') : 'Home Decor Furniture Rajkot Workshop';
 
   return {
     fullName,
@@ -302,8 +302,8 @@ export default function AdminDashboardPage() {
 
   // Auth check & data load
   useEffect(() => {
-    const token = localStorage.getItem('varina_admin_token');
-    const userStr = localStorage.getItem('varina_admin_user');
+    const token = localStorage.getItem('hdf_admin_token');
+    const userStr = localStorage.getItem('hdf_admin_user');
 
     if (!token) {
       router.push('/login');
@@ -322,9 +322,9 @@ export default function AdminDashboardPage() {
   }, [router]);
 
   const isSuperAdmin =
-    currentUser?.role === 'SUPER_ADMIN' || currentUser?.email === 'admin@varinafurniture.in';
+    currentUser?.role === 'SUPER_ADMIN' || currentUser?.email === 'admin@homedecorfurniture.in' || currentUser?.email === 'admin@varinafurniture.in';
   const isEditor =
-    currentUser?.role === 'EDITOR' || currentUser?.email === 'editor@varinafurniture.in';
+    currentUser?.role === 'EDITOR' || currentUser?.email === 'editor@homedecorfurniture.in' || currentUser?.email === 'editor@varinafurniture.in';
 
   const loadAllData = async (token: string) => {
     setLoading(true);
@@ -389,8 +389,8 @@ export default function AdminDashboardPage() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('varina_admin_token');
-    localStorage.removeItem('varina_admin_user');
+    localStorage.removeItem('hdf_admin_token');
+    localStorage.removeItem('hdf_admin_user');
     router.push('/login');
   };
 
@@ -400,7 +400,7 @@ export default function AdminDashboardPage() {
     if (!files || files.length === 0) return;
 
     setUploadingFile(true);
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     const newUrls: string[] = [];
 
     for (let i = 0; i < files.length; i++) {
@@ -496,7 +496,7 @@ export default function AdminDashboardPage() {
   // =========================================================
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     const finalImages =
       productForm.images.length > 0
         ? productForm.images
@@ -611,7 +611,7 @@ export default function AdminDashboardPage() {
     );
     if (!confirm.isConfirmed) return;
 
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const res = await fetch(`${API_BASE}/api/v1/products/${id}`, {
         method: 'DELETE',
@@ -631,7 +631,7 @@ export default function AdminDashboardPage() {
   // =========================================================
   const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const isEditing = Boolean(editingCategory);
       const url = isEditing
@@ -675,7 +675,7 @@ export default function AdminDashboardPage() {
   const handleDeleteCategory = async (id: string, name: string) => {
     const confirm = await showConfirmDialog('Remove Category?', `Are you sure you want to remove category "${name}"?`, 'Yes, Remove');
     if (!confirm.isConfirmed) return;
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const res = await fetch(`${API_BASE}/api/v1/categories/${id}`, {
         method: 'DELETE',
@@ -695,7 +695,7 @@ export default function AdminDashboardPage() {
   // =========================================================
   const handleSaveCustomer = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const isEditing = Boolean(editingCustomer);
       const url = isEditing
@@ -754,7 +754,7 @@ export default function AdminDashboardPage() {
   const handleDeleteCustomer = async (id: string, name: string) => {
     const confirm = await showConfirmDialog('Delete User?', `Are you sure you want to delete website user "${name}"?`, 'Yes, Delete');
     if (!confirm.isConfirmed) return;
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const res = await fetch(`${API_BASE}/api/v1/users/customers/${id}`, {
         method: 'DELETE',
@@ -772,7 +772,7 @@ export default function AdminDashboardPage() {
 
   const handleToggleCustomerStatus = async (c: any) => {
     const newStatus = c.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const res = await fetch(`${API_BASE}/api/v1/users/customers/${c.id}`, {
         method: 'PUT',
@@ -795,7 +795,7 @@ export default function AdminDashboardPage() {
   // CRUD 4: ORDERS & INVOICES (Update, Delete, Invoice)
   // =========================================================
   const handleUpdateOrderStatus = async (orderId: string, newStatus: string) => {
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     // Immediate UI synchronization
     setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o)));
     try {
@@ -822,7 +822,7 @@ export default function AdminDashboardPage() {
   const handleDeleteOrder = async (id: string, orderNumber: string) => {
     const confirm = await showConfirmDialog('Delete Order?', `Are you sure you want to permanently delete order ${orderNumber}?`, 'Yes, Delete');
     if (!confirm.isConfirmed) return;
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const res = await fetch(`${API_BASE}/api/v1/orders/${id}`, {
         method: 'DELETE',
@@ -840,7 +840,7 @@ export default function AdminDashboardPage() {
 
   const handleViewInvoice = async (order: any) => {
     setInvoiceOrder(order);
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const res = await fetch(`${API_BASE}/api/v1/orders/${order.id}/invoice`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -859,7 +859,7 @@ export default function AdminDashboardPage() {
   // =========================================================
   const handleSaveQuotation = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const isEditing = Boolean(editingQuote);
       const url = isEditing
@@ -909,7 +909,7 @@ export default function AdminDashboardPage() {
   const handleDeleteQuotation = async (id: string, quoteNumber: string) => {
     const confirm = await showConfirmDialog('Delete Quotation?', `Are you sure you want to delete quotation ${quoteNumber}?`, 'Yes, Delete');
     if (!confirm.isConfirmed) return;
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const res = await fetch(`${API_BASE}/api/v1/quotations/${id}`, {
         method: 'DELETE',
@@ -928,7 +928,7 @@ export default function AdminDashboardPage() {
   const handleConvertQuoteToOrder = async (quoteId: string) => {
     const confirm = await showConfirmDialog('Convert to Order?', 'This will convert this quote into an active sales order and register the customer.', 'Yes, Convert to Order');
     if (!confirm.isConfirmed) return;
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const res = await fetch(`${API_BASE}/api/v1/quotations/${quoteId}/convert-to-order`, {
         method: 'POST',
@@ -951,7 +951,7 @@ export default function AdminDashboardPage() {
   // =========================================================
   const handleSaveMember = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const isEditing = Boolean(editingMember);
       const url = isEditing
@@ -983,7 +983,7 @@ export default function AdminDashboardPage() {
   const handleDeleteMember = async (id: string, name: string) => {
     const confirm = await showConfirmDialog('Remove Staff Member?', `Are you sure you want to remove staff member ${name}?`, 'Yes, Remove');
     if (!confirm.isConfirmed) return;
-    const token = localStorage.getItem('varina_admin_token');
+    const token = localStorage.getItem('hdf_admin_token');
     try {
       const res = await fetch(`${API_BASE}/api/v1/members/${id}`, {
         method: 'DELETE',
@@ -1103,7 +1103,7 @@ export default function AdminDashboardPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
               <img
                 src={logoLight.src}
-                alt="Varina Furniture Since 1977"
+                alt="Home Decor Furniture"
                 className="sidebar-logo-img"
               />
               <span
@@ -1121,9 +1121,9 @@ export default function AdminDashboardPage() {
           ) : (
             <img
               src={iconLight.src}
-              alt="Varina"
+              alt="Home Decor Furniture"
               className="sidebar-logo-icon"
-              title="Varina Luxury Furniture"
+              title="Home Decor Furniture"
             />
           )}
 
@@ -1185,7 +1185,7 @@ export default function AdminDashboardPage() {
         <div
           style={{
             padding: sidebarCollapsed ? '10px 6px' : '12px 16px',
-            backgroundColor: isSuperAdmin ? 'rgba(129, 24, 18, 0.2)' : 'rgba(196, 164, 108, 0.12)',
+            backgroundColor: isSuperAdmin ? 'rgba(23, 63, 53, 0.2)' : 'rgba(196, 164, 108, 0.12)',
             borderBottom: '1px solid #2B303C',
             display: 'flex',
             alignItems: 'center',
@@ -1198,7 +1198,7 @@ export default function AdminDashboardPage() {
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              backgroundColor: isSuperAdmin ? '#811812' : '#C4A46C',
+              backgroundColor: isSuperAdmin ? '#173F35' : '#C4A46C',
               color: isSuperAdmin ? '#FFFFFF' : '#121316',
               display: 'flex',
               alignItems: 'center',
@@ -1224,7 +1224,7 @@ export default function AdminDashboardPage() {
                   textOverflow: 'ellipsis',
                 }}
               >
-                {currentUser?.name || 'Varina Staff'}
+                {currentUser?.name || 'Admin Staff'}
               </div>
               <div
                 style={{
@@ -1270,16 +1270,16 @@ export default function AdminDashboardPage() {
                   fontSize: '13px',
                   fontWeight: isActive ? 700 : 500,
                   color: isActive ? '#FFFFFF' : '#A0A7B5',
-                  backgroundColor: isActive ? '#811812' : 'transparent',
+                  backgroundColor: isActive ? '#173F35' : 'transparent',
                   backgroundImage: isActive
-                    ? 'linear-gradient(135deg, #811812 0%, #63110C 100%)'
+                    ? 'linear-gradient(135deg, #173F35 0%, #63110C 100%)'
                     : 'none',
                   textAlign: 'left',
                   width: '100%',
                   border: isActive
                     ? '1px solid rgba(255, 255, 255, 0.15)'
                     : '1px solid transparent',
-                  boxShadow: isActive ? '0 4px 14px rgba(129, 24, 18, 0.4)' : 'none',
+                  boxShadow: isActive ? '0 4px 14px rgba(23, 63, 53, 0.4)' : 'none',
                   transition: 'all 0.18s ease',
                 }}
               >
@@ -1311,7 +1311,7 @@ export default function AdminDashboardPage() {
         >
           {!sidebarCollapsed && (
             <div style={{ fontSize: '11px', color: '#6B7280' }}>
-              Varina Atelier v2.4
+              Home Decor Furniture v2.4
             </div>
           )}
           <button
@@ -1433,7 +1433,7 @@ export default function AdminDashboardPage() {
             {/* Live Sync Button */}
             <button
               onClick={async () => {
-                const token = localStorage.getItem('varina_admin_token');
+                const token = localStorage.getItem('hdf_admin_token');
                 if (token) {
                   await loadAllData(token);
                   showToast('Live synchronization complete!', 'success');
@@ -1482,7 +1482,7 @@ export default function AdminDashboardPage() {
                   alignItems: 'center',
                   gap: '16px',
                   background:
-                    'linear-gradient(135deg, rgba(129, 24, 18, 0.25) 0%, rgba(26, 29, 36, 1) 60%)',
+                    'linear-gradient(135deg, rgba(23, 63, 53, 0.25) 0%, rgba(26, 29, 36, 1) 60%)',
                 }}
               >
                 <div>
@@ -1669,11 +1669,11 @@ export default function AdminDashboardPage() {
                                 gap: '6px',
                                 padding: '5px 10px',
                                 borderRadius: '6px',
-                                backgroundColor: 'rgba(129, 24, 18, 0.25)',
+                                backgroundColor: 'rgba(23, 63, 53, 0.25)',
                                 color: '#FCA5A5',
                                 fontSize: '11px',
                                 fontWeight: 600,
-                                border: '1px solid rgba(129, 24, 18, 0.5)',
+                                border: '1px solid rgba(23, 63, 53, 0.5)',
                               }}
                             >
                               <i className="fa-solid fa-print"></i>
@@ -2512,7 +2512,7 @@ export default function AdminDashboardPage() {
                     GST Tax Invoices & Records
                   </h2>
                   <p style={{ fontSize: '13px', color: '#9CA3AF' }}>
-                    Tax-compliant invoices with GSTIN, HSN codes, and Varina branding.
+                    Tax-compliant invoices with GSTIN, HSN codes, and Home Decor Furniture branding.
                   </p>
                 </div>
 
@@ -2926,7 +2926,7 @@ export default function AdminDashboardPage() {
                     <tbody>
                       {members.map((m) => {
                         const isMemberSuperAdmin =
-                          m.roleName === 'SUPER_ADMIN' || m.email === 'admin@varinafurniture.in';
+                          m.roleName === 'SUPER_ADMIN' || m.email === 'admin@homedecorfurniture.in' || m.email === 'admin@varinafurniture.in';
                         return (
                           <tr key={m.id} className="table-row">
                             <td className="table-cell">
@@ -2940,9 +2940,9 @@ export default function AdminDashboardPage() {
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '6px',
-                                    backgroundColor: 'rgba(129, 24, 18, 0.3)',
+                                    backgroundColor: 'rgba(23, 63, 53, 0.3)',
                                     color: '#FCA5A5',
-                                    border: '1px solid rgba(129, 24, 18, 0.6)',
+                                    border: '1px solid rgba(23, 63, 53, 0.6)',
                                     padding: '3px 10px',
                                     borderRadius: '6px',
                                     fontSize: '11px',
@@ -3102,7 +3102,7 @@ export default function AdminDashboardPage() {
                         fontSize: '11px',
                         padding: '5px 12px',
                         borderRadius: '4px',
-                        backgroundColor: uploadTab === 'file' ? '#811812' : '#1A1D24',
+                        backgroundColor: uploadTab === 'file' ? '#173F35' : '#1A1D24',
                         color: uploadTab === 'file' ? '#FFFFFF' : '#9CA3AF',
                         fontWeight: 600,
                         border: '1px solid #2B303C',
@@ -3118,7 +3118,7 @@ export default function AdminDashboardPage() {
                         fontSize: '11px',
                         padding: '5px 12px',
                         borderRadius: '4px',
-                        backgroundColor: uploadTab === 'url' ? '#811812' : '#1A1D24',
+                        backgroundColor: uploadTab === 'url' ? '#173F35' : '#1A1D24',
                         color: uploadTab === 'url' ? '#FFFFFF' : '#9CA3AF',
                         fontWeight: 600,
                         border: '1px solid #2B303C',
@@ -3163,7 +3163,7 @@ export default function AdminDashboardPage() {
                           width: '46px',
                           height: '46px',
                           borderRadius: '50%',
-                          backgroundColor: 'rgba(129, 24, 18, 0.25)',
+                          backgroundColor: 'rgba(23, 63, 53, 0.25)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -3274,7 +3274,7 @@ export default function AdminDashboardPage() {
                                   position: 'absolute',
                                   top: '4px',
                                   left: '4px',
-                                  backgroundColor: '#811812',
+                                  backgroundColor: '#173F35',
                                   color: '#FDE047',
                                   fontSize: '9px',
                                   fontWeight: 800,
@@ -4227,7 +4227,7 @@ export default function AdminDashboardPage() {
                     required
                     value={memberForm.email}
                     onChange={(e) => setMemberForm({ ...memberForm, email: e.target.value })}
-                    placeholder="editor@varinafurniture.in"
+                    placeholder="editor@homedecorfurniture.in"
                     style={{
                       width: '100%',
                       padding: '10px',
@@ -4348,7 +4348,7 @@ export default function AdminDashboardPage() {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                const token = localStorage.getItem('varina_admin_token');
+                const token = localStorage.getItem('hdf_admin_token');
                 try {
                   const res = await fetch(`${API_BASE}/api/v1/inventory/adjust`, {
                     method: 'POST',
@@ -4534,12 +4534,12 @@ export default function AdminDashboardPage() {
                 color: '#1A1D24',
               }}
             >
-              {/* Header with Bigger Varina Logo */}
+              {/* Header with Home Decor Furniture Logo */}
               <div
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  borderBottom: '2px solid #811812',
+                  borderBottom: '2px solid #173F35',
                   paddingBottom: '20px',
                   marginBottom: '24px',
                 }}
@@ -4547,16 +4547,16 @@ export default function AdminDashboardPage() {
                 <div>
                   <img
                     src={logoDark.src}
-                    alt="Varina Furniture Since 1977"
+                    alt="Home Decor Furniture"
                     style={{ height: '52px', width: 'auto', marginBottom: '8px' }}
                   />
-                  <div style={{ fontSize: '14px', fontWeight: 800, color: '#811812' }}>
-                    Varina Luxury Furniture Atelier Pvt. Ltd.
+                  <div style={{ fontSize: '14px', fontWeight: 800, color: '#173F35' }}>
+                    Home Decor Furniture Atelier Pvt. Ltd.
                   </div>
                   <div style={{ fontSize: '11px', color: '#4B5563', lineHeight: 1.4 }}>
                     Plot 45-48, Sitapura Industrial Area, Phase III, Jaipur, Rajasthan - 302022<br />
                     <strong>GSTIN:</strong> 08AAACV1234F1Z0 | <strong>CIN:</strong> U36100RJ1977PTC012345<br />
-                    <strong>Email:</strong> billing@varinafurniture.in | <strong>Phone:</strong> +91 141 277 8899
+                    <strong>Email:</strong> billing@homedecorfurniture.in | <strong>Phone:</strong> +91 76003 20003
                   </div>
                 </div>
 
@@ -4565,7 +4565,7 @@ export default function AdminDashboardPage() {
                     style={{
                       fontSize: '18px',
                       fontWeight: 800,
-                      color: '#811812',
+                      color: '#173F35',
                       textTransform: 'uppercase',
                       letterSpacing: '0.04em',
                     }}
@@ -4608,7 +4608,7 @@ export default function AdminDashboardPage() {
                   return (
                     <>
                       <div>
-                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#811812', textTransform: 'uppercase', marginBottom: '4px' }}>
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#173F35', textTransform: 'uppercase', marginBottom: '4px' }}>
                           Billed To:
                         </div>
                         <div style={{ fontSize: '13px', fontWeight: 700, color: '#111827' }}>
@@ -4627,7 +4627,7 @@ export default function AdminDashboardPage() {
                       </div>
 
                       <div>
-                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#811812', textTransform: 'uppercase', marginBottom: '4px' }}>
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#173F35', textTransform: 'uppercase', marginBottom: '4px' }}>
                           {addr.isStorePickup ? 'Collection / Pickup Point:' : 'Delivered To / Destination:'}
                         </div>
                         <div style={{ fontSize: '12px', color: '#4B5563', lineHeight: 1.5 }}>
@@ -4672,7 +4672,7 @@ export default function AdminDashboardPage() {
                 }}
               >
                 <thead>
-                  <tr style={{ backgroundColor: '#811812', color: '#FFFFFF' }}>
+                  <tr style={{ backgroundColor: '#173F35', color: '#FFFFFF' }}>
                     <th style={{ padding: '8px 10px', textAlign: 'left' }}>#</th>
                     <th style={{ padding: '8px 10px', textAlign: 'left' }}>Description of Goods</th>
                     <th style={{ padding: '8px 10px', textAlign: 'center' }}>HSN</th>
@@ -4729,12 +4729,12 @@ export default function AdminDashboardPage() {
                 }}
               >
                 <div style={{ width: '55%', fontSize: '11px', color: '#4B5563' }}>
-                  <div style={{ fontWeight: 700, color: '#811812', marginBottom: '4px' }}>
+                  <div style={{ fontWeight: 700, color: '#173F35', marginBottom: '4px' }}>
                     Warranty & Terms of Sale:
                   </div>
                   <div>• Authentic solid aged timber inspected under kiln moisture testing.</div>
                   <div>• Includes 5-Year Comprehensive Artisan Warranty covering structural integrity.</div>
-                  <div>• White-glove assembly and delivery covered under Varina Concierge Support.</div>
+                  <div>• White-glove assembly and delivery covered under Home Decor Furniture Support.</div>
                 </div>
 
                 <div style={{ width: '40%' }}>
@@ -4757,12 +4757,12 @@ export default function AdminDashboardPage() {
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
-                      borderTop: '2px solid #811812',
+                      borderTop: '2px solid #173F35',
                       marginTop: '8px',
                       paddingTop: '8px',
                       fontSize: '15px',
                       fontWeight: 800,
-                      color: '#811812',
+                      color: '#173F35',
                     }}
                   >
                     <span>Grand Total:</span>
@@ -4792,10 +4792,10 @@ export default function AdminDashboardPage() {
                       marginBottom: '4px',
                       fontSize: '12px',
                       fontWeight: 700,
-                      color: '#811812',
+                      color: '#173F35',
                     }}
                   >
-                    Varina Atelier
+                    Home Decor Furniture
                   </div>
                   <div style={{ fontSize: '10px', color: '#4B5563', fontWeight: 600 }}>
                     Authorized Signatory

@@ -17,9 +17,9 @@ export default function CartPage() {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem('varina_cart');
+      const stored = localStorage.getItem('hdf_cart');
       if (stored) setCartItems(JSON.parse(stored));
-      const savedCoupon = localStorage.getItem('varina_coupon');
+      const savedCoupon = localStorage.getItem('hdf_coupon');
       if (savedCoupon) setAppliedCoupon(JSON.parse(savedCoupon));
     } catch (e) {
       console.error(e);
@@ -35,14 +35,14 @@ export default function CartPage() {
     const updated = [...cartItems];
     updated[index].quantity = newQty;
     setCartItems(updated);
-    localStorage.setItem('varina_cart', JSON.stringify(updated));
+    localStorage.setItem('hdf_cart', JSON.stringify(updated));
     window.dispatchEvent(new Event('cartUpdated'));
   };
 
   const removeItem = (index: number) => {
     const updated = cartItems.filter((_, i) => i !== index);
     setCartItems(updated);
-    localStorage.setItem('varina_cart', JSON.stringify(updated));
+    localStorage.setItem('hdf_cart', JSON.stringify(updated));
     window.dispatchEvent(new Event('cartUpdated'));
   };
 
@@ -66,7 +66,7 @@ export default function CartPage() {
 
       if (data.success) {
         setAppliedCoupon(data.data);
-        localStorage.setItem('varina_coupon', JSON.stringify(data.data));
+        localStorage.setItem('hdf_coupon', JSON.stringify(data.data));
         setCouponSuccess(`Coupon ${data.data.code} applied: ₹${data.data.discountAmount.toLocaleString('en-IN')} saved!`);
       } else {
         setCouponError(data.message || 'Invalid coupon code');
@@ -78,7 +78,7 @@ export default function CartPage() {
 
   const removeCoupon = () => {
     setAppliedCoupon(null);
-    localStorage.removeItem('varina_coupon');
+    localStorage.removeItem('hdf_coupon');
     setCouponSuccess('');
   };
 
@@ -91,15 +91,15 @@ export default function CartPage() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#FFFFFF' }}>
       <Navbar />
 
-      <main style={{ flex: 1, padding: '40px 0 80px' }}>
+      <main style={{ flex: 1, padding: '40px 0 80px' }} className="cart-main">
         <div className="container">
-          <h1 style={{ fontSize: '38px', color: '#14161B', fontWeight: 700, marginBottom: '28px' }}>
+          <h1 className="cart-heading" style={{ fontSize: '38px', color: '#14161B', fontWeight: 700, marginBottom: '28px' }}>
             Your Shopping Bag
           </h1>
 
           {cartItems.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '80px 20px', backgroundColor: '#F8F6F2', borderRadius: '12px', border: '1px solid #E6E1D8' }}>
-              <i className="fa-solid fa-bag-shopping" style={{ fontSize: '48px', color: '#811812', margin: '0 auto 18px', display: 'block' }}></i>
+              <i className="fa-solid fa-bag-shopping" style={{ fontSize: '48px', color: '#173F35', margin: '0 auto 18px', display: 'block' }}></i>
               <h2 style={{ fontSize: '26px', color: '#14161B', marginBottom: '8px' }}>Your Shopping Bag is Empty</h2>
               <p style={{ color: '#717680', marginBottom: '28px' }}>
                 Discover our solid Saagwood dining suites, handcrafted swings, and custom tables.
@@ -113,12 +113,12 @@ export default function CartPage() {
               {/* Items Table */}
               <div>
                 {/* Store Pickup Notice */}
-                <div style={{ backgroundColor: '#FDF2F1', border: '1.5px solid #811812', borderRadius: '10px', padding: '16px 20px', marginBottom: '24px', display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-                  <div style={{ width: '38px', height: '38px', borderRadius: '8px', backgroundColor: '#811812', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div className="cart-pickup-notice" style={{ backgroundColor: '#EAF2EE', border: '1.5px solid #173F35', borderRadius: '10px', padding: '16px 20px', marginBottom: '24px', display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '8px', backgroundColor: '#173F35', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <i className="fa-solid fa-store" style={{ color: '#FFFFFF', fontSize: '16px' }}></i>
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: '14px', fontWeight: 700, color: '#811812', marginBottom: '4px' }}>
+                    <div style={{ fontSize: '14px', fontWeight: 700, color: '#173F35', marginBottom: '4px' }}>
                       Gujarat Customers: Store Workshop Pickup Only (Rajkot)
                     </div>
                     <p style={{ fontSize: '13px', color: '#4B5563', lineHeight: 1.5, margin: 0 }}>
@@ -150,7 +150,7 @@ export default function CartPage() {
                             const target = e.currentTarget as HTMLImageElement;
                             if (!target.dataset.fallback && item.image && item.image.startsWith('/uploads/')) {
                               target.dataset.fallback = 'true';
-                              target.src = `https://varina-api.onrender.com${item.image}`;
+                              target.src = `http://localhost:5000${item.image}`;
                             } else {
                               target.src = '/images/furniture-placeholder.jpg';
                             }
@@ -161,10 +161,10 @@ export default function CartPage() {
                           <h3 className="cart-item-title" style={{ fontSize: '15px', fontWeight: 700, color: '#14161B', marginBottom: '3px', lineHeight: 1.3 }}>
                             {item.title}
                           </h3>
-                          <p style={{ fontSize: '12px', color: '#8E95A2', marginBottom: '6px' }}>
+                          <p className="cart-item-specs" style={{ fontSize: '12px', color: '#8E95A2', marginBottom: '6px' }}>
                             {item.variantTitle || 'Standard'} • {item.material || 'Saagwood'}
                           </p>
-                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#811812' }}>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#173F35' }}>
                             ₹{item.unitPrice.toLocaleString('en-IN')}
                           </div>
                         </div>
@@ -229,7 +229,7 @@ export default function CartPage() {
                     <form onSubmit={handleApplyCoupon} style={{ display: 'flex', gap: '8px' }}>
                       <input
                         type="text"
-                        placeholder="Try LUXURY10 or VARINAWELCOME"
+                        placeholder="Try LUXURY10 or HOMEDECOR10"
                         value={couponCode}
                         onChange={(e) => setCouponCode(e.target.value)}
                         style={{ flex: 1, padding: '10px 12px', border: '1px solid #E6E1D8', borderRadius: '6px', fontSize: '13px', textTransform: 'uppercase' }}
@@ -268,7 +268,7 @@ export default function CartPage() {
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', color: '#717680' }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <i className="fa-solid fa-store" style={{ color: '#811812', fontSize: '12px' }}></i>
+                        <i className="fa-solid fa-store" style={{ color: '#173F35', fontSize: '12px' }}></i>
                         <span>Store Pickup (Rajkot Workshop)</span>
                       </span>
                       <span style={{ color: '#247A50', fontWeight: 700 }}>
@@ -280,7 +280,7 @@ export default function CartPage() {
                   {/* Grand Total */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '24px' }}>
                     <span style={{ fontSize: '16px', fontWeight: 700, color: '#14161B' }}>Total Payable</span>
-                    <span style={{ fontSize: '24px', fontWeight: 800, color: '#811812' }}>
+                    <span style={{ fontSize: '24px', fontWeight: 800, color: '#173F35' }}>
                       ₹{totalAmount.toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -288,7 +288,7 @@ export default function CartPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      const token = typeof window !== 'undefined' ? localStorage.getItem('varina_token') : null;
+                      const token = typeof window !== 'undefined' ? localStorage.getItem('hdf_token') : null;
                       if (!token) {
                         router.push('/auth/login?redirect=/checkout');
                       } else {
@@ -304,7 +304,7 @@ export default function CartPage() {
 
                   {/* WhatsApp Quick Chat Assistance */}
                   <a
-                    href="https://wa.me/917600320003?text=Namaste%20Varina%20Furniture%2C%20I%20have%20items%20in%20my%20cart%20and%20want%20to%20enquire%20about%20store%20pickup%20at%20Rajkot%20workshop."
+                    href="https://wa.me/917600320003?text=Namaste%20Home%20Decor%20Furniture%2C%20I%20have%20items%20in%20my%20cart%20and%20want%20to%20enquire%20about%20store%20pickup%20at%20Rajkot%20workshop."
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{

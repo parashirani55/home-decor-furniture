@@ -4,6 +4,11 @@ import { API_BASE } from '../config';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import {
+  enquireOnWhatsAppWeb,
+  buildProductEnquiryMessage,
+  ADMIN_WHATSAPP_NUMBER,
+} from '../utils/whatsappEnquiry';
 
 export default function Navbar() {
   const router = useRouter();
@@ -22,7 +27,7 @@ export default function Navbar() {
   useEffect(() => {
     const updateStats = () => {
       try {
-        const storedCart = localStorage.getItem('varina_cart');
+        const storedCart = localStorage.getItem('hdf_cart');
         if (storedCart) {
           const items = JSON.parse(storedCart);
           const count = items.reduce((acc: number, it: any) => acc + (it.quantity || 1), 0);
@@ -31,7 +36,7 @@ export default function Navbar() {
           setCartCount(0);
         }
 
-        const userStr = localStorage.getItem('varina_user');
+        const userStr = localStorage.getItem('hdf_user');
         if (userStr) {
           const user = JSON.parse(userStr);
           setUserName(user.name);
@@ -153,7 +158,7 @@ export default function Navbar() {
         }}
       >
         {isSearching && (
-          <div style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '10px', color: '#811812', fontSize: '13px' }}>
+          <div style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '10px', color: '#173F35', fontSize: '13px' }}>
             <i className="fa-solid fa-circle-notch fa-spin"></i>
             <span>Searching Gujarat master collection...</span>
           </div>
@@ -162,7 +167,7 @@ export default function Navbar() {
         {suggestions.length > 0 ? (
           <div>
             <div style={{ padding: '10px 16px', backgroundColor: '#FAF8F5', borderBottom: '1px solid #E8E2D9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '11px', fontWeight: 700, color: '#811812', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <span style={{ fontSize: '11px', fontWeight: 700, color: '#173F35', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Instant Product Matches ({suggestions.length})
               </span>
               <span style={{ fontSize: '11px', color: '#6B7280' }}>Store Pickup in Rajkot</span>
@@ -170,7 +175,15 @@ export default function Navbar() {
 
             {suggestions.map((p) => {
               const price = p.salePrice || p.basePrice || 0;
-              const whatsappMsg = `Hello Varina Furniture (Rajkot)! I want to enquire about: ${p.title} (₹${price.toLocaleString('en-IN')}). Please confirm store pickup availability.`;
+              const productUrl = typeof window !== 'undefined' ? `${window.location.origin}/products/${p.slug || p.id}` : undefined;
+              const whatsappMsg = buildProductEnquiryMessage({
+                title: p.title,
+                id: p.id,
+                sku: p.sku,
+                price,
+                category: p.category?.name || p.category,
+                url: productUrl,
+              });
               return (
                 <div
                   key={p.id}
@@ -202,7 +215,7 @@ export default function Navbar() {
                         {p.title}
                       </h4>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
-                        <span style={{ fontSize: '13px', fontWeight: 800, color: '#811812' }}>
+                        <span style={{ fontSize: '13px', fontWeight: 800, color: '#173F35' }}>
                           ₹{price.toLocaleString('en-IN')}
                         </span>
                         <span style={{ fontSize: '11px', color: '#6B7280', textTransform: 'capitalize' }}>
@@ -214,7 +227,11 @@ export default function Navbar() {
 
                   {/* WhatsApp Quick Enquire Button */}
                   <a
-                    href={`https://wa.me/917600320003?text=${encodeURIComponent(whatsappMsg)}`}
+                    href={`https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMsg)}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      enquireOnWhatsAppWeb({ product: p, currentPrice: price });
+                    }}
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Enquire on WhatsApp"
@@ -242,7 +259,7 @@ export default function Navbar() {
             <div style={{ padding: '10px 16px', backgroundColor: '#FAF8F5', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <button
                 onClick={(e) => handleSearch(e)}
-                style={{ fontSize: '12px', fontWeight: 700, color: '#811812', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                style={{ fontSize: '12px', fontWeight: 700, color: '#173F35', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
               >
                 <span>View all results for "{searchQuery}"</span>
                 <i className="fa-solid fa-arrow-right" style={{ fontSize: '10px' }}></i>
@@ -252,7 +269,7 @@ export default function Navbar() {
           </div>
         ) : !isSearching && searchQuery.trim().length >= 2 ? (
           <div style={{ padding: '24px 18px', textAlign: 'center' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ color: '#811812', fontSize: '22px', marginBottom: '8px' }}></i>
+            <i className="fa-solid fa-magnifying-glass" style={{ color: '#173F35', fontSize: '22px', marginBottom: '8px' }}></i>
             <p style={{ fontSize: '13px', fontWeight: 600, color: '#1D2026', marginBottom: '4px' }}>
               No exact pieces found for "{searchQuery}"
             </p>
@@ -275,7 +292,7 @@ export default function Navbar() {
                     borderRadius: '16px',
                     fontSize: '11px',
                     fontWeight: 600,
-                    color: '#811812',
+                    color: '#173F35',
                     cursor: 'pointer',
                   }}
                 >
@@ -292,7 +309,7 @@ export default function Navbar() {
   return (
     <header style={{ position: 'sticky', top: 0, zIndex: 100, backgroundColor: '#FFFFFF', boxShadow: '0 2px 14px rgba(0,0,0,0.05)' }}>
       {/* Top Announcement Bar - Gujarat Patrons Notice & Store Pickup Only */}
-      <div className="nav-announcement-bar" style={{ backgroundColor: '#811812', color: '#FFFFFF', fontSize: '12px', padding: '9px 20px', letterSpacing: '0.02em' }}>
+      <div className="nav-announcement-bar" style={{ backgroundColor: '#173F35', color: '#FFFFFF', fontSize: '12px', padding: '9px 20px', letterSpacing: '0.02em' }}>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
@@ -319,26 +336,53 @@ export default function Navbar() {
       {/* Main Header */}
       <div className="nav-main-header" style={{ borderBottom: '1px solid #E8E2D9', padding: '14px 20px' }}>
         <div className="container nav-main-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
-          {/* Brand Logo */}
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+          {/* Brand Logo & Heading */}
+          <Link href="/" className="nav-brand-link" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0, textDecoration: 'none' }}>
             <img
-              src="/images/varina-logo-dark.png"
-              alt="Varina Furniture"
+              src="/images/home-decor-logo.png"
+              alt="Home Decor Furniture Logo"
               className="nav-brand-logo"
               style={{
-                height: '44px',
+                height: '46px',
                 width: 'auto',
-                maxWidth: '220px',
+                maxWidth: '180px',
                 objectFit: 'contain',
                 display: 'block',
               }}
             />
+            <div className="nav-brand-heading" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <span
+                style={{
+                  fontSize: '18px',
+                  fontWeight: 800,
+                  color: '#173F35',
+                  letterSpacing: '0.01em',
+                  lineHeight: 1.15,
+                  textTransform: 'uppercase',
+                  fontFamily: 'inherit',
+                }}
+              >
+                Home Decor Furniture
+              </span>
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  color: '#C49A57',
+                  letterSpacing: '0.14em',
+                  textTransform: 'uppercase',
+                  marginTop: '2px',
+                }}
+              >
+                We Furnish Your Dream • Since 1977
+              </span>
+            </div>
           </Link>
 
           {/* Search Bar with Live Suggestions (Desktop) */}
           <div ref={searchContainerRef} style={{ position: 'relative', flex: 1, maxWidth: '460px' }} className="nav-search-form">
             <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', backgroundColor: '#FAF8F5', borderRadius: '8px', padding: '10px 16px', border: '1px solid #E8E2D9', width: '100%' }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ color: '#811812', marginRight: '10px', fontSize: '14px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ color: '#173F35', marginRight: '10px', fontSize: '14px' }}></i>
               <input
                 type="text"
                 placeholder="Search dining, beds, swings, center tables... (Live)"
@@ -365,12 +409,8 @@ export default function Navbar() {
             <Link href="/products" style={{ fontSize: '14px', fontWeight: 600, color: '#1D2026', textTransform: 'capitalize' }}>
               Catalog
             </Link>
-            <Link href="/custom-quote" style={{ fontSize: '14px', fontWeight: 600, color: '#811812', textTransform: 'capitalize' }}>
+            <Link href="/custom-quote" style={{ fontSize: '14px', fontWeight: 600, color: '#173F35', textTransform: 'capitalize' }}>
               Custom Orders
-            </Link>
-            <Link href="/download-app" style={{ fontSize: '13px', fontWeight: 700, color: '#3DDC84', textTransform: 'capitalize', display: 'flex', alignItems: 'center', gap: '6px' }} title="Download Android App">
-              <i className="fa-brands fa-android"></i>
-              <span>Android App</span>
             </Link>
 
             <Link href="/account" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#1D2026', textTransform: 'capitalize' }}>
@@ -378,17 +418,17 @@ export default function Navbar() {
                 <img
                   src={userAvatar}
                   alt={userName || 'Account'}
-                  style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #811812' }}
+                  style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #173F35' }}
                 />
               ) : (
-                <i className="fa-regular fa-user" style={{ fontSize: '16px', color: '#811812' }}></i>
+                <i className="fa-regular fa-user" style={{ fontSize: '16px', color: '#173F35' }}></i>
               )}
               <span style={{ fontWeight: 600 }}>{userName ? userName.split(' ')[0] : 'Sign In'}</span>
             </Link>
 
             {/* Direct WhatsApp Chat Button */}
             <a
-              href="https://wa.me/917600320003?text=Namaste%20Varina%20Furniture%2C%20I%20have%20an%20enquiry%20regarding%20furniture%20store%20pickup%20in%20Rajkot."
+              href="https://wa.me/917600320003?text=Namaste%20Home%20Decor%20Furniture%2C%20I%20have%20an%20enquiry%20regarding%20furniture%20store%20pickup%20in%20Rajkot."
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -408,10 +448,10 @@ export default function Navbar() {
               <span>WhatsApp</span>
             </a>
 
-            <Link href="/cart" style={{ display: 'flex', alignItems: 'center', position: 'relative', backgroundColor: '#FDF2F1', padding: '9px 15px', borderRadius: '8px', border: '1px solid #E8E2D9' }}>
-              <i className="fa-solid fa-bag-shopping" style={{ fontSize: '16px', color: '#811812' }}></i>
+            <Link href="/cart" style={{ display: 'flex', alignItems: 'center', position: 'relative', backgroundColor: '#EAF2EE', padding: '9px 15px', borderRadius: '8px', border: '1px solid #E8E2D9' }}>
+              <i className="fa-solid fa-bag-shopping" style={{ fontSize: '16px', color: '#173F35' }}></i>
               {cartCount > 0 && (
-                <span style={{ position: 'absolute', top: '-6px', right: '-6px', backgroundColor: '#811812', color: '#FFFFFF', borderRadius: '50%', width: '19px', height: '19px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 'bold' }}>
+                <span style={{ position: 'absolute', top: '-6px', right: '-6px', backgroundColor: '#173F35', color: '#FFFFFF', borderRadius: '50%', width: '19px', height: '19px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 'bold' }}>
                   {cartCount}
                 </span>
               )}
@@ -424,16 +464,16 @@ export default function Navbar() {
               {userAvatar ? (
                 <img src={userAvatar} alt="Profile" style={{ width: '26px', height: '26px', borderRadius: '50%', objectFit: 'cover' }} />
               ) : (
-                <i className="fa-regular fa-user" style={{ fontSize: '15px', color: '#811812' }}></i>
+                <i className="fa-regular fa-user" style={{ fontSize: '15px', color: '#173F35' }}></i>
               )}
             </Link>
-            <a href="https://wa.me/917600320003?text=Namaste%20Varina%20Furniture%2C%20I%20have%20an%20enquiry%20regarding%20furniture%20store%20pickup%20in%20Rajkot." target="_blank" rel="noopener noreferrer" style={{ width: '38px', height: '38px', borderRadius: '8px', backgroundColor: '#F0FBF4', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #C8E8D5' }}>
+            <a href="https://wa.me/917600320003?text=Namaste%20Home%20Decor%20Furniture%2C%20I%20have%20an%20enquiry%20regarding%20furniture%20store%20pickup%20in%20Rajkot." target="_blank" rel="noopener noreferrer" style={{ width: '38px', height: '38px', borderRadius: '8px', backgroundColor: '#F0FBF4', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #C8E8D5' }}>
               <i className="fa-brands fa-whatsapp" style={{ color: '#25D366', fontSize: '18px' }}></i>
             </a>
-            <Link href="/cart" style={{ position: 'relative', width: '38px', height: '38px', borderRadius: '8px', backgroundColor: '#FDF2F1', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #E8E2D9' }}>
-              <i className="fa-solid fa-bag-shopping" style={{ fontSize: '16px', color: '#811812' }}></i>
+            <Link href="/cart" style={{ position: 'relative', width: '38px', height: '38px', borderRadius: '8px', backgroundColor: '#EAF2EE', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #E8E2D9' }}>
+              <i className="fa-solid fa-bag-shopping" style={{ fontSize: '16px', color: '#173F35' }}></i>
               {cartCount > 0 && (
-                <span style={{ position: 'absolute', top: '-4px', right: '-4px', backgroundColor: '#811812', color: '#FFFFFF', borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 'bold' }}>
+                <span style={{ position: 'absolute', top: '-4px', right: '-4px', backgroundColor: '#173F35', color: '#FFFFFF', borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 'bold' }}>
                   {cartCount}
                 </span>
               )}
@@ -445,7 +485,7 @@ export default function Navbar() {
         <div className="container">
           <div ref={mobileSearchRef} className="nav-mobile-search-row" style={{ display: 'none', position: 'relative', marginTop: '10px' }}>
             <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', backgroundColor: '#FAF8F5', borderRadius: '8px', padding: '9px 14px', border: '1px solid #E8E2D9', width: '100%' }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ color: '#811812', marginRight: '8px', fontSize: '13px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ color: '#173F35', marginRight: '8px', fontSize: '13px' }}></i>
               <input
                 type="text"
                 placeholder="Live search dining, beds, swings, tables..."
@@ -469,22 +509,23 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Available Categories Navigation Bar (Verified slugs only) */}
-      <nav style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8E2D9', padding: '11px 20px', overflowX: 'auto' }}>
+      {/* Available Categories Navigation Bar (App Category Stories/Chips on Mobile) */}
+      <nav className="nav-categories-bar" style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8E2D9', padding: '11px 20px', overflowX: 'auto' }}>
         <div className="container" style={{ display: 'flex', gap: '26px', whiteSpace: 'nowrap' }}>
           {navCategories.map((cat, idx) => (
             <Link
               key={idx}
               href={cat.href}
+              className={`nav-category-chip ${idx === 0 ? 'active' : ''}`}
               style={{
                 fontSize: '13px',
                 fontWeight: 600,
-                color: idx === 0 ? '#811812' : '#555A64',
+                color: idx === 0 ? '#173F35' : '#555A64',
                 textTransform: 'capitalize',
                 transition: 'color 0.2s ease',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#811812')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = idx === 0 ? '#811812' : '#555A64')}
+              onMouseEnter={(e) => (e.currentTarget.style.color = '#173F35')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = idx === 0 ? '#173F35' : '#555A64')}
             >
               {cat.label}
             </Link>

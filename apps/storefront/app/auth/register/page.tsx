@@ -134,9 +134,9 @@ export default function RegisterPage() {
         throw new Error(data.message || 'Account registration failed.');
       }
 
-      setSuccessMsg('Account created successfully! Welcome to Varina Furniture.');
-      localStorage.setItem('varina_token', data.data.token);
-      localStorage.setItem('varina_user', JSON.stringify(data.data.user));
+      setSuccessMsg('Account created successfully! Welcome to Home Decor Furniture.');
+      localStorage.setItem('hdf_token', data.data.token);
+      localStorage.setItem('hdf_user', JSON.stringify(data.data.user));
 
       // Trigger custom storage event so navbar updates instantly
       window.dispatchEvent(new Event('authChanged'));
@@ -160,8 +160,8 @@ export default function RegisterPage() {
         <div className="auth-card" style={{ maxWidth: '680px', margin: '0 auto', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E6E1D8', padding: '40px', boxShadow: '0 10px 40px rgba(0,0,0,0.04)' }}>
           {/* Header */}
           <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-            <span style={{ fontSize: '11px', color: '#811812', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 700, backgroundColor: '#FDF2F1', padding: '4px 12px', borderRadius: '20px' }}>
-              Varina Customer Registration
+            <span style={{ fontSize: '11px', color: '#173F35', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 700, backgroundColor: '#EAF2EE', padding: '4px 12px', borderRadius: '20px' }}>
+              Home Decor Customer Registration
             </span>
             <h1 style={{ fontSize: '30px', color: '#14161B', fontWeight: 700, marginTop: '10px', textTransform: 'capitalize' }}>
               Create Customer Profile
@@ -173,8 +173,8 @@ export default function RegisterPage() {
 
           {/* Checkout Required Notice */}
           {redirectUrl.includes('checkout') && (
-            <div style={{ backgroundColor: '#FDF2F1', border: '1.5px solid #811812', color: '#811812', padding: '16px 20px', borderRadius: '8px', marginBottom: '24px', display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-              <i className="fa-solid fa-lock" style={{ fontSize: '18px', color: '#811812', marginTop: '2px' }}></i>
+            <div style={{ backgroundColor: '#EAF2EE', border: '1.5px solid #173F35', color: '#173F35', padding: '16px 20px', borderRadius: '8px', marginBottom: '24px', display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+              <i className="fa-solid fa-lock" style={{ fontSize: '18px', color: '#173F35', marginTop: '2px' }}></i>
               <div style={{ flex: 1 }}>
                 <strong style={{ display: 'block', fontSize: '14px', marginBottom: '2px' }}>Account Required for Checkout</strong>
                 <span style={{ fontSize: '13px' }}>Please create your account to finalize your store pickup reservation. Your cart items are saved.</span>
@@ -211,7 +211,7 @@ export default function RegisterPage() {
               </label>
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '20px', flexWrap: 'wrap' }}>
-                <div style={{ width: '90px', height: '90px', borderRadius: '50%', backgroundColor: '#FFFFFF', border: '2px solid #811812', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(129,24,18,0.15)' }}>
+                <div style={{ width: '90px', height: '90px', borderRadius: '50%', backgroundColor: '#FFFFFF', border: '2px solid #173F35', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(23, 63, 53,0.15)' }}>
                   {avatar ? (
                     <img src={avatar} alt="Profile Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
@@ -472,7 +472,7 @@ export default function RegisterPage() {
             Already registered?{' '}
             <Link
               href={redirectUrl && redirectUrl !== '/account' ? `/auth/login?redirect=${encodeURIComponent(redirectUrl)}` : '/auth/login'}
-              style={{ color: '#811812', fontWeight: 700 }}
+              style={{ color: '#173F35', fontWeight: 700 }}
             >
               Sign In Here
             </Link>

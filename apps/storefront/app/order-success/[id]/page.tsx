@@ -17,7 +17,7 @@ export default function OrderSuccessPage() {
   useEffect(() => {
     async function fetchOrder() {
       try {
-        const token = localStorage.getItem('varina_token');
+        const token = localStorage.getItem('hdf_token');
         const res = await fetch(`${API_BASE}/api/v1/orders/${id}`, {
           headers: {
             ...(token && { Authorization: `Bearer ${token}` }),
@@ -47,17 +47,17 @@ export default function OrderSuccessPage() {
         <div className="container" style={{ maxWidth: '820px' }}>
           {/* Success Banner */}
           <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-            <div style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: '#FDF2F1', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px', border: '2px solid #811812' }}>
-              <i className="fa-solid fa-store" style={{ fontSize: '32px', color: '#811812' }}></i>
+            <div style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: '#EAF2EE', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px', border: '2px solid #173F35' }}>
+              <i className="fa-solid fa-store" style={{ fontSize: '32px', color: '#173F35' }}></i>
             </div>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#811812', textTransform: 'uppercase', letterSpacing: '0.12em', display: 'block', marginBottom: '8px' }}>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: '#173F35', textTransform: 'uppercase', letterSpacing: '0.12em', display: 'block', marginBottom: '8px' }}>
               Store Pickup Reservation Confirmed
             </span>
             <h1 style={{ fontSize: '34px', color: '#1D2026', fontWeight: 700, marginBottom: '12px' }}>
               Thank You for Your Order
             </h1>
             <p style={{ fontSize: '15px', color: '#4B5563', lineHeight: 1.6, maxWidth: '640px', margin: '0 auto' }}>
-              Your order reservation <strong style={{ color: '#811812' }}>#{orderNumber}</strong> has been received by our workshop in Rajkot, Gujarat. Please coordinate pickup directly with our workshop manager via WhatsApp.
+              Your order reservation <strong style={{ color: '#173F35' }}>#{orderNumber}</strong> has been received by our workshop in Rajkot, Gujarat. Please coordinate pickup directly with our workshop manager via WhatsApp.
             </p>
           </div>
 
@@ -66,14 +66,14 @@ export default function OrderSuccessPage() {
             {/* Timeline Progress */}
             <div className="order-progress-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '32px', textAlign: 'center' }}>
               <div>
-                <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#811812', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px', fontWeight: 'bold', fontSize: '13px' }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#173F35', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px', fontWeight: 'bold', fontSize: '13px' }}>
                   <i className="fa-solid fa-check"></i>
                 </div>
                 <div style={{ fontSize: '13px', fontWeight: 700, color: '#1D2026' }}>Confirmed</div>
                 <div style={{ fontSize: '11px', color: '#6B7280' }}>Order Reserved</div>
               </div>
               <div>
-                <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#FDF2F1', border: '2px solid #811812', color: '#811812', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px', fontWeight: 'bold', fontSize: '13px' }}>2</div>
+                <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#EAF2EE', border: '2px solid #173F35', color: '#173F35', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px', fontWeight: 'bold', fontSize: '13px' }}>2</div>
                 <div style={{ fontSize: '13px', fontWeight: 700, color: '#1D2026' }}>Artisan Polish</div>
                 <div style={{ fontSize: '11px', color: '#6B7280' }}>Quality Check</div>
               </div>
@@ -90,17 +90,17 @@ export default function OrderSuccessPage() {
             </div>
 
             {/* Workshop Pickup Address Details */}
-            <div style={{ backgroundColor: '#FAF8F5', borderRadius: '10px', padding: '22px', border: '1.5px solid #811812', marginBottom: '28px' }}>
+            <div style={{ backgroundColor: '#FAF8F5', borderRadius: '10px', padding: '22px', border: '1.5px solid #173F35', marginBottom: '28px' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-                <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: '#811812', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: '#173F35', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <i className="fa-solid fa-location-dot" style={{ color: '#FFFFFF', fontSize: '18px' }}></i>
                 </div>
                 <div style={{ flex: 1 }}>
-                  <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#811812', letterSpacing: '0.05em', display: 'block', marginBottom: '4px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#173F35', letterSpacing: '0.05em', display: 'block', marginBottom: '4px' }}>
                     Store Pickup Workshop Address (Rajkot, Gujarat)
                   </span>
                   <div style={{ fontSize: '14px', fontWeight: 700, color: '#1D2026', lineHeight: 1.5 }}>
-                    Varina Furniture Workshop
+                    Home Decor Furniture Workshop
                   </div>
                   <div style={{ fontSize: '13px', color: '#4B5563', marginTop: '2px', lineHeight: 1.5 }}>
                     Khad Pith Grass Market, Opp. Shiv Krupa Weigh Bridge, Bapu Nagar, Rajkot, Gujarat 360002
@@ -122,7 +122,7 @@ export default function OrderSuccessPage() {
                 Send your order reference directly to our Rajkot workshop so we can prepare your pieces and arrange vehicle loading.
               </p>
               <a
-                href={`https://wa.me/917600320003?text=${encodeURIComponent(`Namaste Varina Furniture (Rajkot), I have placed order #${orderNumber} for ₹${totalAmount.toLocaleString('en-IN')}. Please confirm ready timing for store pickup at your workshop.`)}`}
+                href={`https://wa.me/917600320003?text=${encodeURIComponent(`Namaste Home Decor Furniture (Rajkot), I have placed order #${orderNumber} for ₹${totalAmount.toLocaleString('en-IN')}. Please confirm ready timing for store pickup at your workshop.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -156,7 +156,7 @@ export default function OrderSuccessPage() {
                 ))}
                 <div style={{ borderTop: '1px solid #E6E1D8', marginTop: '14px', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', fontSize: '16px', fontWeight: 700 }}>
                   <span>Total Amount</span>
-                  <span style={{ color: '#811812' }}>₹{totalAmount.toLocaleString('en-IN')}</span>
+                  <span style={{ color: '#173F35' }}>₹{totalAmount.toLocaleString('en-IN')}</span>
                 </div>
               </div>
             )}

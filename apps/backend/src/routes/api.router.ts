@@ -33,6 +33,9 @@ apiRouter.post('/upload', authenticateToken, uploadCtrl.uploadImage);
 // --- AUTH & PROFILE ---
 apiRouter.post('/auth/register', authCtrl.register);
 apiRouter.post('/auth/login', authCtrl.login);
+apiRouter.post('/auth/forgot-password', authCtrl.forgotPassword);
+apiRouter.post('/auth/reset-password', authCtrl.resetPassword);
+apiRouter.put('/auth/change-password', authenticateToken, authCtrl.changePassword);
 apiRouter.get('/auth/me', authenticateToken, authCtrl.me);
 apiRouter.put('/auth/profile', authenticateToken, authCtrl.updateProfile);
 apiRouter.post('/auth/avatar', authenticateToken, authCtrl.uploadAvatar);
@@ -73,9 +76,13 @@ apiRouter.post('/cart', optionalAuth, cartCtrl.addToCart);
 apiRouter.put('/cart/:itemId', optionalAuth, cartCtrl.updateCartItem);
 apiRouter.delete('/cart/:itemId', optionalAuth, cartCtrl.removeCartItem);
 
-// --- CHECKOUT ---
+// --- CHECKOUT & PAYMENTS ---
+apiRouter.get('/checkout/payment-config', checkoutCtrl.getPaymentConfig);
 apiRouter.post('/checkout/calculate', optionalAuth, checkoutCtrl.calculateCheckout);
 apiRouter.post('/checkout/place-order', optionalAuth, checkoutCtrl.placeOrder);
+apiRouter.post('/checkout/create-razorpay-order', optionalAuth, checkoutCtrl.createRazorpayOrder);
+apiRouter.post('/checkout/verify-payment', optionalAuth, checkoutCtrl.verifyPaymentAndPlaceOrder);
+apiRouter.post('/checkout/webhook', checkoutCtrl.handleRazorpayWebhook);
 
 // --- ORDERS ---
 apiRouter.get('/orders', authenticateToken, ordersCtrl.listOrders);

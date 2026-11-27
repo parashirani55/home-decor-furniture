@@ -1,6 +1,6 @@
-# Varina Furniture — Mobile Application (React Native + Expo)
+# Home Decor Furniture — Mobile Application (React Native + Expo)
 
-A mobile application for **Varina Furniture** (Rajkot, Gujarat • Est. 1977), built with **React Native**, **Expo SDK 57**, **Expo Router**, and **TypeScript**.
+A mobile application for **Home Decor Furniture** (Rajkot, Gujarat • Est. 2020), built with **React Native**, **Expo SDK 57**, **Expo Router**, and **TypeScript**.
 
 The application connects directly to the existing backend API, authentication system, database, and business logic without modifying any backend or website files.
 
@@ -126,4 +126,4 @@ npx expo start
 
 - **Workshop Location**: Opp. Shiv Krupa Weigh Bridge, Khad Pith Grass Market, Bapu Nagar, Rajkot, Gujarat 360002
 - **Direct WhatsApp Concierge**: +91 76003 20003
-- **Email**: varinafurniture@gmail.com
+- **Email**: contact@homedecorfurniture.in

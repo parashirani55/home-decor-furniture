@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Varina Furniture — Windows Desktop Edition</title>
+  <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Desktop Custom Titlebar -->
+  <div class="desktop-titlebar">
+    <div class="titlebar-brand">
+      <img src="../assets/icon.png" alt="Varina Icon">
+      <span>Varina Furniture — Desktop Edition</span>
+      <span class="edition-tag">v1.0.0 Windows</span>
+    </div>
+    <div class="titlebar-controls">
+      <button class="titlebar-btn" id="btnMinimize" title="Minimize"><i class="fa-solid fa-minus"></i></button>
+      <button class="titlebar-btn" id="btnMaximize" title="Maximize"><i class="fa-regular fa-square"></i></button>
+      <button class="titlebar-btn" id="btnClose" title="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <img src="../assets/varina-logo-dark.png" alt="Varina Furniture" class="brand-logo-img" id="btnLogoHome">
+      <div class="heritage-badge">
+        <strong>Since 1977</strong>
+        <span>Rajkot, Gujarat</span>
+      </div>
+    </div>
+
+    <div class="header-search">
+      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search 285+ solid wood furniture, chairs, tables, beds...">
+    </div>
+
+    <div class="header-actions">
+      <button class="action-btn action-btn-outline" id="btnCustomQuote">
+        <i class="fa-solid fa-compass-drafting" style="color: var(--primary);"></i>
+        <span>Custom Quote</span>
+      </button>
+
+      <button class="action-btn action-btn-outline" id="btnOrderHistory">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>My Orders</span>
+      </button>
+
+      <button class="action-btn action-btn-outline" id="btnAccount">
+        <i class="fa-regular fa-user"></i>
+        <span id="accountLabel">Sign In</span>
+      </button>
+
+      <button class="action-btn action-btn-primary cart-btn" id="btnCart">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span>Bag</span>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Category Nav Bar -->
+  <nav class="category-nav" id="categoryNav">
+    <button class="cat-pill active" data-category="all">All Masterpieces</button>
+    <button class="cat-pill" data-category="dining-tables">Dining Tables</button>
+    <button class="cat-pill" data-category="dining-chairs">Dining Chairs</button>
+    <button class="cat-pill" data-category="dining-sets">Dining Suites</button>
+    <button class="cat-pill" data-category="beds">Beds & Bedroom</button>
+    <button class="cat-pill" data-category="wardrobes">Wardrobes</button>
+    <button class="cat-pill" data-category="jhullas">Royal Jhullas</button>
+    <button class="cat-pill" data-category="center-tables">Center Tables</button>
+    <button class="cat-pill" data-category="sofas">Sofas & Couches</button>
+    <button class="cat-pill" data-category="benches">Solid Wood Benches</button>
+  </nav>
+
+  <!-- App Main Body -->
+  <main class="app-body">
+    <!-- Hero Banner -->
+    <section class="desktop-hero">
+      <div class="hero-text">
+        <h1>Heirloom Solid Saagwood Craftsmanship</h1>
+        <p>
+          Hand-carved dining suites, royal jhullas, and luxury wooden living collections engineered to endure across generations. Directly connected to the Varina Furniture workshop atelier.
+        </p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-value">48+</div>
+          <div class="stat-label">Years Legacy</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">285+</div>
+          <div class="stat-label">Active Designs</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">100%</div>
+          <div class="stat-label">Store Pickup</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section class="catalog-section">
+      <div class="catalog-header">
+        <div class="catalog-title">
+          <span id="activeCategoryTitle">Master Collection</span>
+          <span class="count" id="productCountLabel">(Loading...)</span>
+        </div>
+        <div style="font-size: 12px; color: #8C827A;">
+          <i class="fa-solid fa-location-dot" style="color: var(--primary);"></i>
+          <span>Workshop Pickup in Rajkot (No Delivery)</span>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="products-grid" id="productsGrid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Desktop Bottom Status Bar -->
+  <footer class="desktop-statusbar">
+    <div class="status-left">
+      <div class="status-pill online" id="statusPill" title="Click to test or switch API backend">
+        <span class="pulse-dot"></span>
+        <span id="statusLabel">Cloud Backend: Connected</span>
+      </div>
+      <span style="color: #6B7280;">•</span>
+      <span id="apiEndpointLabel">https://varina-api.onrender.com/api/v1</span>
+    </div>
+    <div class="status-right">
+      <span>Sync: <strong>https://varina-admin.vercel.app/</strong></span>
+      <span style="color: #6B7280;">•</span>
+      <span>Windows x64 Native</span>
+    </div>
+  </footer>
+
+  <!-- Product Details Modal -->
+  <div class="modal-overlay" id="productDetailModal">
+    <div class="modal-card" style="max-width: 760px;">
+      <div class="modal-header">
+        <h3 id="modalProductTitle"><i class="fa-solid fa-couch" style="color: var(--accent-gold);"></i> Product Details</h3>
+        <button class="modal-close-btn" id="btnCloseProductDetail">&times;</button>
+      </div>
+      <div class="modal-body" id="modalProductBody">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Bespoke Quote Modal -->
+  <div class="modal-overlay" id="customQuoteModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-compass-drafting" style="color: var(--accent-gold);"></i> Request Bespoke Quotation</h3>
+        <button class="modal-close-btn" id="btnCloseCustomQuote">&times;</button>
+      </div>
+      <form id="quoteForm">
+        <div class="modal-body">
+          <p style="font-size: 13px; color: #6B7280; margin-bottom: 18px;">
+            Commission custom dimensions, seasoned timbers, and bespoke finishes crafted directly in our Rajkot workshop.
+          </p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="quoteName" class="form-input" required placeholder="e.g. Ramesh Patel">
+            </div>
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" id="quotePhone" class="form-input" required placeholder="e.g. 9876543210">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email Address *</label>
+              <input type="email" id="quoteEmail" class="form-input" required placeholder="e.g. ramesh@example.com">
+            </div>
+            <div class="form-group">
+              <label>Room / Category *</label>
+              <select id="quoteRoom" class="form-select">
+                <option value="Dining Room">Dining Room</option>
+                <option value="Living Room">Living Room</option>
+                <option value="Master Bedroom">Master Bedroom</option>
+                <option value="Royal Jhulla / Swings">Royal Jhulla / Swings</option>
+                <option value="Architectural Villa Project">Architectural Villa Project</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Timber / Wood Species</label>
+              <select id="quoteWood" class="form-select">
+                <option value="Solid Seasoned Saagwood (Teak)">Solid Seasoned Saagwood (Teak)</option>
+                <option value="Sheesham Wood">Sheesham Wood</option>
+                <option value="Rosewood (Shisham Gold)">Rosewood (Shisham Gold)</option>
+                <option value="Natural Teak + Cane Work">Natural Teak + Cane Work</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Dimensions *</label>
+              <input type="text" id="quoteDimensions" class="form-input" required placeholder="e.g. 72 x 36 x 30 inches">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Artisanal Finish</label>
+            <input type="text" id="quoteFinish" class="form-input" placeholder="e.g. Antique Dark Walnut Matte, Natural Honey Teak">
+          </div>
+
+          <div class="form-group">
+            <label>Specific Customization Notes</label>
+            <textarea id="quoteNotes" class="form-textarea" placeholder="Detail any specific carving, leg profiles, upholstery fabrics, or architectural requirements..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="action-btn action-btn-outline" id="btnCancelQuote">Cancel</button>
+          <button type="submit" class="action-btn action-btn-primary" id="btnSubmitQuote">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Submit Quotation Inquiry</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shopping Bag Drawer -->
+  <div class="drawer-overlay" id="cartDrawerOverlay">
+    <div class="cart-drawer">
+      <div class="drawer-header">
+        <h3 style="font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-bag-shopping" style="color: var(--accent-gold);"></i>
+          <span>Your Shopping Bag</span>
+        </h3>
+        <button class="modal-close-btn" id="btnCloseCart">&times;</button>
+      </div>
+
+      <div class="drawer-items" id="cartItemsContainer">
+        <!-- Rendered via JS -->
+      </div>
+
+      <div class="drawer-footer">
+        <div class="cart-subtotal">
+          <span>Workshop Pickup in Rajkot:</span>
+          <span style="font-weight: 600; color: #247A50;">FREE (Store Pickup)</span>
+        </div>
+        <div class="cart-total">
+          <span>Subtotal:</span>
+          <span id="cartSubtotalAmount">₹0</span>
+        </div>
+        <button class="checkout-btn" id="btnProceedCheckout">
+          <i class="fa-solid fa-lock"></i>
+          <span>Proceed to Checkout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout / COD Order Modal -->
+  <div class="modal-overlay" id="checkoutModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-receipt" style="color: var(--accent-gold);"></i> Checkout — Store Pickup Order</h3>
+        <button class="modal-close-btn" id="btnCloseCheckout">&times;</button>
+      </div>
+      <form id="checkoutForm">
+        <div class="modal-body">
+          <div style="background: rgba(129, 24, 18, 0.08); border-left: 3px solid var(--primary); padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: 12px; color: var(--primary);">
+            <i class="fa-solid fa-store"></i> <strong>Store Pickup Only (Rajkot, Gujarat):</strong> Orders are fulfilled from our workshop. Payment accepted via Cash on Delivery / Store Pickup Payment upon inspection.
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="orderName" class="form-input" required placeholder="Your full name">
+            </div>
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" id="orderPhone" class="form-input" required placeholder="10-digit phone number">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email Address *</label>
+              <input type="email" id="orderEmail" class="form-input" required placeholder="Your email address">
+            </div>
+            <div class="form-group">
+              <label>Company / Firm Name (Optional)</label>
+              <input type="text" id="orderCompany" class="form-input" placeholder="e.g. Patel Architects">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Pickup / Billing Address *</label>
+            <input type="text" id="orderAddress" class="form-input" required placeholder="Street address or workshop pickup contact">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>City</label>
+              <input type="text" id="orderCity" class="form-input" value="Rajkot" required>
+            </div>
+            <div class="form-group">
+              <label>State</label>
+              <input type="text" id="orderState" class="form-input" value="Gujarat" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Payment Method</label>
+            <div style="padding: 12px; background: #FAF8F5; border: 1.5px solid var(--primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-hand-holding-dollar" style="color: var(--primary); font-size: 18px;"></i>
+                <div>
+                  <div style="font-weight: 700; font-size: 13px;">Cash on Delivery / Workshop Pickup Payment</div>
+                  <div style="font-size: 11px; color: #6B7280;">Pay via Cash, UPI, or Card upon inspecting furniture at the Rajkot workshop</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-circle-check" style="color: var(--primary); font-size: 16px;"></i>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-subtle);">
+            <span>Total Payable:</span>
+            <span id="checkoutTotalPayable" style="color: var(--primary);">₹0</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="action-btn action-btn-outline" id="btnCancelCheckout">Cancel</button>
+          <button type="submit" class="action-btn action-btn-primary" id="btnPlaceOrder">
+            <i class="fa-solid fa-check"></i>
+            <span>Confirm & Place Order</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Account / Auth Modal -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="authModalTitle"><i class="fa-solid fa-user-lock" style="color: var(--accent-gold);"></i> Client Account</h3>
+        <button class="modal-close-btn" id="btnCloseAuth">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Logged In View -->
+        <div id="authProfileView" style="display: none;">
+          <div style="text-align: center; margin-bottom: 18px;">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; margin: 0 auto 10px;">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <h4 id="profileName" style="font-size: 16px; font-weight: 700;">Client Name</h4>
+            <p id="profileEmail" style="font-size: 13px; color: #6B7280;">email@example.com</p>
+          </div>
+          <button class="action-btn action-btn-primary" id="btnLogout" style="width: 100%; justify-content: center;">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Sign Out</span>
+          </button>
+        </div>
+
+        <!-- Auth Form (Login / Register Tabs) -->
+        <div id="authFormView">
+          <div style="display: flex; border-bottom: 1px solid var(--border-subtle); margin-bottom: 18px;">
+            <button type="button" class="cat-pill active" id="tabLogin" style="flex: 1; border-radius: 0; border: none; border-bottom: 2px solid var(--primary); background: transparent; color: var(--primary); font-size: 13px;">Sign In</button>
+            <button type="button" class="cat-pill" id="tabRegister" style="flex: 1; border-radius: 0; border: none; background: transparent; color: #6B7280; font-size: 13px;">Create Account</button>
+          </div>
+
+          <form id="authForm">
+            <div class="form-group" id="regNameGroup" style="display: none;">
+              <label>Full Name *</label>
+              <input type="text" id="authName" class="form-input" placeholder="Your full name">
+            </div>
+            <div class="form-group" id="regPhoneGroup" style="display: none;">
+              <label>Phone Number</label>
+              <input type="tel" id="authPhone" class="form-input" placeholder="10-digit mobile number">
+            </div>
+            <div class="form-group">
+              <label>Email Address *</label>
+              <input type="email" id="authEmail" class="form-input" required placeholder="client@example.com">
+            </div>
+            <div class="form-group">
+              <label>Password *</label>
+              <input type="password" id="authPassword" class="form-input" required placeholder="Minimum 6 characters">
+            </div>
+            <button type="submit" class="action-btn action-btn-primary" id="btnSubmitAuth" style="width: 100%; justify-content: center; margin-top: 10px;">
+              <span>Sign In</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order History Modal -->
+  <div class="modal-overlay" id="ordersModal">
+    <div class="modal-card" style="max-width: 700px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-gold);"></i> Order History</h3>
+        <button class="modal-close-btn" id="btnCloseOrders">&times;</button>
+      </div>
+      <div class="modal-body" id="ordersModalBody">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

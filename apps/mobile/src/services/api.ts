@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import { storage, STORAGE_KEYS } from './storage';
 
-// Production Cloud Backend connected directly to https://varina-admin.vercel.app/
+// Production Cloud Backend connected to Home Decor Furniture API
 // To point back to local backend for offline dev, set EXPO_PUBLIC_API_URL in .env
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL || 'https://varina-api.onrender.com/api/v1';

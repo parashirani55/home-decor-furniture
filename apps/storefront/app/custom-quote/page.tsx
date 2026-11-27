@@ -138,7 +138,7 @@ export default function CustomQuotePage() {
                   display: 'inline-block',
                   backgroundColor: 'rgba(196, 164, 108, 0.15)',
                   border: '1px solid rgba(196, 164, 108, 0.4)',
-                  color: '#811812',
+                  color: '#173F35',
                   fontSize: '11px',
                   fontWeight: 700,
                   textTransform: 'uppercase',
@@ -157,7 +157,7 @@ export default function CustomQuotePage() {
 
               <p style={{ fontSize: '15px', color: '#717680', marginBottom: '18px', textAlign: 'center' }}>
                 Inquiry Reference Number:{' '}
-                <strong style={{ color: '#811812', fontSize: '16px', letterSpacing: '0.02em' }}>
+                <strong style={{ color: '#173F35', fontSize: '16px', letterSpacing: '0.02em' }}>
                   #{submittedQuote.quoteNumber}
                 </strong>
               </p>
@@ -177,7 +177,7 @@ export default function CustomQuotePage() {
 
               <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
                 <a
-                  href={`https://wa.me/917600320003?text=${encodeURIComponent(`Namaste Varina Furniture! I submitted custom quotation #${submittedQuote.quoteNumber} for ${roomType} (${dimensions}). Please confirm receipt.`)}`}
+                  href={`https://wa.me/917600320003?text=${encodeURIComponent(`Namaste Home Decor Furniture! I submitted custom quotation #${submittedQuote.quoteNumber} for ${roomType} (${dimensions}). Please confirm receipt.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary"

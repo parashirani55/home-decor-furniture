@@ -168,10 +168,31 @@ export const listProducts = async (req: Request, res: Response): Promise<void> =
 
 export const getProductByIdOrSlug = async (req: Request, res: Response): Promise<void> => {
   const { identifier } = req.params;
+  const cleanId = decodeURIComponent(identifier || '').trim();
+  const altSlug1 = cleanId.replace(/^home-decor-/i, 'varina-');
+  const altSlug2 = cleanId.replace(/^varina-/i, 'home-decor-');
+  const altSlug3 = cleanId.replace(/^homedecore-/i, 'home-decor-');
+
+  const conditions: any[] = [
+    { id: cleanId },
+    { slug: cleanId },
+    { slug: altSlug1 },
+    { slug: altSlug2 },
+    { slug: altSlug3 },
+    { sku: cleanId },
+    { sku: cleanId.replace(/^VAR-/i, 'HDF-') },
+    { sku: cleanId.replace(/^HDF-/i, 'VAR-') },
+  ];
+
+  const codeMatch = cleanId.match(/(\d{4})/);
+  if (codeMatch) {
+    conditions.push({ sku: { contains: codeMatch[1] } });
+    conditions.push({ slug: { contains: codeMatch[1] } });
+  }
 
   const product = await prisma.product.findFirst({
     where: {
-      OR: [{ id: identifier }, { slug: identifier }, { sku: identifier }],
+      OR: conditions,
     },
     include: {
       category: true,

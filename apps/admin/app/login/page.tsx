@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_BASE } from '../config';
 import { ShieldCheck, UserCog, ArrowRight, Lock, Mail, AlertCircle } from 'lucide-react';
-import logoLight from '../../public/images/varina-logo-light.png';
+import logoLight from '../../public/images/home-decor-logo.png';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -34,8 +34,8 @@ export default function AdminLoginPage() {
         throw new Error('Access denied: Customer accounts cannot access the administrative dashboard.');
       }
 
-      localStorage.setItem('varina_admin_token', data.data.token);
-      localStorage.setItem('varina_admin_user', JSON.stringify(data.data.user));
+      localStorage.setItem('hdf_admin_token', data.data.token);
+      localStorage.setItem('hdf_admin_user', JSON.stringify(data.data.user));
 
       router.push('/');
     } catch (err: any) {
@@ -53,7 +53,7 @@ export default function AdminLoginPage() {
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: '#121316',
-        backgroundImage: 'radial-gradient(ellipse at 50% 20%, rgba(129, 24, 18, 0.25) 0%, transparent 65%)',
+        backgroundImage: 'radial-gradient(ellipse at 50% 20%, rgba(23, 63, 53, 0.35) 0%, transparent 65%)',
         padding: '24px',
       }}
     >
@@ -65,7 +65,7 @@ export default function AdminLoginPage() {
           padding: '44px 36px',
           borderRadius: '20px',
           border: '1px solid #2F3544',
-          boxShadow: '0 20px 60px rgba(0,0,0,0.65), 0 0 40px rgba(129, 24, 18, 0.15)',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.65), 0 0 40px rgba(23, 63, 53, 0.25)',
         }}
       >
         {/* Brand Header */}
@@ -74,7 +74,7 @@ export default function AdminLoginPage() {
           <div style={{ display: 'inline-block', marginBottom: '16px' }}>
             <img
               src={logoLight.src}
-              alt="Varina Furniture Since 1977"
+              alt="Home Decor Furniture"
               style={{ height: '76px', width: 'auto', display: 'block', margin: '0 auto' }}
             />
           </div>
@@ -160,7 +160,7 @@ export default function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="staff@varinafurniture.in"
+                placeholder="staff@homedecorfurniture.in"
                 style={{
                   width: '100%',
                   padding: '12px 12px 12px 38px',
@@ -219,8 +219,8 @@ export default function AdminLoginPage() {
             disabled={loading}
             style={{
               width: '100%',
-              backgroundColor: '#811812',
-              backgroundImage: 'linear-gradient(135deg, #811812 0%, #68120D 100%)',
+              backgroundColor: '#173F35',
+              backgroundImage: 'linear-gradient(135deg, #173F35 0%, #102D27 100%)',
               color: '#FFFFFF',
               padding: '14px',
               borderRadius: '8px',
@@ -234,7 +234,7 @@ export default function AdminLoginPage() {
               gap: '8px',
               cursor: loading ? 'not-allowed' : 'pointer',
               border: '1px solid rgba(255,255,255,0.15)',
-              boxShadow: '0 4px 16px rgba(129, 24, 18, 0.4)',
+              boxShadow: '0 4px 16px rgba(23, 63, 53, 0.4)',
             }}
           >
             <span>{loading ? 'Authenticating Staff...' : 'Access Dashboard'}</span>

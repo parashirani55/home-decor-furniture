@@ -5,15 +5,16 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#811812',
+  themeColor: '#173F35',
 };
 
 export const metadata: Metadata = {
-  title: 'Varina Furniture | We Furnish Your Dream (Since 1977)',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  title: 'Home Decor Furniture | We Furnish Your Dream (Since 1977)',
   description:
-    'Explore the latest in luxury furniture at Varina Furniture (Since 1977, Rajkot, Gujarat). Designing timeless spaces, one piece at a time.',
+    'Explore handcrafted luxury furniture at Home Decor Furniture (Since 1977, Rajkot, Gujarat). Designing timeless spaces, one piece at a time.',
   keywords: [
-    'Varina Furniture',
+    'Home Decor Furniture',
     'Rajkot furniture',
     'luxury furniture',
     'solid wood furniture',
@@ -23,37 +24,38 @@ export const metadata: Metadata = {
     'royal jhullas',
     'restaurant furniture',
     'bespoke furniture gujarat',
-    'varinafurniture.in',
+    'homedecorfurniture.in',
   ],
   icons: {
     icon: [
-      { url: '/varina-favicon.png', sizes: '150x150', type: 'image/png' },
-      { url: '/favicon.ico' },
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon.png', type: 'image/png' },
     ],
-    shortcut: '/varina-favicon.png',
+    shortcut: '/favicon.ico',
     apple: '/apple-touch-icon.png',
   },
+  manifest: '/site.webmanifest',
   openGraph: {
-    title: 'Varina Furniture | We Furnish Your Dream',
+    title: 'Home Decor Furniture | We Furnish Your Dream',
     description:
       'Designing timeless spaces, one piece at a time. Over 48 years of furniture excellence in Rajkot, Gujarat.',
     type: 'website',
-    url: 'https://varinafurniture.in',
-    siteName: 'Varina Furniture',
+    url: 'https://homedecorfurniture.in',
+    siteName: 'Home Decor Furniture',
     images: [
       {
-        url: '/images/varina-logo-dark.png',
+        url: '/images/home-decor-logo.png',
         width: 1200,
         height: 630,
-        alt: 'Varina Furniture',
+        alt: 'Home Decor Furniture',
       },
     ],
   },
 };
 
-import { Suspense } from 'react';
 import MobileBottomNav from './components/MobileBottomNav';
-import NavigationPreloader from './components/NavigationPreloader';
 
 export default function RootLayout({
   children,
@@ -63,18 +65,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
-        <meta name="theme-color" content="#811812" />
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <link rel="icon" type="image/png" sizes="150x150" href="/varina-favicon.png" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="icon" type="image/png" href="/favicon.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
       </head>
       <body>
-        <Suspense fallback={null}>
-          <NavigationPreloader />
-        </Suspense>
         {children}
         <MobileBottomNav />
       </body>

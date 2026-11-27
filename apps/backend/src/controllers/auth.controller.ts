@@ -108,7 +108,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
 
     res.status(201).json({
       success: true,
-      message: 'Account created successfully! Welcome to Varina Furniture.',
+      message: 'Account created successfully! Welcome to Home Decor Furniture.',
       data: {
         token,
         refreshToken,
@@ -164,7 +164,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     if (user.status === 'SUSPENDED') {
       res.status(403).json({
         success: false,
-        message: 'Account is suspended. Please contact Varina Furniture administration.',
+        message: 'Account is suspended. Please contact Home Decor Furniture administration.',
       });
       return;
     }
@@ -408,4 +408,184 @@ export const addAddress = async (req: Request, res: Response): Promise<void> => 
   });
 
   res.status(201).json({ success: true, message: 'Address saved successfully.', data: address });
+};
+
+const forgotPasswordSchema = z.object({
+  email: z.string().email('Please provide a valid email address'),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().min(10, 'Reset token is required'),
+  newPassword: z.string().min(8, 'Password must be at least 8 characters long'),
+});
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required'),
+  newPassword: z.string().min(8, 'New password must be at least 8 characters long'),
+});
+
+export const forgotPassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { email } = forgotPasswordSchema.parse(req.body);
+    const cleanEmail = email.toLowerCase().trim();
+
+    const user = await prisma.user.findUnique({
+      where: { email: cleanEmail },
+    });
+
+    // Always return success message to prevent user enumeration attacks
+    if (!user) {
+      res.json({
+        success: true,
+        message: 'If an account exists with this email, password reset instructions have been dispatched.',
+      });
+      return;
+    }
+
+    // Cryptographic self-invalidating token signed with (jwtSecret + user.passwordHash)
+    const resetSecret = `${config.jwtSecret}-${user.passwordHash.slice(-16)}`;
+    const resetToken = jwt.sign(
+      {
+        userId: user.id,
+        email: user.email,
+        purpose: 'PASSWORD_RESET',
+      },
+      resetSecret,
+      { expiresIn: '1h' }
+    );
+
+    const resetUrl = `http://localhost:3000/auth/reset-password?token=${encodeURIComponent(resetToken)}`;
+
+    console.log(`[Auth] Password Reset Link generated for ${user.email}: ${resetUrl}`);
+
+    res.json({
+      success: true,
+      message: 'If an account exists with this email, password reset instructions have been dispatched.',
+      // In development/test mode, surface the link for seamless testing
+      ...(process.env.NODE_ENV !== 'production' && {
+        devResetToken: resetToken,
+        devResetUrl: resetUrl,
+      }),
+    });
+  } catch (error: any) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, message: error.errors.map((e) => e.message).join('. ') });
+      return;
+    }
+    res.status(500).json({ success: false, message: 'Could not process password reset request.' });
+  }
+};
+
+export const resetPassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { token, newPassword } = resetPasswordSchema.parse(req.body);
+
+    // Decode token without verification first to extract userId
+    const unverified = jwt.decode(token) as { userId?: string; purpose?: string } | null;
+    if (!unverified || !unverified.userId || unverified.purpose !== 'PASSWORD_RESET') {
+      res.status(400).json({ success: false, message: 'Invalid or malformed password reset token.' });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: unverified.userId },
+    });
+
+    if (!user) {
+      res.status(404).json({ success: false, message: 'User account not found.' });
+      return;
+    }
+
+    // Verify token with user-specific secret (tamper-proof & single-use)
+    const resetSecret = `${config.jwtSecret}-${user.passwordHash.slice(-16)}`;
+    try {
+      jwt.verify(token, resetSecret);
+    } catch {
+      res.status(400).json({
+        success: false,
+        message: 'This password reset link is invalid or has expired. Please request a new one.',
+      });
+      return;
+    }
+
+    // Hash new password with bcrypt
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash },
+    });
+
+    // Record audit log
+    await prisma.auditLog.create({
+      data: {
+        userId: user.id,
+        action: 'PASSWORD_RESET_COMPLETED',
+        resource: 'User',
+        resourceId: user.id,
+        ipAddress: req.ip,
+        details: JSON.stringify({ email: user.email }),
+      },
+    });
+
+    res.json({
+      success: true,
+      message: 'Your password has been successfully reset. Please sign in with your new password.',
+    });
+  } catch (error: any) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, message: error.errors.map((e) => e.message).join('. ') });
+      return;
+    }
+    res.status(500).json({ success: false, message: 'Could not reset password.' });
+  }
+};
+
+export const changePassword = async (req: Request, res: Response): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: 'Authentication required.' });
+    return;
+  }
+
+  try {
+    const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
+
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+    });
+
+    if (!user) {
+      res.status(404).json({ success: false, message: 'User account not found.' });
+      return;
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!isMatch) {
+      res.status(400).json({ success: false, message: 'Current password does not match.' });
+      return;
+    }
+
+    if (currentPassword === newPassword) {
+      res.status(400).json({ success: false, message: 'New password cannot be identical to current password.' });
+      return;
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash },
+    });
+
+    res.json({
+      success: true,
+      message: 'Password changed successfully.',
+    });
+  } catch (error: any) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, message: error.errors.map((e) => e.message).join('. ') });
+      return;
+    }
+    res.status(500).json({ success: false, message: 'Failed to update password.' });
+  }
 };

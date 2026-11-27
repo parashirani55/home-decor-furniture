@@ -2,19 +2,19 @@
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css');
 
 :root {
-  /* Varina Signature Brand: Imperial Burgundy #811812 & Warm Gold #C4A46C */
-  --primary: #811812;
-  --primary-hover: #9E1F18;
-  --primary-dark: #5C100B;
-  --primary-subtle: rgba(129, 24, 18, 0.15);
-  --primary-glow: rgba(129, 24, 18, 0.35);
-  --primary-light: #FDF2F1;
+  /* Home Decor Furniture Brand Colors */
+  --primary: #173F35;
+  --primary-hover: #2F6654;
+  --primary-dark: #102D27;
+  --primary-subtle: rgba(23, 63, 53, 0.15);
+  --primary-glow: rgba(23, 63, 53, 0.35);
+  --primary-light: #EAF2EE;
 
-  --accent-gold: #C4A46C;
-  --accent-gold-hover: #B3925A;
-  --accent-gold-border: rgba(196, 164, 108, 0.35);
-  --accent-gold-subtle: rgba(196, 164, 108, 0.12);
-  --accent-gold-light: #FDF8F0;
+  --accent-gold: #C49A57;
+  --accent-gold-hover: #B28947;
+  --accent-gold-border: rgba(196, 154, 87, 0.35);
+  --accent-gold-subtle: rgba(196, 154, 87, 0.12);
+  --accent-gold-light: #FDF9F2;
 
   /* Surfaces & Dark Canvas */
   --admin-bg: #121316;
@@ -141,7 +141,7 @@ input, select, textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, var(--primary) 0%, #68120D 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, #102D27 100%);
   color: #FFFFFF !important;
   font-weight: 600;
   font-size: 13px;
@@ -156,7 +156,7 @@ input, select, textarea {
 .btn-primary-burgundy:hover {
   background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary) 100%);
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(129, 24, 18, 0.45);
+  box-shadow: 0 6px 18px rgba(23, 63, 53, 0.45);
 }
 
 .btn-gold {

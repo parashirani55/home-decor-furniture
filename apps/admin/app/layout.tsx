@@ -9,16 +9,19 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Varina Furniture | Executive Administration Dashboard',
+  title: 'Home Decor Furniture | Executive Administration Dashboard',
   description: 'Centralized administration for products, inventory, orders, staff members, and bespoke commissions.',
   icons: {
     icon: [
-      { url: '/varina-favicon.png', sizes: '150x150', type: 'image/png' },
-      { url: '/favicon.ico' },
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon.png', type: 'image/png' },
     ],
-    shortcut: '/varina-favicon.png',
+    shortcut: '/favicon.ico',
     apple: '/apple-touch-icon.png',
   },
+  manifest: '/site.webmanifest',
 };
 
 export default function RootLayout({
