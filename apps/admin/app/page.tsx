@@ -4912,9 +4912,10 @@ export default function AdminDashboardPage() {
             <div
               className="no-print"
               style={{
-                padding: '14px 24px',
-                backgroundColor: '#1E222B',
-                borderBottom: '1px solid #E5E9E7',
+                padding: '16px 24px',
+                backgroundColor: '#102D27',
+                backgroundImage: 'linear-gradient(135deg, #102D27 0%, #173F35 100%)',
+                borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -4922,22 +4923,61 @@ export default function AdminDashboardPage() {
                 borderTopRightRadius: '16px',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#111827', fontSize: '14px', fontWeight: 700 }}>
-                <i className="fa-solid fa-file-invoice" style={{ color: '#C49A57' }}></i>
-                <span>GST Tax Invoice Viewer</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#FFFFFF', fontSize: '14px', fontWeight: 700 }}>
+                <div
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '6px',
+                    backgroundColor: 'rgba(196, 154, 87, 0.2)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#C49A57',
+                  }}
+                >
+                  <i className="fa-solid fa-file-invoice" style={{ fontSize: '14px' }}></i>
+                </div>
+                <span style={{ color: '#FFFFFF', letterSpacing: '0.02em', fontSize: '14px', fontWeight: 700 }}>
+                  GST Tax Invoice Viewer
+                </span>
               </div>
-              <div style={{ display: 'flex', gap: '10px' }}>
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                 <button
                   onClick={() => window.print()}
-                  className="btn-primary-burgundy"
-                  style={{ padding: '7px 16px', fontSize: '12px' }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '7px',
+                    padding: '8px 16px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    backgroundColor: '#C49A57',
+                    color: '#102D27',
+                    border: 'none',
+                    cursor: 'pointer',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+                    transition: 'all 0.18s ease',
+                  }}
                 >
                   <i className="fa-solid fa-print"></i>
                   <span>Print Invoice / Save PDF</span>
                 </button>
                 <button
                   onClick={() => setInvoiceOrder(null)}
-                  style={{ color: '#525866', padding: '6px' }}
+                  style={{
+                    color: '#FFFFFF',
+                    padding: '6px',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    opacity: 0.85,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                  title="Close Invoice Viewer"
                 >
                   <i className="fa-solid fa-xmark" style={{ fontSize: '18px' }}></i>
                 </button>
