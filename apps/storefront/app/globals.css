@@ -1,6 +1,18 @@
 @import '../public/fonts/plus-jakarta-sans.css';
 @import '@fortawesome/fontawesome-free/css/all.min.css';
 
+/* Fix FontAwesome Double Icon Glitch (Remove /"" alt-text syntax causing duplicate glyphs) */
+:is(.fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands, .fa-classic, .fa)::before,
+:is(.fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands, .fa-classic, .fa):before {
+  content: var(--fa) !important;
+}
+
+:is(.fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands, .fa-classic, .fa)::after,
+:is(.fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands, .fa-classic, .fa):after {
+  content: none !important;
+  display: none !important;
+}
+
 :root {
   /* Canvas & Surfaces */
   --bg-primary: #F8F5EF;
