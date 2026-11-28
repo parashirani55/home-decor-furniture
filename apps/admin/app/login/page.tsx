@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_BASE } from '../config';
-import { ShieldCheck, UserCog, ArrowRight, Lock, Mail, AlertCircle } from 'lucide-react';
 import logoLight from '../../public/images/home-decor-logo.png';
 
 export default function AdminLoginPage() {
@@ -52,30 +51,30 @@ export default function AdminLoginPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#121316',
-        backgroundImage: 'radial-gradient(ellipse at 50% 20%, rgba(23, 63, 53, 0.35) 0%, transparent 65%)',
+        backgroundColor: '#F5F7F6',
+        backgroundImage: 'radial-gradient(circle at 50% 20%, rgba(23, 63, 53, 0.08) 0%, transparent 60%)',
         padding: '24px',
       }}
     >
       <div
+        className="login-card-responsive"
         style={{
           width: '100%',
           maxWidth: '460px',
-          backgroundColor: '#181A22',
+          backgroundColor: '#FFFFFF',
           padding: '44px 36px',
           borderRadius: '20px',
-          border: '1px solid #2F3544',
-          boxShadow: '0 20px 60px rgba(0,0,0,0.65), 0 0 40px rgba(23, 63, 53, 0.25)',
+          border: '1px solid #E5E9E7',
+          boxShadow: '0 20px 50px -15px rgba(23, 63, 53, 0.12), 0 0 1px rgba(0,0,0,0.06)',
         }}
       >
-        {/* Brand Header */}
         {/* Brand Header */}
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
           <div style={{ display: 'inline-block', marginBottom: '16px' }}>
             <img
               src={logoLight.src}
               alt="Home Decor Furniture"
-              style={{ height: '76px', width: 'auto', display: 'block', margin: '0 auto' }}
+              style={{ height: '72px', width: 'auto', display: 'block', margin: '0 auto' }}
             />
           </div>
           <div
@@ -83,16 +82,16 @@ export default function AdminLoginPage() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              backgroundColor: 'rgba(196, 164, 108, 0.12)',
-              border: '1px solid rgba(196, 164, 108, 0.35)',
+              backgroundColor: '#FDF9F2',
+              border: '1px solid rgba(196, 154, 87, 0.35)',
               borderRadius: '9999px',
               padding: '5px 16px',
               fontSize: '11px',
               fontWeight: 700,
-              color: '#C4A46C',
+              color: '#C49A57',
               textTransform: 'uppercase',
               letterSpacing: '0.08em',
-              marginBottom: '12px',
+              marginBottom: '14px',
             }}
           >
             <i className="fa-solid fa-crown" style={{ fontSize: '11px' }}></i>
@@ -101,25 +100,23 @@ export default function AdminLoginPage() {
           <h1
             style={{
               fontSize: '22px',
-              color: '#FAF8F5',
-              fontWeight: 700,
+              color: '#14161B',
+              fontWeight: 800,
             }}
           >
             Sign in to Your Account
           </h1>
-          <p style={{ fontSize: '13px', color: '#9CA3AF', marginTop: '6px' }}>
+          <p style={{ fontSize: '13px', color: '#64748B', marginTop: '6px' }}>
             Executive access for catalog, orders & bespoke commissions
           </p>
         </div>
 
-
-
         {error && (
           <div
             style={{
-              backgroundColor: 'rgba(220, 38, 38, 0.15)',
-              border: '1px solid #DC2626',
-              color: '#FCA5A5',
+              backgroundColor: '#FEE2E2',
+              border: '1px solid #FCA5A5',
+              color: '#B91C1C',
               padding: '12px 14px',
               borderRadius: '8px',
               marginBottom: '20px',
@@ -129,7 +126,7 @@ export default function AdminLoginPage() {
               gap: '8px',
             }}
           >
-            <i className="fa-solid fa-circle-exclamation" style={{ color: '#EF4444' }}></i>
+            <i className="fa-solid fa-circle-exclamation" style={{ color: '#DC2626' }}></i>
             <span>{error}</span>
           </div>
         )}
@@ -141,8 +138,8 @@ export default function AdminLoginPage() {
               style={{
                 display: 'block',
                 fontSize: '12px',
-                fontWeight: 600,
-                color: '#C4A46C',
+                fontWeight: 700,
+                color: '#173F35',
                 textTransform: 'uppercase',
                 letterSpacing: '0.06em',
                 marginBottom: '6px',
@@ -153,7 +150,7 @@ export default function AdminLoginPage() {
             <div style={{ position: 'relative' }}>
               <i
                 className="fa-solid fa-envelope"
-                style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#6B7280', fontSize: '14px' }}
+                style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '14px' }}
               ></i>
               <input
                 type="email"
@@ -164,10 +161,10 @@ export default function AdminLoginPage() {
                 style={{
                   width: '100%',
                   padding: '12px 12px 12px 38px',
-                  border: '1px solid #2F3544',
+                  border: '1px solid #CBD5E1',
                   borderRadius: '8px',
-                  backgroundColor: '#13151B',
-                  color: '#FAF8F5',
+                  backgroundColor: '#FFFFFF',
+                  color: '#0F172A',
                   fontSize: '14px',
                   outline: 'none',
                 }}
@@ -180,8 +177,8 @@ export default function AdminLoginPage() {
               style={{
                 display: 'block',
                 fontSize: '12px',
-                fontWeight: 600,
-                color: '#C4A46C',
+                fontWeight: 700,
+                color: '#173F35',
                 textTransform: 'uppercase',
                 letterSpacing: '0.06em',
                 marginBottom: '6px',
@@ -192,7 +189,7 @@ export default function AdminLoginPage() {
             <div style={{ position: 'relative' }}>
               <i
                 className="fa-solid fa-lock"
-                style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#6B7280', fontSize: '14px' }}
+                style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '14px' }}
               ></i>
               <input
                 type="password"
@@ -203,10 +200,10 @@ export default function AdminLoginPage() {
                 style={{
                   width: '100%',
                   padding: '12px 12px 12px 38px',
-                  border: '1px solid #2F3544',
+                  border: '1px solid #CBD5E1',
                   borderRadius: '8px',
-                  backgroundColor: '#13151B',
-                  color: '#FAF8F5',
+                  backgroundColor: '#FFFFFF',
+                  color: '#0F172A',
                   fontSize: '14px',
                   outline: 'none',
                 }}
@@ -233,14 +230,20 @@ export default function AdminLoginPage() {
               justifyContent: 'center',
               gap: '8px',
               cursor: loading ? 'not-allowed' : 'pointer',
-              border: '1px solid rgba(255,255,255,0.15)',
-              boxShadow: '0 4px 16px rgba(23, 63, 53, 0.4)',
+              border: 'none',
+              boxShadow: '0 4px 16px rgba(23, 63, 53, 0.25)',
+              transition: 'all 0.2s ease',
             }}
           >
             <span>{loading ? 'Authenticating Staff...' : 'Access Dashboard'}</span>
             <i className="fa-solid fa-arrow-right"></i>
           </button>
         </form>
+
+        <div style={{ marginTop: '24px', textAlign: 'center', fontSize: '12px', color: '#94A3B8' }}>
+          <i className="fa-solid fa-shield-halved" style={{ color: '#247A50', marginRight: '6px' }}></i>
+          <span>256-Bit SSL Encrypted Admin Gateway • Rajkot Workshop</span>
+        </div>
       </div>
     </div>
   );

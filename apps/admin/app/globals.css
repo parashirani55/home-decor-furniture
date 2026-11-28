@@ -9,48 +9,55 @@
 }
 
 :root {
-  /* Home Decor Furniture Brand Colors */
+  /* Home Decor Furniture Signature Luxury Emerald Theme */
   --primary: #173F35;
-  --primary-hover: #2F6654;
-  --primary-dark: #102D27;
-  --primary-subtle: rgba(23, 63, 53, 0.15);
-  --primary-glow: rgba(23, 63, 53, 0.35);
+  --primary-hover: #22594B;
+  --primary-dark: #0E2922;
   --primary-light: #EAF2EE;
+  --primary-subtle: #F0F6F3;
+  --primary-glow: rgba(23, 63, 53, 0.18);
 
   --accent-gold: #C49A57;
   --accent-gold-hover: #B28947;
   --accent-gold-border: rgba(196, 154, 87, 0.35);
-  --accent-gold-subtle: rgba(196, 154, 87, 0.12);
-  --accent-gold-light: #FDF9F2;
+  --accent-gold-subtle: #FDF9F2;
+  --accent-gold-light: #FFFDF9;
 
-  /* Surfaces & Dark Canvas */
-  --admin-bg: #121316;
-  --admin-sidebar: #16181E;
-  --admin-card: #1A1D24;
-  --admin-card-hover: #222630;
-  --admin-card-elevated: #262B36;
-  --admin-border: #2C313E;
-  --admin-border-subtle: rgba(255, 255, 255, 0.08);
+  /* Executive Canvas & Surfaces */
+  --admin-bg: #F5F7F6;
+  --admin-sidebar: #113028;
+  --admin-sidebar-hover: #194338;
+  --admin-sidebar-border: rgba(255, 255, 255, 0.08);
+  --admin-header-bg: #FFFFFF;
+  --admin-card: #FFFFFF;
+  --admin-card-hover: #FAFBFA;
+  --admin-card-elevated: #FFFFFF;
+  --admin-border: #E5E9E7;
+  --admin-border-subtle: #EEF2F0;
 
-  /* Typography */
-  --admin-text-main: #FAF8F5;
-  --admin-text-muted: #9CA3AF;
-  --admin-text-dim: #6B7280;
+  /* High-Contrast Luxury Typography */
+  --admin-text-main: #14161B;
+  --admin-text-muted: #525866;
+  --admin-text-dim: #868C98;
+  --admin-text-inverse: #FFFFFF;
 
-  /* Feedback Colors */
-  --admin-success: #1B8354;
-  --admin-success-subtle: rgba(27, 131, 84, 0.15);
-  --admin-warning: #D97706;
-  --admin-warning-subtle: rgba(217, 119, 6, 0.15);
-  --admin-error: #DC2626;
-  --admin-error-subtle: rgba(220, 38, 38, 0.15);
-  --admin-info: #2563EB;
-  --admin-info-subtle: rgba(37, 99, 235, 0.15);
+  /* Modern Status Pills */
+  --admin-success: #15803D;
+  --admin-success-subtle: #DCFCE7;
+  --admin-warning: #B45309;
+  --admin-warning-subtle: #FEF3C7;
+  --admin-error: #B91C1C;
+  --admin-error-subtle: #FEE2E2;
+  --admin-info: #1D4ED8;
+  --admin-info-subtle: #DBEAFE;
 
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 18px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.02);
+  --shadow-dropdown: 0 10px 30px rgba(0, 0, 0, 0.08);
   --transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -60,7 +67,6 @@
   padding: 0;
 }
 
-/* Simple, clean, modern font family everywhere */
 body, h1, h2, h3, h4, h5, h6, input, select, textarea, button, table {
   font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
 }
@@ -74,7 +80,8 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  color: var(--admin-text-main);
 }
 
 a {
@@ -98,14 +105,14 @@ input, select, textarea {
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--admin-bg);
+  background: #F1F5F3;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--admin-border);
+  background: #CBD5E1;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -116,6 +123,7 @@ input, select, textarea {
 .sidebar-container {
   transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: width;
+  background-color: var(--admin-sidebar) !important;
 }
 
 .sidebar-expanded {
@@ -128,27 +136,28 @@ input, select, textarea {
 
 /* Bigger Logo Classes */
 .sidebar-logo-img {
-  height: 64px;
-  max-width: 190px;
+  height: 58px;
+  max-width: 185px;
   width: auto;
   object-fit: contain;
   transition: var(--transition);
 }
 
 .sidebar-logo-icon {
-  height: 48px;
-  width: 48px;
+  height: 44px;
+  width: 44px;
   object-fit: contain;
   margin: 0 auto;
 }
 
 /* Utility buttons */
-.btn-primary-burgundy {
+.btn-primary-burgundy,
+.btn-primary-emerald {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, var(--primary) 0%, #102D27 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
   color: #FFFFFF !important;
   font-weight: 600;
   font-size: 13px;
@@ -160,10 +169,11 @@ input, select, textarea {
   transition: var(--transition);
 }
 
-.btn-primary-burgundy:hover {
-  background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary) 100%);
+.btn-primary-burgundy:hover,
+.btn-primary-emerald:hover {
+  background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary) 100%) !important;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(23, 63, 53, 0.45);
+  box-shadow: 0 6px 18px rgba(23, 63, 53, 0.35);
 }
 
 .btn-gold {
@@ -171,21 +181,21 @@ input, select, textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #D4B67E 0%, #C4A46C 100%);
-  color: #1A1D24 !important;
+  background: linear-gradient(135deg, #D4B67E 0%, #C49A57 100%) !important;
+  color: #FFFFFF !important;
   font-weight: 700;
   font-size: 13px;
   padding: 10px 18px;
   border-radius: var(--radius-md);
-  box-shadow: 0 4px 14px rgba(196, 164, 108, 0.3);
+  box-shadow: 0 4px 14px rgba(196, 154, 87, 0.3);
   cursor: pointer;
   transition: var(--transition);
 }
 
 .btn-gold:hover {
-  background: linear-gradient(135deg, #E0C48E 0%, #B3925A 100%);
+  background: linear-gradient(135deg, #E0C48E 0%, #B28947 100%) !important;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(196, 164, 108, 0.45);
+  box-shadow: 0 6px 18px rgba(196, 154, 87, 0.4);
 }
 
 .btn-outline-admin {
@@ -193,9 +203,9 @@ input, select, textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background-color: transparent;
-  color: var(--admin-text-main);
-  border: 1px solid var(--admin-border);
+  background-color: #FFFFFF !important;
+  color: var(--admin-text-main) !important;
+  border: 1px solid var(--admin-border) !important;
   font-weight: 600;
   font-size: 13px;
   padding: 9px 16px;
@@ -205,9 +215,9 @@ input, select, textarea {
 }
 
 .btn-outline-admin:hover {
-  border-color: var(--accent-gold);
-  color: var(--accent-gold);
-  background-color: var(--accent-gold-subtle);
+  border-color: var(--accent-gold) !important;
+  color: var(--primary) !important;
+  background-color: var(--accent-gold-subtle) !important;
 }
 
 /* Action Icon Buttons */
@@ -229,26 +239,26 @@ input, select, textarea {
 
 /* Tables */
 .table-header {
-  background-color: rgba(255, 255, 255, 0.02);
-  color: var(--accent-gold);
-  font-size: 11px;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 13px 18px;
-  text-align: left;
-  border-bottom: 1px solid var(--admin-border);
+  background-color: #F8FAF9 !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  padding: 13px 18px !important;
+  text-align: left !important;
+  border-bottom: 1px solid var(--admin-border) !important;
 }
 
 .table-cell {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--admin-border);
-  font-size: 13px;
-  color: var(--admin-text-main);
+  padding: 14px 18px !important;
+  border-bottom: 1px solid var(--admin-border) !important;
+  font-size: 13px !important;
+  color: var(--admin-text-main) !important;
 }
 
 .table-row:hover {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: #F8FAF9 !important;
 }
 
 /* Status Badges */
@@ -256,12 +266,36 @@ input, select, textarea {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+}
+
+/* Form inputs & textareas global refinement */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="password"],
+input[type="date"],
+select,
+textarea {
+  background-color: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: #0F172A;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(23, 63, 53, 0.12) !important;
+  outline: none !important;
 }
 
 /* Print Styles for Invoice Modal */
@@ -329,14 +363,13 @@ input, select, textarea {
     z-index: 1000 !important;
     transform: translateX(-100%) !important;
     transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
-    box-shadow: 6px 0 35px rgba(0, 0, 0, 0.85) !important;
+    box-shadow: 6px 0 35px rgba(0, 0, 0, 0.4) !important;
   }
 
   .sidebar-container.mobile-open {
     transform: translateX(0) !important;
   }
 
-  /* When drawer opens on mobile, always show full 280px drawer */
   .sidebar-container.sidebar-collapsed.mobile-open {
     width: 280px !important;
   }
@@ -346,7 +379,7 @@ input, select, textarea {
     display: block !important;
     position: fixed !important;
     inset: 0 !important;
-    background-color: rgba(0, 0, 0, 0.78) !important;
+    background-color: rgba(15, 23, 42, 0.55) !important;
     backdrop-filter: blur(4px) !important;
     z-index: 999 !important;
   }
@@ -359,19 +392,19 @@ input, select, textarea {
 
   /* Header adjustments on mobile */
   .admin-header {
-    padding: 0 12px !important;
-    height: 54px !important;
+    padding: 0 14px !important;
+    height: 58px !important;
   }
 
   .admin-main-content {
-    padding: 14px 10px !important;
+    padding: 16px 12px !important;
   }
 
   /* Overview Banner & Stack */
   .mobile-stack {
     flex-direction: column !important;
     align-items: stretch !important;
-    padding: 16px 14px !important;
+    padding: 18px 16px !important;
     gap: 12px !important;
     border-radius: 12px !important;
   }
@@ -392,7 +425,7 @@ input, select, textarea {
 
   /* Modal Overlays & Dialogs on Mobile */
   div[style*="position: fixed"][style*="inset: 0"] {
-    padding: 10px 8px !important;
+    padding: 12px 10px !important;
     align-items: flex-start !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
@@ -402,7 +435,7 @@ input, select, textarea {
   .modal-content-responsive {
     width: 100% !important;
     max-width: 100% !important;
-    padding: 16px 12px !important;
+    padding: 20px 16px !important;
     max-height: 92vh !important;
     margin: auto 0 !important;
     border-radius: 14px !important;
@@ -426,7 +459,7 @@ input, select, textarea {
 
   .stats-grid-responsive {
     grid-template-columns: repeat(2, 1fr) !important;
-    gap: 10px !important;
+    gap: 12px !important;
   }
 
   /* Tables horizontally scrollable on mobile with clean readable columns */
@@ -469,12 +502,12 @@ input, select, textarea {
   }
 
   .login-card-responsive {
-    padding: 24px 16px !important;
+    padding: 28px 20px !important;
   }
 
   /* Invoice Modal on Mobile */
   .invoice-printable-container {
-    padding: 18px 12px !important;
+    padding: 20px 16px !important;
   }
 
   .invoice-tax-summary {
@@ -501,4 +534,3 @@ input, select, textarea {
     padding: 0 10px !important;
   }
 }
-
