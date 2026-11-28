@@ -221,6 +221,7 @@ export default function AdminDashboardPage() {
   const [orderSearch, setOrderSearch] = useState('');
   const [invoiceSearch, setInvoiceSearch] = useState('');
   const [customerSearch, setCustomerSearch] = useState('');
+  const [selectedProductCategory, setSelectedProductCategory] = useState<string>('ALL');
 
   // Pagination states
   const [productPage, setProductPage] = useState(1);
@@ -1051,12 +1052,22 @@ export default function AdminDashboardPage() {
   };
 
   // Filtered queries
-  const filteredProducts = products.filter(
-    (p) =>
-      p.title?.toLowerCase().includes(productSearch.toLowerCase()) ||
-      p.sku?.toLowerCase().includes(productSearch.toLowerCase()) ||
-      p.material?.toLowerCase().includes(productSearch.toLowerCase())
-  );
+  const filteredProducts = products.filter((p) => {
+    const q = (productSearch || '').toLowerCase();
+    const matchesSearch =
+      !productSearch ||
+      p.title?.toLowerCase().includes(q) ||
+      p.sku?.toLowerCase().includes(q) ||
+      p.material?.toLowerCase().includes(q) ||
+      p.woodType?.toLowerCase().includes(q);
+
+    const matchesCategory =
+      selectedProductCategory === 'ALL' ||
+      p.categoryId === selectedProductCategory ||
+      p.category?.name === selectedProductCategory;
+
+    return matchesSearch && matchesCategory;
+  });
 
   const productTotalPages = Math.ceil(filteredProducts.length / (productLimit === -1 ? 1 : productLimit)) || 1;
   const paginatedProducts = productLimit === -1
@@ -1151,61 +1162,73 @@ export default function AdminDashboardPage() {
           }}
         >
           {!sidebarCollapsed ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  padding: '6px 14px',
+                  width: '44px',
+                  height: '44px',
                   borderRadius: '10px',
-                  display: 'inline-flex',
+                  backgroundColor: '#FFFFFF',
+                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.35)',
+                  border: '1.5px solid #C49A57',
+                  display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.25)',
-                  border: '1.5px solid rgba(196, 154, 87, 0.55)',
-                  maxWidth: '190px',
+                  flexShrink: 0,
+                  padding: '4px',
                 }}
               >
                 <img
-                  src={logoLight.src}
+                  src={iconLight.src}
                   alt="Home Decor Furniture"
-                  style={{
-                    height: '42px',
-                    width: 'auto',
-                    maxWidth: '100%',
-                    objectFit: 'contain',
-                    display: 'block',
-                  }}
+                  style={{ height: '32px', width: '32px', objectFit: 'contain', display: 'block' }}
                 />
               </div>
-              <span
-                style={{
-                  fontSize: '10px',
-                  color: '#C49A57',
-                  fontWeight: 800,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Since 1977 • Rajkot Workshop
-              </span>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span
+                  style={{
+                    fontSize: '15px',
+                    fontWeight: 800,
+                    color: '#FFFFFF',
+                    letterSpacing: '0.04em',
+                    lineHeight: 1.2,
+                  }}
+                >
+                  HOME DECOR
+                </span>
+                <span
+                  style={{
+                    fontSize: '9.5px',
+                    color: '#C49A57',
+                    fontWeight: 800,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    marginTop: '3px',
+                  }}
+                >
+                  Since 1977 • Rajkot
+                </span>
+              </div>
             </div>
           ) : (
             <div
               style={{
-                backgroundColor: '#FFFFFF',
-                padding: '6px',
+                width: '40px',
+                height: '40px',
                 borderRadius: '8px',
-                display: 'inline-flex',
+                backgroundColor: '#FFFFFF',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
+                border: '1.5px solid #C49A57',
+                display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
-                border: '1px solid rgba(196, 154, 87, 0.5)',
+                padding: '4px',
               }}
             >
               <img
                 src={iconLight.src}
                 alt="Home Decor Furniture"
-                style={{ height: '32px', width: '32px', objectFit: 'contain', display: 'block' }}
+                style={{ height: '28px', width: '28px', objectFit: 'contain', display: 'block' }}
                 title="Home Decor Furniture"
               />
             </div>
@@ -1462,56 +1485,43 @@ export default function AdminDashboardPage() {
               <i className="fa-solid fa-bars"></i>
             </button>
 
-            <span className="hide-on-mobile" style={{ fontSize: '13px', color: '#525866' }}>
-              Active Section:
-            </span>
-            <span
-              style={{
-                fontSize: '14px',
-                fontWeight: 700,
-                color: '#173F35', textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-              }}
-            >
-              {activeTab}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '12.5px', color: '#64748B', fontWeight: 500 }} className="hide-on-mobile">
+                Admin Console
+              </span>
+              <span style={{ color: '#CBD5E1', fontSize: '11px' }} className="hide-on-mobile">/</span>
+              <span
+                style={{
+                  fontSize: '13.5px',
+                  fontWeight: 700,
+                  color: '#173F35',
+                  letterSpacing: '0.01em',
+                }}
+              >
+                {activeTab === 'overview'
+                  ? 'Dashboard Overview'
+                  : activeTab === 'products'
+                  ? 'Product Catalog & Inventory'
+                  : activeTab === 'categories'
+                  ? 'Collections & Categories'
+                  : activeTab === 'customers'
+                  ? 'Registered Customers'
+                  : activeTab === 'orders'
+                  ? 'Orders & Workshop Fulfilment'
+                  : activeTab === 'invoices'
+                  ? 'GST Tax Invoices'
+                  : activeTab === 'quotations'
+                  ? 'Custom Commission Inquiries'
+                  : activeTab === 'inventory'
+                  ? 'Timber & Stock Levels'
+                  : activeTab === 'members'
+                  ? 'Workshop Staff'
+                  : activeTab}
+              </span>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            {/* Quick Upload Product (desktop/tablet) */}
-            <button
-              onClick={() => {
-                setEditingProduct(null);
-                setProductForm({
-                  title: '',
-                  slug: '',
-                  sku: '',
-                  basePrice: '',
-                  salePrice: '',
-                  material: 'SAAGWOOD',
-                  woodType: '100% Solid Aged Saagwood',
-                  finish: 'Warm Walnut Satin',
-                  dimensions: '72in L x 36in W x 30in H',
-                  categoryId: '',
-                  description: '',
-                  shortDescription: '',
-                  image: '',
-                  images: [],
-                  stockQuantity: '10',
-                  warrantyYears: '5',
-                  isFeatured: false,
-                  isBestseller: false,
-                  isNewArrival: true,
-                });
-                setUploadedPreview('');
-                setShowProductModal(true);
-              }}
-              className="btn-primary-burgundy hide-on-mobile"
-              style={{ padding: '8px 14px', fontSize: '12px' }}
-            >
-              <i className="fa-solid fa-cloud-arrow-up"></i>
-              <span>Upload Product</span>
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 
             {/* View Live Storefront */}
             <a
@@ -1811,6 +1821,7 @@ export default function AdminDashboardPage() {
               ========================================================= */}
           {activeTab === 'products' && (
             <div>
+              {/* Product Page Header & Main Actions */}
               <div
                 style={{
                   display: 'flex',
@@ -1818,20 +1829,159 @@ export default function AdminDashboardPage() {
                   alignItems: 'center',
                   marginBottom: '20px',
                   flexWrap: 'wrap',
-                  gap: '12px',
+                  gap: '16px',
                 }}
               >
                 <div>
-                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#111827' }}>
-                    Product Catalog & Media Upload
-                  </h2>
-                  <p style={{ fontSize: '13px', color: '#525866' }}>
-                    Upload local images, add new products, edit specifications, or delete pieces.
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <h1 style={{ fontSize: '22px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+                      Product Catalog & Inventory
+                    </h1>
+                    <span
+                      style={{
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        padding: '3px 10px',
+                        borderRadius: '20px',
+                        backgroundColor: '#ECFDF5',
+                        color: '#047857',
+                        border: '1px solid #A7F3D0',
+                      }}
+                    >
+                      {products.length} Products Live
+                    </span>
+                  </div>
+                  <p style={{ fontSize: '13px', color: '#64748B', marginTop: '4px', marginBottom: 0 }}>
+                    Manage handcrafted Saagwood suites, dining sets, sofa configurations, prices, and high-resolution galleries.
                   </p>
                 </div>
 
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                  <div style={{ position: 'relative' }}>
+                <button
+                  onClick={() => {
+                    setEditingProduct(null);
+                    setProductForm({
+                      title: '',
+                      slug: '',
+                      sku: '',
+                      basePrice: '',
+                      salePrice: '',
+                      material: 'SAAGWOOD',
+                      woodType: '100% Solid Aged Saagwood',
+                      finish: 'Warm Walnut Satin',
+                      dimensions: '72in L x 36in W x 30in H',
+                      categoryId: categories.length > 0 ? categories[0].id : '',
+                      description: '',
+                      shortDescription: '',
+                      image: '',
+                      images: [],
+                      stockQuantity: '10',
+                      warrantyYears: '5',
+                      isFeatured: false,
+                      isBestseller: false,
+                      isNewArrival: true,
+                    });
+                    setUploadedPreview('');
+                    setShowProductModal(true);
+                  }}
+                  className="btn-primary-emerald"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '11px 20px',
+                    borderRadius: '9px',
+                    fontSize: '13.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 14px rgba(23, 63, 53, 0.25)',
+                  }}
+                >
+                  <i className="fa-solid fa-plus" style={{ color: '#C49A57' }}></i>
+                  <span>Add New Product</span>
+                </button>
+              </div>
+
+              {/* Category Filter Pills & Search Container */}
+              <div
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: '12px',
+                  padding: '14px 18px',
+                  border: '1px solid #E5E9E7',
+                  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
+                  marginBottom: '20px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                {/* Horizontal Category Pills */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflowX: 'auto', paddingBottom: '2px' }}>
+                  <button
+                    onClick={() => {
+                      setSelectedProductCategory('ALL');
+                      setProductPage(1);
+                    }}
+                    style={{
+                      padding: '6px 14px',
+                      borderRadius: '20px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      border: selectedProductCategory === 'ALL' ? '1px solid #173F35' : '1px solid #E2E8F0',
+                      backgroundColor: selectedProductCategory === 'ALL' ? '#173F35' : '#F8FAFC',
+                      color: selectedProductCategory === 'ALL' ? '#FFFFFF' : '#475569',
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                      transition: 'all 0.18s ease',
+                    }}
+                  >
+                    All Products ({products.length})
+                  </button>
+                  {categories.map((cat) => {
+                    const count = products.filter(
+                      (p) => p.categoryId === cat.id || p.category?.name === cat.name
+                    ).length;
+                    const isSelected =
+                      selectedProductCategory === cat.id || selectedProductCategory === cat.name;
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          setSelectedProductCategory(cat.id);
+                          setProductPage(1);
+                        }}
+                        style={{
+                          padding: '6px 14px',
+                          borderRadius: '20px',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          border: isSelected ? '1px solid #173F35' : '1px solid #E2E8F0',
+                          backgroundColor: isSelected ? '#173F35' : '#F8FAFC',
+                          color: isSelected ? '#FFFFFF' : '#475569',
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap',
+                          transition: 'all 0.18s ease',
+                        }}
+                      >
+                        {cat.name} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Search Bar Row */}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                    borderTop: '1px solid #F1F5F9',
+                    paddingTop: '12px',
+                  }}
+                >
+                  <div style={{ position: 'relative', flex: '1 1 320px', maxWidth: '440px' }}>
                     <i
                       className="fa-solid fa-magnifying-glass"
                       style={{
@@ -1839,283 +1989,427 @@ export default function AdminDashboardPage() {
                         left: '12px',
                         top: '50%',
                         transform: 'translateY(-50%)',
-                        color: '#64748B',
+                        color: '#94A3B8',
                         fontSize: '13px',
                       }}
                     ></i>
                     <input
                       type="text"
-                      placeholder="Search title, SKU, material..."
+                      placeholder="Search title, SKU, Saagwood, chrome..."
                       value={productSearch}
-                      onChange={(e) => setProductSearch(e.target.value)}
+                      onChange={(e) => {
+                        setProductSearch(e.target.value);
+                        setProductPage(1);
+                      }}
                       style={{
-                        padding: '9px 12px 9px 34px',
-                        backgroundColor: '#FFFFFF',
-                        border: '1px solid #E5E9E7',
+                        width: '100%',
+                        padding: '9px 12px 9px 36px',
+                        backgroundColor: '#F8FAFC',
+                        border: '1px solid #E2E8F0',
                         borderRadius: '8px',
-                        color: '#111827',
+                        color: '#0F172A',
                         fontSize: '13px',
-                        width: '260px',
+                        outline: 'none',
                       }}
                     />
+                    {productSearch && (
+                      <button
+                        onClick={() => {
+                          setProductSearch('');
+                          setProductPage(1);
+                        }}
+                        style={{
+                          position: 'absolute',
+                          right: '10px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          background: 'none',
+                          border: 'none',
+                          color: '#94A3B8',
+                          cursor: 'pointer',
+                          fontSize: '12px',
+                        }}
+                      >
+                        <i className="fa-solid fa-xmark"></i>
+                      </button>
+                    )}
                   </div>
 
-                  <button
-                    onClick={() => {
-                      setEditingProduct(null);
-                      setProductForm({
-                        title: '',
-                        slug: '',
-                        sku: '',
-                        basePrice: '',
-                        salePrice: '',
-                        material: 'SAAGWOOD',
-                        woodType: '100% Solid Aged Saagwood',
-                        finish: 'Warm Walnut Satin',
-                        dimensions: '72in L x 36in W x 30in H',
-                        categoryId: categories.length > 0 ? categories[0].id : '',
-                        description: '',
-                        shortDescription: '',
-                        image: '',
-                        images: [],
-                        stockQuantity: '10',
-                        warrantyYears: '5',
-                        isFeatured: false,
-                        isBestseller: false,
-                        isNewArrival: true,
-                      });
-                      setUploadedPreview('');
-                      setShowProductModal(true);
-                    }}
-                    className="btn-primary-burgundy"
-                  >
-                    <i className="fa-solid fa-cloud-arrow-up"></i>
-                    <span>Upload Product</span>
-                  </button>
+                  <div style={{ fontSize: '12.5px', color: '#64748B' }}>
+                    Showing <strong style={{ color: '#0F172A' }}>{paginatedProducts.length}</strong> of{' '}
+                    <strong style={{ color: '#0F172A' }}>{filteredProducts.length}</strong> matching products
+                  </div>
                 </div>
               </div>
 
-              {/* Products Table */}
+              {/* Products Table Card */}
               <div
                 style={{
                   backgroundColor: '#FFFFFF',
                   border: '1px solid #E5E9E7',
                   borderRadius: '14px',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
                   overflow: 'hidden',
                 }}
               >
                 <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                     <thead>
-                      <tr>
-                        <th className="table-header">Product</th>
-                        <th className="table-header">SKU</th>
-                        <th className="table-header">Category</th>
-                        <th className="table-header">Timber Specie & Polish</th>
-                        <th className="table-header">Price (INR)</th>
-                        <th className="table-header">Stock</th>
-                        <th className="table-header" style={{ textAlign: 'right' }}>Actions</th>
+                      <tr style={{ backgroundColor: '#F8FAF9', borderBottom: '1px solid #E5E9E7' }}>
+                        <th style={{ padding: '14px 20px', fontSize: '11.5px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', width: '38%' }}>
+                          Product Details
+                        </th>
+                        <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          Category
+                        </th>
+                        <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', width: '22%' }}>
+                          Material & Polish
+                        </th>
+                        <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          Price (INR)
+                        </th>
+                        <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          Stock Status
+                        </th>
+                        <th style={{ padding: '14px 20px', fontSize: '11.5px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: 'right' }}>
+                          Actions
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
-                      {paginatedProducts.map((p) => (
-                        <tr key={p.id} className="table-row">
-                          <td className="table-cell">
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                              <img
-                                src={
-                                  p.image ||
-                                  p.images?.[0] ||
-                                  'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=150&q=80'
-                                }
-                                alt={p.title}
-                                style={{
-                                  width: '48px',
-                                  height: '48px',
-                                  borderRadius: '8px',
-                                  objectFit: 'cover',
-                                  border: '1px solid #E5E9E7',
-                                }}
-                              />
-                              <div>
-                                <div style={{ fontWeight: 700, color: '#111827' }}>{p.title}</div>
-                                <div style={{ fontSize: '11px', color: '#525866' }}>{p.dimensions}</div>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="table-cell" style={{ color: '#C49A57', fontWeight: 600 }}>
-                            {p.sku}
-                          </td>
-                          <td className="table-cell">{p.category?.name || 'Living Room'}</td>
-                          <td className="table-cell">
-                            <div>{p.woodType || p.material}</div>
-                            <div style={{ fontSize: '11px', color: '#525866' }}>{p.finish || 'Matte Satin'}</div>
-                          </td>
-                          <td className="table-cell">
-                            <div style={{ fontWeight: 700 }}>₹{p.basePrice?.toLocaleString('en-IN')}</div>
-                            {p.salePrice && (
-                              <div style={{ fontSize: '11px', color: '#22C55E' }}>
-                                Sale: ₹{p.salePrice.toLocaleString('en-IN')}
-                              </div>
-                            )}
-                          </td>
-                          <td className="table-cell">
-                            <span
-                              style={{
-                                padding: '3px 8px',
-                                borderRadius: '9999px',
-                                backgroundColor: '#DCFCE7',
-                                color: '#15803D',
-                                border: '1px solid #86EFAC',
-                                fontSize: '11px',
-                                fontWeight: 700,
-                              }}
-                            >
-                              In Stock
-                            </span>
-                          </td>
-                          <td className="table-cell" style={{ textAlign: 'right' }}>
-                            <div style={{ display: 'inline-flex', gap: '8px' }}>
-                              <button
-                                onClick={() => handleEditProductClick(p)}
-                                className="btn-action-icon"
-                                style={{ backgroundColor: 'rgba(196, 164, 108, 0.15)', color: '#C49A57' }}
-                                title="Edit Product"
-                              >
-                                <i className="fa-solid fa-pen-to-square"></i>
-                              </button>
-                              <button
-                                onClick={() => handleDeleteProduct(p.id, p.title)}
-                                className="btn-action-icon"
-                                style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#EF4444' }}
-                                title="Delete Product"
-                              >
-                                <i className="fa-solid fa-trash-can"></i>
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-
-                  {/* Pagination Controls Bar */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '16px 20px',
-                      backgroundColor: '#FFFFFF',
-                      borderTop: '1px solid #2B303D',
-                      flexWrap: 'wrap',
-                      gap: '12px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px', color: '#525866' }}>
-                      <span>
-                        Showing{' '}
-                        <strong style={{ color: '#111827' }}>
-                          {filteredProducts.length === 0 ? 0 : (productPage - 1) * (productLimit === -1 ? filteredProducts.length : productLimit) + 1}
-                        </strong>{' '}
-                        to{' '}
-                        <strong style={{ color: '#111827' }}>
-                          {productLimit === -1 ? filteredProducts.length : Math.min(productPage * productLimit, filteredProducts.length)}
-                        </strong>{' '}
-                        of <strong style={{ color: '#C49A57' }}>{filteredProducts.length}</strong> items
-                      </span>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>Per page:</span>
-                        <select
-                          value={productLimit}
-                          onChange={(e) => {
-                            setProductLimit(parseInt(e.target.value, 10));
-                            setProductPage(1);
-                          }}
-                          style={{
-                            backgroundColor: '#F1F5F3',
-                            border: '1px solid #374151',
-                            color: '#111827',
-                            borderRadius: '6px',
-                            padding: '4px 8px',
-                            fontSize: '12px',
-                          }}
-                        >
-                          <option value={10}>10</option>
-                          <option value={15}>15</option>
-                          <option value={25}>25</option>
-                          <option value={50}>50</option>
-                          <option value={-1}>All ({filteredProducts.length})</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {productTotalPages > 1 && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <button
-                          onClick={() => setProductPage((p) => Math.max(1, p - 1))}
-                          disabled={productPage <= 1}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '6px',
-                            backgroundColor: productPage <= 1 ? '#1F242F' : '#2D3342',
-                            color: productPage <= 1 ? '#6B7280' : '#FAF8F5',
-                            border: '1px solid #374151',
-                            cursor: productPage <= 1 ? 'not-allowed' : 'pointer',
-                            fontSize: '12px',
-                            fontWeight: 600,
-                          }}
-                        >
-                          <i className="fa-solid fa-chevron-left" style={{ marginRight: '4px' }}></i> Prev
-                        </button>
-
-                        {Array.from({ length: productTotalPages }, (_, i) => i + 1)
-                          .filter((p) => p === 1 || p === productTotalPages || (p >= productPage - 2 && p <= productPage + 2))
-                          .map((p, idx, arr) => {
-                            const prev = arr[idx - 1];
-                            const hasGap = prev && p - prev > 1;
-                            return (
-                              <React.Fragment key={p}>
-                                {hasGap && <span style={{ color: '#64748B', padding: '0 4px' }}>...</span>}
-                                <button
-                                  onClick={() => setProductPage(p)}
+                      {paginatedProducts.map((p) => {
+                        const hasSale = p.salePrice && p.salePrice < p.basePrice;
+                        return (
+                          <tr
+                            key={p.id}
+                            className="table-row"
+                            style={{ borderBottom: '1px solid #F1F5F9', transition: 'background-color 0.15s ease' }}
+                          >
+                            {/* Product Info with large thumbnail */}
+                            <td style={{ padding: '14px 20px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                                <div
                                   style={{
-                                    padding: '6px 11px',
-                                    borderRadius: '6px',
-                                    backgroundColor: productPage === p ? '#C49A57' : '#1F242F',
-                                    color: productPage === p ? '#0F1115' : '#FAF8F5',
-                                    border: `1px solid ${productPage === p ? '#C49A57' : '#374151'}`,
-                                    cursor: 'pointer',
-                                    fontSize: '12px',
-                                    fontWeight: productPage === p ? 700 : 500,
+                                    width: '56px',
+                                    height: '56px',
+                                    borderRadius: '10px',
+                                    backgroundColor: '#F8FAFC',
+                                    border: '1px solid #E2E8F0',
+                                    overflow: 'hidden',
+                                    flexShrink: 0,
+                                    boxShadow: '0 2px 5px rgba(0,0,0,0.04)',
                                   }}
                                 >
-                                  {p}
-                                </button>
-                              </React.Fragment>
-                            );
-                          })}
+                                  <img
+                                    src={
+                                      p.image ||
+                                      p.images?.[0] ||
+                                      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=150&q=80'
+                                    }
+                                    alt={p.title}
+                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                  />
+                                </div>
+                                <div style={{ minWidth: 0 }}>
+                                  <div
+                                    style={{
+                                      fontSize: '13.5px',
+                                      fontWeight: 700,
+                                      color: '#0F172A',
+                                      lineHeight: 1.35,
+                                      marginBottom: '4px',
+                                    }}
+                                  >
+                                    {p.title}
+                                  </div>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                    <code
+                                      style={{
+                                        fontFamily: 'monospace',
+                                        fontSize: '11px',
+                                        color: '#334155',
+                                        backgroundColor: '#F1F5F9',
+                                        padding: '2px 6px',
+                                        borderRadius: '4px',
+                                        border: '1px solid #E2E8F0',
+                                      }}
+                                    >
+                                      {p.sku}
+                                    </code>
+                                    {p.dimensions && (
+                                      <span style={{ fontSize: '11px', color: '#64748B' }}>
+                                        • {p.dimensions}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
 
-                        <button
-                          onClick={() => setProductPage((p) => Math.min(productTotalPages, p + 1))}
-                          disabled={productPage >= productTotalPages}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '6px',
-                            backgroundColor: productPage >= productTotalPages ? '#1F242F' : '#2D3342',
-                            color: productPage >= productTotalPages ? '#6B7280' : '#FAF8F5',
-                            border: '1px solid #374151',
-                            cursor: productPage >= productTotalPages ? 'not-allowed' : 'pointer',
-                            fontSize: '12px',
-                            fontWeight: 600,
-                          }}
-                        >
-                          Next <i className="fa-solid fa-chevron-right" style={{ marginLeft: '4px' }}></i>
-                        </button>
-                      </div>
-                    )}
+                            {/* Category */}
+                            <td style={{ padding: '14px 16px' }}>
+                              <span
+                                style={{
+                                  fontSize: '11.5px',
+                                  fontWeight: 600,
+                                  color: '#1E293B',
+                                  backgroundColor: '#F1F5F9',
+                                  padding: '3px 9px',
+                                  borderRadius: '6px',
+                                  border: '1px solid #E2E8F0',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {p.category?.name || 'Living Room'}
+                              </span>
+                            </td>
+
+                            {/* Material & Polish */}
+                            <td style={{ padding: '14px 16px' }}>
+                              <div
+                                style={{
+                                  fontSize: '12.5px',
+                                  fontWeight: 600,
+                                  color: '#1E293B',
+                                  maxWidth: '220px',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                }}
+                                title={p.woodType || p.material}
+                              >
+                                {p.woodType || p.material || 'Solid Saagwood'}
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: '11px',
+                                  color: '#64748B',
+                                  marginTop: '2px',
+                                  maxWidth: '220px',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                }}
+                                title={p.finish || 'Matte Satin'}
+                              >
+                                {p.finish || 'Matte Satin Polish'}
+                              </div>
+                            </td>
+
+                            {/* Price */}
+                            <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>
+                              <div style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A' }}>
+                                ₹{(hasSale ? p.salePrice : p.basePrice)?.toLocaleString('en-IN')}
+                              </div>
+                              {hasSale && (
+                                <div style={{ fontSize: '11px', color: '#94A3B8', textDecoration: 'line-through' }}>
+                                  ₹{p.basePrice?.toLocaleString('en-IN')}
+                                </div>
+                              )}
+                            </td>
+
+                            {/* Stock */}
+                            <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>
+                              <span
+                                style={{
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  padding: '4px 10px',
+                                  borderRadius: '9999px',
+                                  backgroundColor: '#DCFCE7',
+                                  color: '#15803D',
+                                  border: '1px solid #86EFAC',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#16A34A' }}></span>
+                                <span>In Stock ({p.stockQuantity || 10})</span>
+                              </span>
+                            </td>
+
+                            {/* Actions */}
+                            <td style={{ padding: '14px 20px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                              <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center' }}>
+                                <button
+                                  onClick={() => handleEditProductClick(p)}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '5px',
+                                    padding: '6px 12px',
+                                    borderRadius: '6px',
+                                    backgroundColor: '#F8FAFC',
+                                    border: '1px solid #CBD5E1',
+                                    color: '#1E293B',
+                                    fontSize: '12px',
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                    transition: 'all 0.15s ease',
+                                  }}
+                                  title="Edit Product Details"
+                                >
+                                  <i className="fa-solid fa-pen" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                                  <span>Edit</span>
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteProduct(p.id, p.title)}
+                                  style={{
+                                    width: '32px',
+                                    height: '32px',
+                                    borderRadius: '6px',
+                                    backgroundColor: '#FEF2F2',
+                                    border: '1px solid #FECACA',
+                                    color: '#DC2626',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.15s ease',
+                                  }}
+                                  title="Archive / Delete"
+                                >
+                                  <i className="fa-solid fa-trash-can" style={{ fontSize: '12px' }}></i>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Light Canvas Executive Pagination Controls Bar */}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '14px 20px',
+                    backgroundColor: '#FAFAF9',
+                    borderTop: '1px solid #E5E9E7',
+                    flexWrap: 'wrap',
+                    gap: '12px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '12.5px', color: '#64748B' }}>
+                    <span>
+                      Showing{' '}
+                      <strong style={{ color: '#0F172A' }}>
+                        {filteredProducts.length === 0
+                          ? 0
+                          : (productPage - 1) * (productLimit === -1 ? filteredProducts.length : productLimit) + 1}
+                      </strong>{' '}
+                      to{' '}
+                      <strong style={{ color: '#0F172A' }}>
+                        {productLimit === -1
+                          ? filteredProducts.length
+                          : Math.min(productPage * productLimit, filteredProducts.length)}
+                      </strong>{' '}
+                      of <strong style={{ color: '#173F35' }}>{filteredProducts.length}</strong> items
+                    </span>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span>Per page:</span>
+                      <select
+                        value={productLimit}
+                        onChange={(e) => {
+                          setProductLimit(parseInt(e.target.value, 10));
+                          setProductPage(1);
+                        }}
+                        style={{
+                          backgroundColor: '#FFFFFF',
+                          border: '1px solid #CBD5E1',
+                          color: '#0F172A',
+                          borderRadius: '6px',
+                          padding: '4px 8px',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          outline: 'none',
+                        }}
+                      >
+                        <option value={10}>10</option>
+                        <option value={15}>15</option>
+                        <option value={25}>25</option>
+                        <option value={50}>50</option>
+                        <option value={-1}>All ({filteredProducts.length})</option>
+                      </select>
+                    </div>
                   </div>
+
+                  {productTotalPages > 1 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <button
+                        onClick={() => setProductPage((p) => Math.max(1, p - 1))}
+                        disabled={productPage <= 1}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '6px',
+                          backgroundColor: productPage <= 1 ? '#F1F5F9' : '#FFFFFF',
+                          color: productPage <= 1 ? '#94A3B8' : '#1E293B',
+                          border: '1px solid #E2E8F0',
+                          cursor: productPage <= 1 ? 'not-allowed' : 'pointer',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                        }}
+                      >
+                        <i className="fa-solid fa-chevron-left" style={{ marginRight: '4px' }}></i> Prev
+                      </button>
+
+                      {Array.from({ length: productTotalPages }, (_, i) => i + 1)
+                        .filter(
+                          (p) =>
+                            p === 1 ||
+                            p === productTotalPages ||
+                            (p >= productPage - 2 && p <= productPage + 2)
+                        )
+                        .map((p, idx, arr) => {
+                          const prev = arr[idx - 1];
+                          const hasGap = prev && p - prev > 1;
+                          return (
+                            <React.Fragment key={p}>
+                              {hasGap && <span style={{ color: '#94A3B8', padding: '0 4px' }}>...</span>}
+                              <button
+                                onClick={() => setProductPage(p)}
+                                style={{
+                                  padding: '6px 12px',
+                                  borderRadius: '6px',
+                                  backgroundColor: productPage === p ? '#173F35' : '#FFFFFF',
+                                  color: productPage === p ? '#FFFFFF' : '#475569',
+                                  border: `1px solid ${productPage === p ? '#173F35' : '#E2E8F0'}`,
+                                  cursor: 'pointer',
+                                  fontSize: '12px',
+                                  fontWeight: productPage === p ? 700 : 500,
+                                  boxShadow: productPage === p ? '0 2px 4px rgba(23, 63, 53, 0.2)' : 'none',
+                                }}
+                              >
+                                {p}
+                              </button>
+                            </React.Fragment>
+                          );
+                        })}
+
+                      <button
+                        onClick={() => setProductPage((p) => Math.min(productTotalPages, p + 1))}
+                        disabled={productPage >= productTotalPages}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '6px',
+                          backgroundColor: productPage >= productTotalPages ? '#F1F5F9' : '#FFFFFF',
+                          color: productPage >= productTotalPages ? '#94A3B8' : '#1E293B',
+                          border: '1px solid #E2E8F0',
+                          cursor: productPage >= productTotalPages ? 'not-allowed' : 'pointer',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                        }}
+                      >
+                        Next <i className="fa-solid fa-chevron-right" style={{ marginLeft: '4px' }}></i>
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
