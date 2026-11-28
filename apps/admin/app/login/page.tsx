@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { API_BASE } from '../config';
+import { API_BASE, LIVE_STORE_URL } from '../config';
 import logoLight from '../../public/images/home-decor-logo.png';
 import heroBanner from '../../public/images/hero-banner.jpg';
 
@@ -466,7 +466,7 @@ export default function AdminLoginPage() {
           {/* Navigation link back to Storefront */}
           <div style={{ marginTop: '28px', paddingTop: '22px', borderTop: '1px solid #E5E9E7', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
             <a
-              href="http://localhost:3000"
+              href={LIVE_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
               style={{

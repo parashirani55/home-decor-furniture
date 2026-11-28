@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
-import { API_BASE } from './config';
+import { API_BASE, LIVE_STORE_URL } from './config';
 import logoLight from '../public/images/home-decor-logo.png';
 import logoDark from '../public/images/home-decor-logo.png';
 import iconLight from '../public/images/home-decor-logo.png';
@@ -1632,7 +1632,7 @@ export default function AdminDashboardPage() {
 
             {/* View Live Storefront */}
             <a
-              href="http://localhost:3000"
+              href={LIVE_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -1994,36 +1994,41 @@ export default function AdminDashboardPage() {
                   >
                     All Products ({products.length})
                   </button>
-                  {categories.map((cat) => {
-                    const count = products.filter(
-                      (p) => p.categoryId === cat.id || p.category?.name === cat.name
-                    ).length;
-                    const isSelected =
-                      selectedProductCategory === cat.id || selectedProductCategory === cat.name;
-                    return (
-                      <button
-                        key={cat.id}
-                        onClick={() => {
-                          setSelectedProductCategory(cat.id);
-                          setProductPage(1);
-                        }}
-                        style={{
-                          padding: '6px 14px',
-                          borderRadius: '20px',
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          border: isSelected ? '1px solid #173F35' : '1px solid #E2E8F0',
-                          backgroundColor: isSelected ? '#173F35' : '#F8FAFC',
-                          color: isSelected ? '#FFFFFF' : '#475569',
-                          cursor: 'pointer',
-                          whiteSpace: 'nowrap',
-                          transition: 'all 0.18s ease',
-                        }}
-                      >
-                        {cat.name} ({count})
-                      </button>
-                    );
-                  })}
+                  {categories
+                    .map((cat) => {
+                      const count = products.filter(
+                        (p) => p.categoryId === cat.id || p.category?.name === cat.name
+                      ).length;
+                      return { ...cat, count };
+                    })
+                    .filter((cat) => cat.count > 0)
+                    .map((cat) => {
+                      const isSelected =
+                        selectedProductCategory === cat.id || selectedProductCategory === cat.name;
+                      return (
+                        <button
+                          key={cat.id}
+                          onClick={() => {
+                            setSelectedProductCategory(cat.id);
+                            setProductPage(1);
+                          }}
+                          style={{
+                            padding: '6px 14px',
+                            borderRadius: '20px',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            border: isSelected ? '1px solid #173F35' : '1px solid #E2E8F0',
+                            backgroundColor: isSelected ? '#173F35' : '#F8FAFC',
+                            color: isSelected ? '#FFFFFF' : '#475569',
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap',
+                            transition: 'all 0.18s ease',
+                          }}
+                        >
+                          {cat.name} ({cat.count})
+                        </button>
+                      );
+                    })}
                 </div>
 
                 {/* Search Bar Row */}
@@ -2290,6 +2295,30 @@ export default function AdminDashboardPage() {
                             {/* Actions */}
                             <td style={{ padding: '14px 20px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                               <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center' }}>
+                                <a
+                                  href={`${LIVE_STORE_URL}/products/${encodeURIComponent(p.slug || p.sku || p.id)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '5px',
+                                    padding: '6px 12px',
+                                    borderRadius: '6px',
+                                    backgroundColor: '#F0FDF4',
+                                    border: '1px solid #BBF7D0',
+                                    color: '#15803D',
+                                    fontSize: '12px',
+                                    fontWeight: 600,
+                                    textDecoration: 'none',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.15s ease',
+                                  }}
+                                  title="View Details on Live Storefront"
+                                >
+                                  <i className="fa-solid fa-eye" style={{ color: '#16A34A', fontSize: '11px' }}></i>
+                                  <span>View</span>
+                                </a>
                                 <button
                                   onClick={() => handleEditProductClick(p)}
                                   style={{
@@ -2477,58 +2506,93 @@ export default function AdminDashboardPage() {
               TAB: PRODUCT EDITOR (Dedicated Full-Screen Edit Page)
               ========================================================= */}
           {activeTab === 'product-editor' && (
-            <div>
-              {/* Top Action Header Bar */}
+            <div style={{ maxWidth: '1440px', margin: '0 auto', paddingBottom: '40px' }}>
+
+              {/* Breadcrumb Navigation Row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: '#64748B', marginBottom: '14px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('overview');
+                    if (typeof window !== 'undefined') window.history.replaceState(null, '', '/?tab=overview');
+                  }}
+                  style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12.5px' }}
+                >
+                  <i className="fa-solid fa-house" style={{ color: '#C49A57', fontSize: '11px' }}></i> Dashboard
+                </button>
+                <span>/</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('products');
+                    if (typeof window !== 'undefined') window.history.replaceState(null, '', '/?tab=products');
+                  }}
+                  style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12.5px' }}
+                >
+                  <i className="fa-solid fa-boxes-stacked" style={{ color: '#173F35', fontSize: '11px' }}></i> Product Catalog
+                </button>
+                <span>/</span>
+                <span style={{ color: '#0F172A', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <i className="fa-solid fa-pen-to-square" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                  {editingProduct ? `Edit: ${productForm.title || editingProduct.title}` : 'New Luxury Creation'}
+                </span>
+              </div>
+
+              {/* Top Sticky Action Header Bar */}
               <div
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  marginBottom: '22px',
+                  marginBottom: '24px',
                   flexWrap: 'wrap',
-                  gap: '14px',
+                  gap: '16px',
                   backgroundColor: '#FFFFFF',
-                  padding: '16px 22px',
+                  padding: '18px 24px',
                   borderRadius: '14px',
                   border: '1px solid #E5E9E7',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                  boxShadow: '0 4px 18px rgba(0,0,0,0.03)',
+                  position: 'sticky',
+                  top: '74px',
+                  zIndex: 8,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: 0 }}>
                   <button
                     type="button"
                     onClick={() => {
                       setActiveTab('products');
-                      if (typeof window !== 'undefined') {
-                        window.history.replaceState(null, '', '/?tab=products');
-                      }
+                      if (typeof window !== 'undefined') window.history.replaceState(null, '', '/?tab=products');
                     }}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '8px',
-                      padding: '9px 15px',
+                      padding: '10px 16px',
                       borderRadius: '8px',
-                      backgroundColor: '#F1F5F9',
+                      backgroundColor: '#F8FAFC',
                       border: '1px solid #CBD5E1',
                       color: '#1E293B',
                       fontSize: '13px',
                       fontWeight: 700,
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
+                      flexShrink: 0,
                     }}
+                    title="Return to Product Catalog"
                   >
                     <i className="fa-solid fa-arrow-left"></i>
                     <span>Back to Products</span>
                   </button>
 
-                  <div>
+                  <div style={{ minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                        {editingProduct ? `Edit: ${productForm.title || editingProduct.title}` : 'Add New Luxury Product'}
+                      <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '520px' }}>
+                        {editingProduct ? (productForm.title || editingProduct.title) : 'Add New Luxury Furniture'}
                       </h2>
                       {productForm.sku && (
-                        <code style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '4px', backgroundColor: '#F1F5F9', border: '1px solid #CBD5E1', color: '#334155', fontWeight: 700, fontFamily: 'monospace' }}>
+                        <code style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '5px', backgroundColor: '#F1F5F9', border: '1px solid #CBD5E1', color: '#334155', fontWeight: 700, fontFamily: 'monospace' }}>
+                          <i className="fa-solid fa-barcode" style={{ color: '#64748B', marginRight: '4px' }}></i>
                           {productForm.sku}
                         </code>
                       )}
@@ -2536,47 +2600,51 @@ export default function AdminDashboardPage() {
                         style={{
                           fontSize: '11px',
                           fontWeight: 700,
-                          padding: '3px 9px',
+                          padding: '3px 10px',
                           borderRadius: '9999px',
                           backgroundColor: productForm.isActive ? '#DCFCE7' : '#F1F5F9',
                           color: productForm.isActive ? '#15803D' : '#64748B',
                           border: productForm.isActive ? '1px solid #86EFAC' : '1px solid #CBD5E1',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
                         }}
                       >
-                        {productForm.isActive ? '● Live on Storefront' : '○ Draft (Hidden)'}
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: productForm.isActive ? '#16A34A' : '#94A3B8' }}></span>
+                        {productForm.isActive ? 'Live on Storefront' : 'Draft / Hidden'}
                       </span>
                     </div>
                     <p style={{ fontSize: '12px', color: '#64748B', margin: '3px 0 0 0' }}>
-                      Dedicated product editor. Every specification edited here prints directly on customer product detail pages.
+                      Handcrafted Masterpiece Editor • Every modification synchronizes directly with the live storefront at <a href={LIVE_STORE_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#173F35', fontWeight: 600, textDecoration: 'underline' }}>{LIVE_STORE_URL}</a>.
                     </p>
                   </div>
                 </div>
 
                 {/* Right Action Buttons */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
                   {editingProduct && (
                     <a
-                      href={`http://localhost:3000/products/${encodeURIComponent(productForm.slug || productForm.sku || editingProduct.id)}`}
+                      href={`${LIVE_STORE_URL}/products/${encodeURIComponent(productForm.slug || productForm.sku || editingProduct.id)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '7px',
-                        padding: '9px 15px',
+                        padding: '10px 16px',
                         borderRadius: '8px',
                         backgroundColor: '#F0F6F3',
                         color: '#173F35',
                         border: '1px solid #D1E2D9',
-                        fontSize: '12.5px',
+                        fontSize: '13px',
                         fontWeight: 700,
                         textDecoration: 'none',
                         transition: 'all 0.15s ease',
                       }}
-                      title="Open storefront product page in new tab"
+                      title="Open live customer view in new tab"
                     >
-                      <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '11px' }}></i>
-                      <span>View on Storefront</span>
+                      <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '12px' }}></i>
+                      <span>View on Live Store</span>
                     </a>
                   )}
 
@@ -2584,17 +2652,15 @@ export default function AdminDashboardPage() {
                     type="button"
                     onClick={() => {
                       setActiveTab('products');
-                      if (typeof window !== 'undefined') {
-                        window.history.replaceState(null, '', '/?tab=products');
-                      }
+                      if (typeof window !== 'undefined') window.history.replaceState(null, '', '/?tab=products');
                     }}
                     style={{
-                      padding: '9px 15px',
+                      padding: '10px 16px',
                       borderRadius: '8px',
                       backgroundColor: '#FFFFFF',
                       border: '1px solid #CBD5E1',
                       color: '#475569',
-                      fontSize: '12.5px',
+                      fontSize: '13px',
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
@@ -2610,9 +2676,9 @@ export default function AdminDashboardPage() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '8px',
-                      padding: '9px 20px',
+                      padding: '10px 22px',
                       borderRadius: '8px',
-                      fontSize: '13px',
+                      fontSize: '13.5px',
                       fontWeight: 700,
                       cursor: 'pointer',
                       boxShadow: '0 4px 14px rgba(23, 63, 53, 0.25)',
@@ -2629,26 +2695,27 @@ export default function AdminDashboardPage() {
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'minmax(0, 1.85fr) minmax(320px, 1.15fr)',
-                    gap: '22px',
+                    gridTemplateColumns: 'minmax(0, 1.88fr) minmax(320px, 1.12fr)',
+                    gap: '24px',
                     alignItems: 'start',
                   }}
                   className="product-editor-grid"
                 >
-                  {/* LEFT COLUMN: Main Specifications & Content */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  {/* LEFT COLUMN: Main Specifications & Descriptions */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
 
-                    {/* CARD 1: Core Information & SEO */}
-                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <i className="fa-solid fa-heading" style={{ color: '#173F35' }}></i>
-                        <span>Core Identification & SEO</span>
+                    {/* CARD 1: Core Identification & SEO */}
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15.5px', fontWeight: 700, color: '#0F172A', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <i className="fa-solid fa-cube" style={{ color: '#173F35', fontSize: '16px' }}></i>
+                        <span>Core Identification & SEO Routing</span>
                       </h3>
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Product Title * (Printed prominently at top of product detail page)
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-heading" style={{ color: '#C49A57', fontSize: '12px' }}></i>
+                            <span>Product Title * (Printed prominently on Storefront)</span>
                           </label>
                           <input
                             type="text"
@@ -2663,15 +2730,16 @@ export default function AdminDashboardPage() {
                                 slug: prev.slug ? prev.slug : newTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
                               }));
                             }}
-                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px', fontWeight: 600, color: '#0F172A', outline: 'none' }}
+                            style={{ width: '100%', padding: '11px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px', fontWeight: 600, color: '#0F172A', outline: 'none' }}
                           />
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '14px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr', gap: '14px' }}>
                           <div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                              <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155' }}>
-                                SEO URL Slug (/products/[slug])
+                              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155' }}>
+                                <i className="fa-solid fa-link" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                                <span>SEO URL Slug</span>
                               </label>
                               <button
                                 type="button"
@@ -2681,7 +2749,7 @@ export default function AdminDashboardPage() {
                                 }}
                                 style={{ fontSize: '11px', color: '#173F35', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
                               >
-                                ↺ Auto-generate
+                                <i className="fa-solid fa-rotate" style={{ marginRight: '3px' }}></i> Auto-generate
                               </button>
                             </div>
                             <input
@@ -2691,11 +2759,16 @@ export default function AdminDashboardPage() {
                               onChange={(e) => setProductForm((prev) => ({ ...prev, slug: e.target.value }))}
                               style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none' }}
                             />
+                            <div style={{ fontSize: '11px', color: '#15803D', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <i className="fa-solid fa-globe"></i>
+                              <span>Live URL: {LIVE_STORE_URL}/products/{productForm.slug || 'slug'}</span>
+                            </div>
                           </div>
 
                           <div>
-                            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                              SKU Code * (Monospace Catalog Code)
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                              <i className="fa-solid fa-barcode" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                              <span>SKU Code *</span>
                             </label>
                             <input
                               type="text"
@@ -2705,42 +2778,52 @@ export default function AdminDashboardPage() {
                               onChange={(e) => setProductForm((prev) => ({ ...prev, sku: e.target.value }))}
                               style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', fontFamily: 'monospace', fontWeight: 700, color: '#0F172A', outline: 'none' }}
                             />
+                            <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px' }}>
+                              Monospace identifier used on invoices & tracking
+                            </div>
                           </div>
                         </div>
 
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Category / Collection Classification *
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-layer-group" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                            <span>Category Collection * (Zero-product categories hidden)</span>
                           </label>
                           <select
                             value={productForm.categoryId}
                             onChange={(e) => setProductForm((prev) => ({ ...prev, categoryId: e.target.value }))}
-                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none', backgroundColor: '#FFFFFF' }}
+                            style={{ width: '100%', padding: '11px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none', backgroundColor: '#FFFFFF' }}
                           >
-                            {categories.map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.name}
-                              </option>
-                            ))}
+                            {categories
+                              .filter((c) => {
+                                const count = products.filter((p) => p.categoryId === c.id || p.category?.name === c.name).length;
+                                return count > 0 || c.id === productForm.categoryId;
+                              })
+                              .map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.name}
+                                </option>
+                              ))}
                           </select>
                         </div>
                       </div>
                     </div>
 
                     {/* CARD 2: Pricing, Workshop Rates & Live Discount Calculator */}
-                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <i className="fa-solid fa-indian-rupee-sign" style={{ color: '#173F35' }}></i>
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15.5px', fontWeight: 700, color: '#0F172A', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <i className="fa-solid fa-indian-rupee-sign" style={{ color: '#173F35', fontSize: '16px' }}></i>
                         <span>Pricing & Workshop Discount Rates</span>
                       </h3>
 
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Regular Base Price (MRP ₹) *
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-tag" style={{ color: '#64748B', fontSize: '11px' }}></i>
+                            <span>Regular MRP Base Price (₹) *</span>
                           </label>
                           <div style={{ position: 'relative' }}>
-                            <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#64748B' }}>₹</span>
+                            <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#64748B', fontSize: '14px' }}>₹</span>
                             <input
                               type="number"
                               required
@@ -2755,16 +2838,17 @@ export default function AdminDashboardPage() {
                         </div>
 
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Workshop Offer / Sale Price (₹) (Optional)
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-percent" style={{ color: '#15803D', fontSize: '11px' }}></i>
+                            <span>Workshop Offer / Sale Price (₹)</span>
                           </label>
                           <div style={{ position: 'relative' }}>
-                            <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#64748B' }}>₹</span>
+                            <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#64748B', fontSize: '14px' }}>₹</span>
                             <input
                               type="number"
                               min="0"
                               step="1"
-                              placeholder="e.g. 25000 (triggers discount banner)"
+                              placeholder="e.g. 23000 (triggers discount banner)"
                               value={productForm.salePrice}
                               onChange={(e) => setProductForm((prev) => ({ ...prev, salePrice: e.target.value }))}
                               style={{ width: '100%', padding: '10px 14px 10px 28px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '15px', fontWeight: 700, color: '#0F172A', outline: 'none' }}
@@ -2796,23 +2880,23 @@ export default function AdminDashboardPage() {
                             }}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                              <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: hasSale ? '#DCFCE7' : '#E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <div style={{ width: '34px', height: '34px', borderRadius: '8px', backgroundColor: hasSale ? '#DCFCE7' : '#E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                 <i className={`fa-solid ${hasSale ? 'fa-tag' : 'fa-calculator'}`} style={{ color: hasSale ? '#15803D' : '#64748B', fontSize: '14px' }}></i>
                               </div>
                               <div>
-                                <div style={{ fontSize: '12.5px', fontWeight: 700, color: hasSale ? '#15803D' : '#475569' }}>
-                                  {hasSale ? `Special Offer Active: Save ₹${diff.toLocaleString('en-IN')} (${pct}% OFF)` : 'Standard Pricing Active (No Discount Banner)'}
+                                <div style={{ fontSize: '13px', fontWeight: 700, color: hasSale ? '#15803D' : '#475569' }}>
+                                  {hasSale ? `Special Offer Active: Save ₹${diff.toLocaleString('en-IN')} (${pct}% OFF)` : 'Standard Pricing Active (Zero Discount Banner)'}
                                 </div>
                                 <div style={{ fontSize: '11px', color: '#64748B' }}>
                                   {hasSale
-                                    ? 'Storefront will display the green savings tag and crossed-out regular MRP.'
+                                    ? 'Storefront displays the green savings tag and crossed-out regular MRP.'
                                     : 'Enter an Offer Price lower than MRP to trigger the customer discount banner.'}
                                 </div>
                               </div>
                             </div>
 
                             {hasSale && (
-                              <span style={{ fontSize: '12px', fontWeight: 800, color: '#173F35', backgroundColor: '#DCFCE7', padding: '4px 10px', borderRadius: '6px', border: '1px solid #86EFAC' }}>
+                              <span style={{ fontSize: '12.5px', fontWeight: 800, color: '#173F35', backgroundColor: '#DCFCE7', padding: '5px 12px', borderRadius: '6px', border: '1px solid #86EFAC' }}>
                                 Client Price: ₹{sale.toLocaleString('en-IN')}
                               </span>
                             )}
@@ -2822,16 +2906,17 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {/* CARD 3: Architectural Specs & Materials (Printed in Specs Table) */}
-                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <i className="fa-solid fa-ruler-combined" style={{ color: '#173F35' }}></i>
-                        <span>Architectural Specs & Materials (Printed in Specifications Table)</span>
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15.5px', fontWeight: 700, color: '#0F172A', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <i className="fa-solid fa-ruler-combined" style={{ color: '#173F35', fontSize: '16px' }}></i>
+                        <span>Architectural Specs & Materials (Storefront Specs Table)</span>
                       </h3>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr', gap: '16px', marginBottom: '16px' }}>
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Primary Timber / Specie * (Printed under "Primary Timber")
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-tree" style={{ color: '#C49A57', fontSize: '12px' }}></i>
+                            <span>Primary Timber / Specie * (Printed under "Primary Timber")</span>
                           </label>
                           <input
                             type="text"
@@ -2844,8 +2929,9 @@ export default function AdminDashboardPage() {
                         </div>
 
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Material Family *
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-shapes" style={{ color: '#C49A57', fontSize: '12px' }}></i>
+                            <span>Material Family *</span>
                           </label>
                           <select
                             value={productForm.material}
@@ -2862,10 +2948,11 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 0.8fr', gap: '14px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr 0.8fr', gap: '14px' }}>
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Finish & Polish * (Printed under "Finish & Polish")
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-paintbrush" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                            <span>Finish & Polish *</span>
                           </label>
                           <input
                             type="text"
@@ -2878,8 +2965,9 @@ export default function AdminDashboardPage() {
                         </div>
 
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Dimensions * (Printed under "Dimensions")
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-arrows-up-down-left-right" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                            <span>Dimensions *</span>
                           </label>
                           <input
                             type="text"
@@ -2892,8 +2980,9 @@ export default function AdminDashboardPage() {
                         </div>
 
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Estimated Weight (kg)
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-weight-hanging" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                            <span>Weight (kg)</span>
                           </label>
                           <input
                             type="number"
@@ -2909,16 +2998,17 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {/* CARD 4: Storefront Tabs & Descriptions */}
-                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <i className="fa-solid fa-align-left" style={{ color: '#173F35' }}></i>
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15.5px', fontWeight: 700, color: '#0F172A', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <i className="fa-solid fa-align-left" style={{ color: '#173F35', fontSize: '16px' }}></i>
                         <span>Storefront Tabs & Craftsmanship Descriptions</span>
                       </h3>
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Short Overview (Printed right under the price banner on customer page)
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-quote-left" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                            <span>Short Overview (Printed right below price banner on storefront)</span>
                           </label>
                           <input
                             type="text"
@@ -2930,8 +3020,9 @@ export default function AdminDashboardPage() {
                         </div>
 
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Craftsmanship Note & Description (Printed in "Specifications & Dimensions" tab)
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-file-lines" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                            <span>Craftsmanship Note & Description (Printed in "Specifications & Dimensions" tab)</span>
                           </label>
                           <textarea
                             rows={4}
@@ -2943,8 +3034,9 @@ export default function AdminDashboardPage() {
                         </div>
 
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Wood Care & Maintenance Guide (Printed under "Wood Care & Maintenance" tab)
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-hand-holding-heart" style={{ color: '#C49A57', fontSize: '11px' }}></i>
+                            <span>Wood Care & Maintenance Guide (Printed under "Wood Care & Maintenance" tab)</span>
                           </label>
                           <textarea
                             rows={3}
@@ -2958,16 +3050,17 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {/* CARD 5: Workshop Logistics, Warranty & Bespoke Customization */}
-                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <i className="fa-solid fa-handshake" style={{ color: '#173F35' }}></i>
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15.5px', fontWeight: 700, color: '#0F172A', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <i className="fa-solid fa-handshake" style={{ color: '#173F35', fontSize: '16px' }}></i>
                         <span>Logistics, Warranty & Bespoke Customization</span>
                       </h3>
 
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '16px', marginBottom: '16px' }}>
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Framework Warranty (Years)
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-award" style={{ color: '#C49A57', fontSize: '12px' }}></i>
+                            <span>Framework Warranty (Years)</span>
                           </label>
                           <select
                             value={productForm.warrantyYears}
@@ -2983,8 +3076,9 @@ export default function AdminDashboardPage() {
                         </div>
 
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Store Pickup & Loading Note (Printed in Specs Table)
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-truck-ramp-box" style={{ color: '#C49A57', fontSize: '12px' }}></i>
+                            <span>Store Pickup & Loading Note (Printed in Specs Table)</span>
                           </label>
                           <input
                             type="text"
@@ -2997,7 +3091,7 @@ export default function AdminDashboardPage() {
                       </div>
 
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '8px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', cursor: 'pointer' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', cursor: 'pointer' }}>
                           <input
                             type="checkbox"
                             checked={productForm.isCustomizable}
@@ -3005,12 +3099,15 @@ export default function AdminDashboardPage() {
                             style={{ width: '18px', height: '18px', accentColor: '#173F35' }}
                           />
                           <div>
-                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A' }}>Allow Custom Size & Polish Quotes</div>
-                            <div style={{ fontSize: '11px', color: '#64748B' }}>Displays "Need Custom Size or Polish? Request Quote" banner</div>
+                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <i className="fa-solid fa-wand-magic-sparkles" style={{ color: '#C49A57', fontSize: '12px' }}></i>
+                              <span>Allow Custom Size & Polish Quotes</span>
+                            </div>
+                            <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>Displays "Need Custom Size or Polish? Request Quote" on frontend</div>
                           </div>
                         </label>
 
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '8px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', cursor: 'pointer' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', cursor: 'pointer' }}>
                           <input
                             type="checkbox"
                             checked={productForm.assemblyRequired}
@@ -3018,8 +3115,11 @@ export default function AdminDashboardPage() {
                             style={{ width: '18px', height: '18px', accentColor: '#173F35' }}
                           />
                           <div>
-                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A' }}>Workshop Assisted Assembly</div>
-                            <div style={{ fontSize: '11px', color: '#64748B' }}>Vehicle loading assistance at Rajkot workshop</div>
+                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <i className="fa-solid fa-screwdriver-wrench" style={{ color: '#173F35', fontSize: '12px' }}></i>
+                              <span>Workshop Assisted Assembly</span>
+                            </div>
+                            <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>Assistance provided during workshop vehicle handover</div>
                           </div>
                         </label>
                       </div>
@@ -3027,12 +3127,12 @@ export default function AdminDashboardPage() {
                   </div>
 
                   {/* RIGHT COLUMN: Media Gallery, Stock, Publishing Status & Quick Actions */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
 
                     {/* CARD 6: Catalog Status & Promotional Badges */}
-                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <i className="fa-solid fa-eye" style={{ color: '#173F35' }}></i>
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15.5px', fontWeight: 700, color: '#0F172A', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <i className="fa-solid fa-eye" style={{ color: '#173F35', fontSize: '16px' }}></i>
                         <span>Catalog Visibility & Badges</span>
                       </h3>
 
@@ -3042,19 +3142,22 @@ export default function AdminDashboardPage() {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          padding: '12px 14px',
-                          borderRadius: '8px',
+                          padding: '14px 16px',
+                          borderRadius: '10px',
                           backgroundColor: productForm.isActive ? '#F0FDF4' : '#F8FAFC',
-                          border: productForm.isActive ? '1px solid #86EFAC' : '1px solid #CBD5E1',
+                          border: productForm.isActive ? '1.5px solid #86EFAC' : '1px solid #CBD5E1',
                           marginBottom: '16px',
                         }}
                       >
-                        <div>
-                          <div style={{ fontSize: '13px', fontWeight: 700, color: productForm.isActive ? '#15803D' : '#475569' }}>
-                            {productForm.isActive ? '● Published to Live Storefront' : '○ Draft Mode (Archived)'}
-                          </div>
-                          <div style={{ fontSize: '11px', color: '#64748B' }}>
-                            {productForm.isActive ? 'Visible to all customers in catalog' : 'Hidden from public searches & catalog'}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <i className="fa-solid fa-globe" style={{ color: productForm.isActive ? '#15803D' : '#94A3B8', fontSize: '18px' }}></i>
+                          <div>
+                            <div style={{ fontSize: '13px', fontWeight: 700, color: productForm.isActive ? '#15803D' : '#475569' }}>
+                              {productForm.isActive ? '● Live on Storefront' : '○ Draft Mode (Archived)'}
+                            </div>
+                            <div style={{ fontSize: '11px', color: '#64748B' }}>
+                              {productForm.isActive ? 'Visible to all customers in catalog' : 'Hidden from public searches & catalog'}
+                            </div>
                           </div>
                         </div>
                         <input
@@ -3066,50 +3169,57 @@ export default function AdminDashboardPage() {
                       </div>
 
                       {/* Badges Checklist */}
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#334155', cursor: 'pointer' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#334155', cursor: 'pointer', padding: '8px 10px', borderRadius: '6px', backgroundColor: '#F8FAFC', border: '1px solid #F1F5F9' }}>
                           <input
                             type="checkbox"
                             checked={productForm.isFeatured}
                             onChange={(e) => setProductForm((prev) => ({ ...prev, isFeatured: e.target.checked }))}
                             style={{ width: '16px', height: '16px', accentColor: '#173F35' }}
                           />
-                          <span style={{ fontWeight: 600 }}>⭐ Featured Product (Homepage Showcase)</span>
+                          <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <i className="fa-solid fa-star" style={{ color: '#EAB308' }}></i> Featured Product (Homepage Showcase)
+                          </span>
                         </label>
 
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#334155', cursor: 'pointer' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#334155', cursor: 'pointer', padding: '8px 10px', borderRadius: '6px', backgroundColor: '#F8FAFC', border: '1px solid #F1F5F9' }}>
                           <input
                             type="checkbox"
                             checked={productForm.isBestseller}
                             onChange={(e) => setProductForm((prev) => ({ ...prev, isBestseller: e.target.checked }))}
                             style={{ width: '16px', height: '16px', accentColor: '#173F35' }}
                           />
-                          <span style={{ fontWeight: 600 }}>🔥 Bestseller Badge</span>
+                          <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <i className="fa-solid fa-fire" style={{ color: '#F97316' }}></i> Bestseller Badge
+                          </span>
                         </label>
 
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#334155', cursor: 'pointer' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#334155', cursor: 'pointer', padding: '8px 10px', borderRadius: '6px', backgroundColor: '#F8FAFC', border: '1px solid #F1F5F9' }}>
                           <input
                             type="checkbox"
                             checked={productForm.isNewArrival}
                             onChange={(e) => setProductForm((prev) => ({ ...prev, isNewArrival: e.target.checked }))}
                             style={{ width: '16px', height: '16px', accentColor: '#173F35' }}
                           />
-                          <span style={{ fontWeight: 600 }}>✨ New Arrival Badge</span>
+                          <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <i className="fa-solid fa-certificate" style={{ color: '#10B981' }}></i> New Collection Arrival
+                          </span>
                         </label>
                       </div>
                     </div>
 
                     {/* CARD 7: Inventory & Stock Units */}
-                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <i className="fa-solid fa-boxes-stacked" style={{ color: '#173F35' }}></i>
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15.5px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <i className="fa-solid fa-boxes-stacked" style={{ color: '#173F35', fontSize: '16px' }}></i>
                         <span>Inventory & Stock Units</span>
                       </h3>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '12px' }}>
                         <div style={{ flex: 1 }}>
-                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                            Available Workshop Units
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            <i className="fa-solid fa-warehouse" style={{ color: '#64748B', fontSize: '11px' }}></i>
+                            <span>Available Workshop Units</span>
                           </label>
                           <input
                             type="number"
@@ -3118,7 +3228,7 @@ export default function AdminDashboardPage() {
                             required
                             value={productForm.stockQuantity}
                             onChange={(e) => setProductForm((prev) => ({ ...prev, stockQuantity: e.target.value }))}
-                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px', fontWeight: 700, color: '#0F172A', outline: 'none' }}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '15px', fontWeight: 700, color: '#0F172A', outline: 'none' }}
                           />
                         </div>
 
@@ -3127,7 +3237,7 @@ export default function AdminDashboardPage() {
                             style={{
                               fontSize: '12px',
                               fontWeight: 700,
-                              padding: '8px 14px',
+                              padding: '9px 14px',
                               borderRadius: '8px',
                               backgroundColor: parseInt(productForm.stockQuantity || '0', 10) > 0 ? '#DCFCE7' : '#FEE2E2',
                               color: parseInt(productForm.stockQuantity || '0', 10) > 0 ? '#15803D' : '#DC2626',
@@ -3138,24 +3248,26 @@ export default function AdminDashboardPage() {
                               whiteSpace: 'nowrap',
                             }}
                           >
-                            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: parseInt(productForm.stockQuantity || '0', 10) > 0 ? '#16A34A' : '#DC2626' }}></span>
+                            <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: parseInt(productForm.stockQuantity || '0', 10) > 0 ? '#16A34A' : '#DC2626' }}></span>
                             {parseInt(productForm.stockQuantity || '0', 10) > 0 ? 'In Stock' : 'Out of Stock'}
                           </span>
                         </div>
                       </div>
                       <p style={{ fontSize: '11px', color: '#64748B', margin: 0 }}>
+                        <i className="fa-solid fa-circle-info" style={{ marginRight: '4px' }}></i>
                         Synchronizes automatically with warehouse inventory levels and variant availability.
                       </p>
                     </div>
 
                     {/* CARD 8: High-Resolution Photo Gallery & Cover Manager */}
-                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                        <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <i className="fa-solid fa-images" style={{ color: '#173F35' }}></i>
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                        <h3 style={{ fontSize: '15.5px', fontWeight: 700, color: '#0F172A', margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <i className="fa-solid fa-images" style={{ color: '#173F35', fontSize: '16px' }}></i>
                           <span>Product Media Gallery</span>
                         </h3>
-                        <span style={{ fontSize: '11.5px', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', backgroundColor: '#F1F5F9', color: '#475569', border: '1px solid #E2E8F0' }}>
+                        <span style={{ fontSize: '11.5px', fontWeight: 700, padding: '3px 10px', borderRadius: '6px', backgroundColor: '#F1F5F9', color: '#475569', border: '1px solid #E2E8F0', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                          <i className="fa-regular fa-image"></i>
                           {productForm.images.length} {productForm.images.length === 1 ? 'Photo' : 'Photos'}
                         </span>
                       </div>
@@ -3164,7 +3276,7 @@ export default function AdminDashboardPage() {
                       <div
                         style={{
                           width: '100%',
-                          height: '210px',
+                          height: '220px',
                           borderRadius: '12px',
                           border: '1.5px solid #E2E8F0',
                           backgroundColor: '#F8FAFC',
@@ -3188,24 +3300,26 @@ export default function AdminDashboardPage() {
                                 position: 'absolute',
                                 top: '10px',
                                 left: '10px',
-                                backgroundColor: '#173F35',
+                                backgroundColor: 'rgba(23, 63, 53, 0.92)',
+                                backdropFilter: 'blur(4px)',
                                 color: '#FFFFFF',
                                 fontSize: '11px',
                                 fontWeight: 700,
-                                padding: '3px 9px',
+                                padding: '4px 10px',
                                 borderRadius: '6px',
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '5px',
+                                gap: '6px',
+                                boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
                               }}
                             >
-                              <i className="fa-solid fa-star" style={{ color: '#C49A57', fontSize: '10px' }}></i> Primary Cover Photo
+                              <i className="fa-solid fa-star" style={{ color: '#C49A57', fontSize: '11px' }}></i> Primary Cover Photo
                             </div>
                           </>
                         ) : (
                           <div style={{ textAlign: 'center', color: '#94A3B8' }}>
-                            <i className="fa-regular fa-image" style={{ fontSize: '32px', marginBottom: '8px' }}></i>
-                            <div style={{ fontSize: '12px' }}>No photos uploaded yet</div>
+                            <i className="fa-regular fa-image" style={{ fontSize: '36px', marginBottom: '8px' }}></i>
+                            <div style={{ fontSize: '12.5px', fontWeight: 600 }}>No photos uploaded yet</div>
                           </div>
                         )}
                       </div>
@@ -3218,31 +3332,39 @@ export default function AdminDashboardPage() {
                             onClick={() => setUploadTab('file')}
                             style={{
                               flex: 1,
-                              padding: '8px',
-                              borderRadius: '6px',
+                              padding: '9px',
+                              borderRadius: '7px',
                               fontSize: '12px',
                               fontWeight: 700,
                               cursor: 'pointer',
                               backgroundColor: uploadTab === 'file' ? '#173F35' : '#F1F5F9',
                               color: uploadTab === 'file' ? '#FFFFFF' : '#475569',
                               border: uploadTab === 'file' ? '1px solid #173F35' : '1px solid #CBD5E1',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '6px',
                             }}
                           >
-                            <i className="fa-solid fa-upload"></i> Upload Files
+                            <i className="fa-solid fa-cloud-arrow-up"></i> Upload from PC
                           </button>
                           <button
                             type="button"
                             onClick={() => setUploadTab('url')}
                             style={{
                               flex: 1,
-                              padding: '8px',
-                              borderRadius: '6px',
+                              padding: '9px',
+                              borderRadius: '7px',
                               fontSize: '12px',
                               fontWeight: 700,
                               cursor: 'pointer',
                               backgroundColor: uploadTab === 'url' ? '#173F35' : '#F1F5F9',
                               color: uploadTab === 'url' ? '#FFFFFF' : '#475569',
                               border: uploadTab === 'url' ? '1px solid #173F35' : '1px solid #CBD5E1',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '6px',
                             }}
                           >
                             <i className="fa-solid fa-link"></i> Add via URL
@@ -3256,7 +3378,7 @@ export default function AdminDashboardPage() {
                               flexDirection: 'column',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              padding: '16px',
+                              padding: '18px',
                               borderRadius: '8px',
                               border: '1.5px dashed #CBD5E1',
                               backgroundColor: '#F8FAFC',
@@ -3264,11 +3386,11 @@ export default function AdminDashboardPage() {
                               transition: 'border-color 0.15s ease',
                             }}
                           >
-                            <i className={`fa-solid ${uploadingFile ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`} style={{ fontSize: '20px', color: '#173F35', marginBottom: '6px' }}></i>
-                            <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#334155' }}>
-                              {uploadingFile ? 'Uploading photo(s)...' : 'Choose File(s) to Upload'}
+                            <i className={`fa-solid ${uploadingFile ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`} style={{ fontSize: '22px', color: '#173F35', marginBottom: '6px' }}></i>
+                            <span style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>
+                              {uploadingFile ? 'Uploading photo(s)...' : 'Choose Local File(s) to Upload'}
                             </span>
-                            <span style={{ fontSize: '11px', color: '#94A3B8', marginTop: '2px' }}>Supports multiple JPG, PNG, WEBP files</span>
+                            <span style={{ fontSize: '11px', color: '#94A3B8', marginTop: '3px' }}>Supports multiple JPG, PNG, WEBP files</span>
                             <input
                               type="file"
                               multiple
@@ -3291,14 +3413,14 @@ export default function AdminDashboardPage() {
                                   handleAddGalleryUrl();
                                 }
                               }}
-                              style={{ flex: 1, padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px', outline: 'none' }}
+                              style={{ flex: 1, padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px', outline: 'none' }}
                             />
                             <button
                               type="button"
                               onClick={handleAddGalleryUrl}
-                              style={{ padding: '9px 14px', borderRadius: '8px', backgroundColor: '#173F35', color: '#FFFFFF', fontSize: '12px', fontWeight: 700, border: 'none', cursor: 'pointer' }}
+                              style={{ padding: '10px 16px', borderRadius: '8px', backgroundColor: '#173F35', color: '#FFFFFF', fontSize: '12.5px', fontWeight: 700, border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                             >
-                              Add
+                              <i className="fa-solid fa-plus"></i> Add
                             </button>
                           </div>
                         )}
@@ -3334,7 +3456,7 @@ export default function AdminDashboardPage() {
                                     width: '20px',
                                     height: '20px',
                                     borderRadius: '4px',
-                                    backgroundColor: 'rgba(23, 63, 53, 0.85)',
+                                    backgroundColor: 'rgba(23, 63, 53, 0.88)',
                                     color: '#FFFFFF',
                                     border: 'none',
                                     cursor: 'pointer',
@@ -3360,7 +3482,7 @@ export default function AdminDashboardPage() {
                                   width: '20px',
                                   height: '20px',
                                   borderRadius: '4px',
-                                  backgroundColor: 'rgba(220, 38, 38, 0.85)',
+                                  backgroundColor: 'rgba(220, 38, 38, 0.88)',
                                   color: '#FFFFFF',
                                   border: 'none',
                                   cursor: 'pointer',
@@ -3371,7 +3493,7 @@ export default function AdminDashboardPage() {
                                 }}
                                 title="Remove Photo"
                               >
-                                <i className="fa-solid fa-xmark"></i>
+                                <i className="fa-solid fa-trash-can"></i>
                               </button>
                             </div>
                           ))}
@@ -3380,15 +3502,15 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {/* CARD 9: Final Actions Card */}
-                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '20px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
                       <button
                         type="submit"
                         className="btn-primary-emerald"
                         style={{
                           width: '100%',
-                          padding: '12px 20px',
+                          padding: '13px 20px',
                           borderRadius: '8px',
-                          fontSize: '13.5px',
+                          fontSize: '14px',
                           fontWeight: 700,
                           display: 'flex',
                           alignItems: 'center',
@@ -3403,13 +3525,39 @@ export default function AdminDashboardPage() {
                         <span>Save & Publish Changes</span>
                       </button>
 
+                      {editingProduct && (
+                        <a
+                          href={`${LIVE_STORE_URL}/products/${encodeURIComponent(productForm.slug || productForm.sku || editingProduct.id)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            width: '100%',
+                            padding: '10px',
+                            borderRadius: '8px',
+                            backgroundColor: '#F0F6F3',
+                            border: '1px solid #D1E2D9',
+                            color: '#173F35',
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            textDecoration: 'none',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '7px',
+                            marginBottom: '10px',
+                            transition: 'all 0.15s ease',
+                          }}
+                        >
+                          <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                          <span>View on Live Storefront</span>
+                        </a>
+                      )}
+
                       <button
                         type="button"
                         onClick={() => {
                           setActiveTab('products');
-                          if (typeof window !== 'undefined') {
-                            window.history.replaceState(null, '', '/?tab=products');
-                          }
+                          if (typeof window !== 'undefined') window.history.replaceState(null, '', '/?tab=products');
                         }}
                         style={{
                           width: '100%',
@@ -3418,7 +3566,7 @@ export default function AdminDashboardPage() {
                           backgroundColor: '#F8FAFC',
                           border: '1px solid #CBD5E1',
                           color: '#475569',
-                          fontSize: '12.5px',
+                          fontSize: '13px',
                           fontWeight: 600,
                           cursor: 'pointer',
                         }}
@@ -3432,8 +3580,8 @@ export default function AdminDashboardPage() {
               </form>
             </div>
           )}
-
-          {/* =========================================================
+          
+{/* =========================================================
               TAB: CATEGORIES (Full CRUD: Add, Update, Delete)
               ========================================================= */}
           {activeTab === 'categories' && (

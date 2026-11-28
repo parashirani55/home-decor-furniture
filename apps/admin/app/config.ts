@@ -6,3 +6,7 @@ export const API_BASE =
         ? `${window.location.protocol}//${window.location.hostname}:5000`
         : window.location.origin)
     : (process.env.INTERNAL_API_URL || 'http://127.0.0.1:5000'));
+
+// Live Storefront Production URL requested by user
+export const LIVE_STORE_URL =
+  process.env.NEXT_PUBLIC_STOREFRONT_URL || 'http://homedecorfurniture.in';
