@@ -4882,6 +4882,7 @@ export default function AdminDashboardPage() {
           ========================================================= */}
       {invoiceOrder && (
         <div
+          className="invoice-modal-overlay"
           style={{
             position: 'fixed',
             inset: 0,
@@ -4895,7 +4896,7 @@ export default function AdminDashboardPage() {
           }}
         >
           <div
-            className="modal-content-responsive"
+            className="modal-content-responsive invoice-modal-container"
             style={{
               backgroundColor: '#FFFFFF',
               color: '#121316',
