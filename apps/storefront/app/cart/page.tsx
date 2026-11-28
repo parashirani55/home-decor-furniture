@@ -327,8 +327,43 @@ export default function CartPage() {
                     <span>Order Inquiries on WhatsApp (+91 76003 20003)</span>
                   </a>
 
-                  <div style={{ marginTop: '16px', fontSize: '12px', color: '#717680', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                    <i className="fa-solid fa-shield-halved" style={{ color: '#247A50', fontSize: '13px' }}></i> Authenticity & 10-Year Framework Guarantee
+                  <div
+                    style={{
+                      marginTop: '18px',
+                      padding: '12px 14px',
+                      backgroundColor: '#F8FAF8',
+                      border: '1px solid #DCE6E0',
+                      borderRadius: '10px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
+                        backgroundColor: '#EAF2EE',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        color: '#247A50',
+                        fontSize: '14px',
+                      }}
+                    >
+                      <i className="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#173F35', lineHeight: 1.25 }}>
+                        100% Genuine Craftsmanship
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#667085', marginTop: '2px', lineHeight: 1.35 }}>
+                        Authenticity & 10-Year Framework Guarantee
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
