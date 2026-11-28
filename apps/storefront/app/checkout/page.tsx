@@ -204,7 +204,7 @@ export default function CheckoutPage() {
 
         // 2. Open standard Razorpay modal
         const options = {
-          key: keyId,
+          key: keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_live_U5SxSwjfGCkLS4',
           amount,
           currency: currency || 'INR',
           name: 'Home Decor Furniture',

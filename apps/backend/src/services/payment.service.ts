@@ -22,13 +22,13 @@ class PaymentService {
   private isConfigured: boolean;
 
   constructor() {
-    this.keyId = process.env.RAZORPAY_KEY_ID || 'rzp_test_homedecor2026';
-    this.keySecret = process.env.RAZORPAY_KEY_SECRET || 'test_secret_homedecor2026';
+    this.keyId = process.env.RAZORPAY_KEY_ID || 'rzp_live_U5SxSwjfGCkLS4';
+    this.keySecret = process.env.RAZORPAY_KEY_SECRET || 'ny4md6Ku7IE3BjK8YcFHiP3N';
     this.webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || 'whsec_homedecor2026';
     this.isConfigured = Boolean(
-      process.env.RAZORPAY_KEY_ID &&
-      process.env.RAZORPAY_KEY_SECRET &&
-      !process.env.RAZORPAY_KEY_ID.includes('homedecor2026')
+      (process.env.RAZORPAY_KEY_ID || this.keyId) &&
+      (process.env.RAZORPAY_KEY_SECRET || this.keySecret) &&
+      !(process.env.RAZORPAY_KEY_ID || this.keyId).includes('test_homedecor')
     );
   }
 
