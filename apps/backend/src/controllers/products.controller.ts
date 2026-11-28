@@ -258,10 +258,15 @@ export const createProduct = async (req: Request, res: Response): Promise<void> 
       weightKg,
       warrantyYears,
       careInstructions,
+      assemblyRequired,
+      assemblyNotes,
+      isCustomizable,
       categoryId,
       isFeatured,
       isBestseller,
       isNewArrival,
+      isActive,
+      stockQuantity,
       images = [],
       variants = [],
     } = req.body;
@@ -302,6 +307,10 @@ export const createProduct = async (req: Request, res: Response): Promise<void> 
         weightKg: weightKg ? parseFloat(weightKg) : null,
         warrantyYears: warrantyYears ? parseInt(warrantyYears, 10) : 5,
         careInstructions,
+        assemblyRequired: assemblyRequired !== undefined ? Boolean(assemblyRequired) : true,
+        assemblyNotes: assemblyNotes || 'Assisted vehicle loading & inspection at Rajkot workshop (No Delivery)',
+        isCustomizable: isCustomizable !== undefined ? Boolean(isCustomizable) : true,
+        isActive: isActive !== undefined ? Boolean(isActive) : true,
         categoryId: targetCategoryId,
         isFeatured: Boolean(isFeatured),
         isBestseller: Boolean(isBestseller),
@@ -343,7 +352,7 @@ export const createProduct = async (req: Request, res: Response): Promise<void> 
           title: 'Standard',
           price: parseFloat(basePrice),
           salePrice: salePrice ? parseFloat(salePrice) : null,
-          stockQuantity: 10,
+          stockQuantity: stockQuantity ? parseInt(String(stockQuantity), 10) : 10,
           imageUrl: images[0] || null,
         },
       });
@@ -402,6 +411,10 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     if (updates.woodType) data.woodType = updates.woodType;
     if (updates.finish) data.finish = updates.finish;
     if (updates.dimensions) data.dimensions = updates.dimensions;
+    if (updates.weightKg !== undefined) data.weightKg = updates.weightKg ? parseFloat(updates.weightKg) : null;
+    if (updates.assemblyRequired !== undefined) data.assemblyRequired = Boolean(updates.assemblyRequired);
+    if (updates.assemblyNotes !== undefined) data.assemblyNotes = updates.assemblyNotes;
+    if (updates.isCustomizable !== undefined) data.isCustomizable = Boolean(updates.isCustomizable);
     if (updates.warrantyYears !== undefined) data.warrantyYears = parseInt(String(updates.warrantyYears), 10);
     if (updates.careInstructions !== undefined) data.careInstructions = updates.careInstructions;
     if (updates.categoryId) data.categoryId = updates.categoryId;
@@ -473,6 +486,10 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     if (updates.stockQuantity !== undefined) {
       const invStock = parseInt(String(updates.stockQuantity), 10);
       if (!isNaN(invStock)) {
+        await prisma.productVariant.updateMany({
+          where: { productId: id },
+          data: { stockQuantity: invStock },
+        });
         const invItem = await prisma.inventoryItem.findFirst({ where: { productId: id } });
         if (invItem) {
           await prisma.inventoryItem.update({

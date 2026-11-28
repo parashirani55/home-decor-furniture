@@ -187,6 +187,7 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<
     | 'overview'
     | 'products'
+    | 'product-editor'
     | 'categories'
     | 'customers'
     | 'orders'
@@ -270,13 +271,19 @@ export default function AdminDashboardPage() {
     woodType: string;
     finish: string;
     dimensions: string;
+    weightKg: string;
     categoryId: string;
     description: string;
     shortDescription: string;
+    careInstructions: string;
+    assemblyRequired: boolean;
+    assemblyNotes: string;
+    isCustomizable: boolean;
     image: string;
     images: string[];
     stockQuantity: string;
     warrantyYears: string;
+    isActive: boolean;
     isFeatured: boolean;
     isBestseller: boolean;
     isNewArrival: boolean;
@@ -290,13 +297,19 @@ export default function AdminDashboardPage() {
     woodType: '100% Solid Aged Saagwood',
     finish: 'Warm Walnut Satin',
     dimensions: '72in L x 36in W x 30in H',
+    weightKg: '65',
     categoryId: '',
     description: '',
     shortDescription: '',
+    careInstructions: 'Dust weekly using a soft microfiber cloth. Avoid commercial silicone sprays which create sticky residues. Apply natural beeswax conditioner once annually to maintain timber lustre.',
+    assemblyRequired: true,
+    assemblyNotes: 'Assisted vehicle loading & inspection at Rajkot workshop (No Delivery)',
+    isCustomizable: true,
     image: '',
     images: [],
     stockQuantity: '10',
-    warrantyYears: '5',
+    warrantyYears: '10',
+    isActive: true,
     isFeatured: false,
     isBestseller: false,
     isNewArrival: true,
@@ -424,7 +437,28 @@ export default function AdminDashboardPage() {
       const membersData = await getJson(9);
 
       if (dashData) setDashboardStats(dashData);
-      if (prodsData) setProducts(prodsData || []);
+      if (prodsData) {
+        setProducts(prodsData || []);
+        if (typeof window !== 'undefined') {
+          const urlParams = new URLSearchParams(window.location.search);
+          const reqTab = urlParams.get('tab');
+          const reqId = urlParams.get('id');
+          if (reqTab === 'product-editor') {
+            if (reqId) {
+              const clean = decodeURIComponent(reqId).toLowerCase();
+              const found = (prodsData || []).find(
+                (p: any) =>
+                  p.id.toLowerCase() === clean ||
+                  (p.slug && p.slug.toLowerCase() === clean) ||
+                  (p.sku && p.sku.toLowerCase() === clean)
+              );
+              if (found) {
+                handleEditProductClick(found);
+              }
+            }
+          }
+        }
+      }
       if (catsData) setCategories(catsData || []);
       if (custData) setCustomers(custData || []);
       if (ordersData) setOrders(ordersData || []);
@@ -574,23 +608,30 @@ export default function AdminDashboardPage() {
           slug:
             productForm.slug ||
             productForm.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
-          sku: productForm.sku || `VAR-${Math.floor(1000 + Math.random() * 9000)}`,
+          sku: productForm.sku || `HDF-${Math.floor(1000 + Math.random() * 9000)}`,
           basePrice: parseFloat(productForm.basePrice),
           salePrice: productForm.salePrice ? parseFloat(productForm.salePrice) : null,
           material: productForm.material,
           woodType: productForm.woodType,
           finish: productForm.finish,
           dimensions: productForm.dimensions,
+          weightKg: productForm.weightKg ? parseFloat(productForm.weightKg) : null,
           categoryId: productForm.categoryId || categories[0]?.id,
           shortDescription:
             productForm.shortDescription || `${productForm.title} handcrafted in solid timber.`,
           description:
             productForm.description ||
             `${productForm.title} handcrafted by master artisans with authentic solid wood.`,
-          warrantyYears: parseInt(productForm.warrantyYears || '5', 10),
-          isFeatured: productForm.isFeatured,
-          isBestseller: productForm.isBestseller,
-          isNewArrival: productForm.isNewArrival,
+          careInstructions: productForm.careInstructions,
+          assemblyRequired: Boolean(productForm.assemblyRequired),
+          assemblyNotes: productForm.assemblyNotes,
+          isCustomizable: Boolean(productForm.isCustomizable),
+          warrantyYears: parseInt(productForm.warrantyYears || '10', 10),
+          stockQuantity: parseInt(productForm.stockQuantity || '10', 10),
+          isActive: Boolean(productForm.isActive),
+          isFeatured: Boolean(productForm.isFeatured),
+          isBestseller: Boolean(productForm.isBestseller),
+          isNewArrival: Boolean(productForm.isNewArrival),
           images: finalImages,
         }),
       });
@@ -599,7 +640,6 @@ export default function AdminDashboardPage() {
       if (!res.ok) throw new Error(data.message || 'Product save failed');
 
       setShowProductModal(false);
-      setEditingProduct(null);
       setUploadedPreview('');
 
       // Immediately synchronize local products state
@@ -613,12 +653,66 @@ export default function AdminDashboardPage() {
 
       await loadAllData(token!);
 
-      showSuccessAlert(
-        isEditing ? 'Product Updated Successfully!' : 'Product Published to Catalog!',
-        'All changes including multiple gallery images have been synchronized with the live storefront.'
-      );
+      const result = await Swal.fire({
+        icon: 'success',
+        title: isEditing ? 'Product Updated Successfully!' : 'Product Published to Catalog!',
+        text: 'All 24 specifications, pricing, gallery photos, and descriptions have been synchronized with the live storefront.',
+        showCancelButton: true,
+        confirmButtonText: 'Return to Products Catalog',
+        cancelButtonText: 'Stay on Edit Page',
+        confirmButtonColor: '#173F35',
+        cancelButtonColor: '#64748B',
+      });
+
+      if (result.isConfirmed) {
+        setEditingProduct(null);
+        setActiveTab('products');
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', '/?tab=products');
+        }
+      } else if (!isEditing && data.data) {
+        setEditingProduct(data.data);
+      }
     } catch (err: any) {
       showErrorAlert('Product Save Failed', err.message);
+    }
+  };
+
+  const handleAddNewProductClick = () => {
+    setEditingProduct(null);
+    setProductForm({
+      title: '',
+      slug: '',
+      sku: `HDF-SS-${Math.floor(1000 + Math.random() * 9000)}`,
+      basePrice: '',
+      salePrice: '',
+      material: 'SAAGWOOD',
+      woodType: '100% Solid Aged Saagwood',
+      finish: 'Warm Walnut Satin',
+      dimensions: '72in L x 36in W x 30in H',
+      weightKg: '65',
+      categoryId: categories.length > 0 ? categories[0].id : '',
+      description: '',
+      shortDescription: '',
+      careInstructions: 'Dust weekly using a soft microfiber cloth. Avoid commercial silicone sprays which create sticky residues. Apply natural beeswax conditioner once annually to maintain timber lustre.',
+      assemblyRequired: true,
+      assemblyNotes: 'Assisted vehicle loading & inspection at Rajkot workshop (No Delivery)',
+      isCustomizable: true,
+      image: '',
+      images: [],
+      stockQuantity: '10',
+      warrantyYears: '10',
+      isActive: true,
+      isFeatured: false,
+      isBestseller: false,
+      isNewArrival: true,
+    });
+    setUploadedPreview('');
+    setShowProductModal(false);
+    setActiveTab('product-editor');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', '/?tab=product-editor');
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
   };
 
@@ -634,25 +728,36 @@ export default function AdminDashboardPage() {
       title: prod.title || '',
       slug: prod.slug || '',
       sku: prod.sku || '',
-      basePrice: String(prod.basePrice || ''),
+      basePrice: String(prod.basePrice ?? ''),
       salePrice: prod.salePrice ? String(prod.salePrice) : '',
       material: prod.material || 'SAAGWOOD',
       woodType: prod.woodType || '100% Solid Aged Saagwood',
       finish: prod.finish || 'Warm Walnut Satin',
       dimensions: prod.dimensions || '72in L x 36in W x 30in H',
+      weightKg: prod.weightKg ? String(prod.weightKg) : '65',
       categoryId: prod.categoryId || prod.category?.id || (categories.length > 0 ? categories[0].id : ''),
       description: prod.description || '',
       shortDescription: prod.shortDescription || '',
+      careInstructions: prod.careInstructions || 'Dust weekly using a soft microfiber cloth. Avoid commercial silicone sprays which create sticky residues. Apply natural beeswax conditioner once annually to maintain timber lustre.',
+      assemblyRequired: prod.assemblyRequired !== undefined ? Boolean(prod.assemblyRequired) : true,
+      assemblyNotes: prod.assemblyNotes || 'Assisted vehicle loading & inspection at Rajkot workshop (No Delivery)',
+      isCustomizable: prod.isCustomizable !== undefined ? Boolean(prod.isCustomizable) : true,
       image: existingImages[0] || prod.image || '',
       images: existingImages,
-      stockQuantity: '10',
-      warrantyYears: String(prod.warrantyYears || '5'),
+      stockQuantity: String(prod.stockQuantity || (prod.variants?.[0]?.stockQuantity ?? '10')),
+      warrantyYears: String(prod.warrantyYears || '10'),
+      isActive: prod.isActive !== undefined ? Boolean(prod.isActive) : true,
       isFeatured: Boolean(prod.isFeatured),
       isBestseller: Boolean(prod.isBestseller),
       isNewArrival: Boolean(prod.isNewArrival),
     });
     setUploadedPreview(existingImages[0] || prod.image || '');
-    setShowProductModal(true);
+    setShowProductModal(false);
+    setActiveTab('product-editor');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `/?tab=product-editor&id=${encodeURIComponent(prod.slug || prod.sku || prod.id)}`);
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
   };
 
   const handleDeleteProduct = async (id: string, title: string) => {
@@ -1358,7 +1463,7 @@ export default function AdminDashboardPage() {
           }}
         >
           {navItems.map((item) => {
-            const isActive = activeTab === item.id;
+            const isActive = activeTab === item.id || (item.id === 'products' && activeTab === 'product-editor');
             return (
               <button
                 key={item.id}
@@ -1498,7 +1603,9 @@ export default function AdminDashboardPage() {
                   letterSpacing: '0.01em',
                 }}
               >
-                {activeTab === 'overview'
+                {activeTab === 'product-editor'
+                  ? (editingProduct ? `Edit Product: ${editingProduct.title}` : 'Add New Luxury Product')
+                  : activeTab === 'overview'
                   ? 'Dashboard Overview'
                   : activeTab === 'products'
                   ? 'Product Catalog & Inventory'
@@ -1614,32 +1721,7 @@ export default function AdminDashboardPage() {
 
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <button
-                    onClick={() => {
-                      setEditingProduct(null);
-                      setProductForm({
-                        title: '',
-                        slug: '',
-                        sku: '',
-                        basePrice: '',
-                        salePrice: '',
-                        material: 'SAAGWOOD',
-                        woodType: '100% Solid Aged Saagwood',
-                        finish: 'Warm Walnut Satin',
-                        dimensions: '72in L x 36in W x 30in H',
-                        categoryId: categories.length > 0 ? categories[0].id : '',
-                        description: '',
-                        shortDescription: '',
-                        image: '',
-                        images: [],
-                        stockQuantity: '10',
-                        warrantyYears: '5',
-                        isFeatured: false,
-                        isBestseller: false,
-                        isNewArrival: true,
-                      });
-                      setUploadedPreview('');
-                      setShowProductModal(true);
-                    }}
+                    onClick={handleAddNewProductClick}
                     className="btn-primary-burgundy"
                   >
                     <i className="fa-solid fa-plus"></i>
@@ -1857,32 +1939,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <button
-                  onClick={() => {
-                    setEditingProduct(null);
-                    setProductForm({
-                      title: '',
-                      slug: '',
-                      sku: '',
-                      basePrice: '',
-                      salePrice: '',
-                      material: 'SAAGWOOD',
-                      woodType: '100% Solid Aged Saagwood',
-                      finish: 'Warm Walnut Satin',
-                      dimensions: '72in L x 36in W x 30in H',
-                      categoryId: categories.length > 0 ? categories[0].id : '',
-                      description: '',
-                      shortDescription: '',
-                      image: '',
-                      images: [],
-                      stockQuantity: '10',
-                      warrantyYears: '5',
-                      isFeatured: false,
-                      isBestseller: false,
-                      isNewArrival: true,
-                    });
-                    setUploadedPreview('');
-                    setShowProductModal(true);
-                  }}
+                  onClick={handleAddNewProductClick}
                   className="btn-primary-emerald"
                   style={{
                     display: 'inline-flex',
@@ -2412,6 +2469,967 @@ export default function AdminDashboardPage() {
                   )}
                 </div>
               </div>
+            </div>
+          )}
+
+
+          {/* =========================================================
+              TAB: PRODUCT EDITOR (Dedicated Full-Screen Edit Page)
+              ========================================================= */}
+          {activeTab === 'product-editor' && (
+            <div>
+              {/* Top Action Header Bar */}
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '22px',
+                  flexWrap: 'wrap',
+                  gap: '14px',
+                  backgroundColor: '#FFFFFF',
+                  padding: '16px 22px',
+                  borderRadius: '14px',
+                  border: '1px solid #E5E9E7',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('products');
+                      if (typeof window !== 'undefined') {
+                        window.history.replaceState(null, '', '/?tab=products');
+                      }
+                    }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '9px 15px',
+                      borderRadius: '8px',
+                      backgroundColor: '#F1F5F9',
+                      border: '1px solid #CBD5E1',
+                      color: '#1E293B',
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    <i className="fa-solid fa-arrow-left"></i>
+                    <span>Back to Products</span>
+                  </button>
+
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+                        {editingProduct ? `Edit: ${productForm.title || editingProduct.title}` : 'Add New Luxury Product'}
+                      </h2>
+                      {productForm.sku && (
+                        <code style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '4px', backgroundColor: '#F1F5F9', border: '1px solid #CBD5E1', color: '#334155', fontWeight: 700, fontFamily: 'monospace' }}>
+                          {productForm.sku}
+                        </code>
+                      )}
+                      <span
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          padding: '3px 9px',
+                          borderRadius: '9999px',
+                          backgroundColor: productForm.isActive ? '#DCFCE7' : '#F1F5F9',
+                          color: productForm.isActive ? '#15803D' : '#64748B',
+                          border: productForm.isActive ? '1px solid #86EFAC' : '1px solid #CBD5E1',
+                        }}
+                      >
+                        {productForm.isActive ? '● Live on Storefront' : '○ Draft (Hidden)'}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: '12px', color: '#64748B', margin: '3px 0 0 0' }}>
+                      Dedicated product editor. Every specification edited here prints directly on customer product detail pages.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Right Action Buttons */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  {editingProduct && (
+                    <a
+                      href={`http://localhost:3000/products/${encodeURIComponent(productForm.slug || productForm.sku || editingProduct.id)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '7px',
+                        padding: '9px 15px',
+                        borderRadius: '8px',
+                        backgroundColor: '#F0F6F3',
+                        color: '#173F35',
+                        border: '1px solid #D1E2D9',
+                        fontSize: '12.5px',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        transition: 'all 0.15s ease',
+                      }}
+                      title="Open storefront product page in new tab"
+                    >
+                      <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '11px' }}></i>
+                      <span>View on Storefront</span>
+                    </a>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('products');
+                      if (typeof window !== 'undefined') {
+                        window.history.replaceState(null, '', '/?tab=products');
+                      }
+                    }}
+                    style={{
+                      padding: '9px 15px',
+                      borderRadius: '8px',
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #CBD5E1',
+                      color: '#475569',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    form="dedicated-product-form"
+                    className="btn-primary-emerald"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '9px 20px',
+                      borderRadius: '8px',
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      boxShadow: '0 4px 14px rgba(23, 63, 53, 0.25)',
+                    }}
+                  >
+                    <i className="fa-solid fa-floppy-disk" style={{ color: '#C49A57' }}></i>
+                    <span>Save Changes</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Product Form Grid */}
+              <form id="dedicated-product-form" onSubmit={handleSaveProduct}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(0, 1.85fr) minmax(320px, 1.15fr)',
+                    gap: '22px',
+                    alignItems: 'start',
+                  }}
+                  className="product-editor-grid"
+                >
+                  {/* LEFT COLUMN: Main Specifications & Content */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+
+                    {/* CARD 1: Core Information & SEO */}
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <i className="fa-solid fa-heading" style={{ color: '#173F35' }}></i>
+                        <span>Core Identification & SEO</span>
+                      </h3>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Product Title * (Printed prominently at top of product detail page)
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="e.g. Home Decor Damri Ornate Scrollwork Sofa Cum Bed with Bolsters"
+                            value={productForm.title}
+                            onChange={(e) => {
+                              const newTitle = e.target.value;
+                              setProductForm((prev) => ({
+                                ...prev,
+                                title: newTitle,
+                                slug: prev.slug ? prev.slug : newTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
+                              }));
+                            }}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px', fontWeight: 600, color: '#0F172A', outline: 'none' }}
+                          />
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '14px' }}>
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                              <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155' }}>
+                                SEO URL Slug (/products/[slug])
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const generated = productForm.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+                                  setProductForm((prev) => ({ ...prev, slug: generated }));
+                                }}
+                                style={{ fontSize: '11px', color: '#173F35', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                              >
+                                ↺ Auto-generate
+                              </button>
+                            </div>
+                            <input
+                              type="text"
+                              placeholder="e.g. home-decor-damri-sofa-bed"
+                              value={productForm.slug}
+                              onChange={(e) => setProductForm((prev) => ({ ...prev, slug: e.target.value }))}
+                              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                              SKU Code * (Monospace Catalog Code)
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              placeholder="e.g. HDF-SS-CUMB-DAMRI"
+                              value={productForm.sku}
+                              onChange={(e) => setProductForm((prev) => ({ ...prev, sku: e.target.value }))}
+                              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', fontFamily: 'monospace', fontWeight: 700, color: '#0F172A', outline: 'none' }}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Category / Collection Classification *
+                          </label>
+                          <select
+                            value={productForm.categoryId}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, categoryId: e.target.value }))}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none', backgroundColor: '#FFFFFF' }}
+                          >
+                            {categories.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* CARD 2: Pricing, Workshop Rates & Live Discount Calculator */}
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <i className="fa-solid fa-indian-rupee-sign" style={{ color: '#173F35' }}></i>
+                        <span>Pricing & Workshop Discount Rates</span>
+                      </h3>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Regular Base Price (MRP ₹) *
+                          </label>
+                          <div style={{ position: 'relative' }}>
+                            <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#64748B' }}>₹</span>
+                            <input
+                              type="number"
+                              required
+                              min="0"
+                              step="1"
+                              placeholder="e.g. 25500"
+                              value={productForm.basePrice}
+                              onChange={(e) => setProductForm((prev) => ({ ...prev, basePrice: e.target.value }))}
+                              style={{ width: '100%', padding: '10px 14px 10px 28px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '15px', fontWeight: 700, color: '#0F172A', outline: 'none' }}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Workshop Offer / Sale Price (₹) (Optional)
+                          </label>
+                          <div style={{ position: 'relative' }}>
+                            <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#64748B' }}>₹</span>
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              placeholder="e.g. 25000 (triggers discount banner)"
+                              value={productForm.salePrice}
+                              onChange={(e) => setProductForm((prev) => ({ ...prev, salePrice: e.target.value }))}
+                              style={{ width: '100%', padding: '10px 14px 10px 28px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '15px', fontWeight: 700, color: '#0F172A', outline: 'none' }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Live Discount Calculator Preview */}
+                      {(() => {
+                        const base = parseFloat(productForm.basePrice) || 0;
+                        const sale = parseFloat(productForm.salePrice) || 0;
+                        const hasSale = sale > 0 && sale < base;
+                        const diff = base - sale;
+                        const pct = base > 0 ? Math.round((diff / base) * 100) : 0;
+
+                        return (
+                          <div
+                            style={{
+                              backgroundColor: hasSale ? '#F0FDF4' : '#F8FAFC',
+                              border: hasSale ? '1.5px solid #86EFAC' : '1px dashed #CBD5E1',
+                              borderRadius: '10px',
+                              padding: '12px 16px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              flexWrap: 'wrap',
+                              gap: '12px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: hasSale ? '#DCFCE7' : '#E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <i className={`fa-solid ${hasSale ? 'fa-tag' : 'fa-calculator'}`} style={{ color: hasSale ? '#15803D' : '#64748B', fontSize: '14px' }}></i>
+                              </div>
+                              <div>
+                                <div style={{ fontSize: '12.5px', fontWeight: 700, color: hasSale ? '#15803D' : '#475569' }}>
+                                  {hasSale ? `Special Offer Active: Save ₹${diff.toLocaleString('en-IN')} (${pct}% OFF)` : 'Standard Pricing Active (No Discount Banner)'}
+                                </div>
+                                <div style={{ fontSize: '11px', color: '#64748B' }}>
+                                  {hasSale
+                                    ? 'Storefront will display the green savings tag and crossed-out regular MRP.'
+                                    : 'Enter an Offer Price lower than MRP to trigger the customer discount banner.'}
+                                </div>
+                              </div>
+                            </div>
+
+                            {hasSale && (
+                              <span style={{ fontSize: '12px', fontWeight: 800, color: '#173F35', backgroundColor: '#DCFCE7', padding: '4px 10px', borderRadius: '6px', border: '1px solid #86EFAC' }}>
+                                Client Price: ₹{sale.toLocaleString('en-IN')}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+
+                    {/* CARD 3: Architectural Specs & Materials (Printed in Specs Table) */}
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <i className="fa-solid fa-ruler-combined" style={{ color: '#173F35' }}></i>
+                        <span>Architectural Specs & Materials (Printed in Specifications Table)</span>
+                      </h3>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Primary Timber / Specie * (Printed under "Primary Timber")
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="e.g. 100% Solid Aged Saagwood / Jindal Steel Grade 304"
+                            value={productForm.woodType}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, woodType: e.target.value }))}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Material Family *
+                          </label>
+                          <select
+                            value={productForm.material}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, material: e.target.value }))}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none', backgroundColor: '#FFFFFF' }}
+                          >
+                            <option value="SAAGWOOD">SAAGWOOD (Solid Teak)</option>
+                            <option value="STEEL">STEEL (Grade 304 Stainless Steel)</option>
+                            <option value="TEAK">TEAK WOOD</option>
+                            <option value="SHEESHAM">SHEESHAM (Indian Rosewood)</option>
+                            <option value="FABRIC">FABRIC / UPHOLSTERY</option>
+                            <option value="BRASS">BRASS & METAL</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 0.8fr', gap: '14px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Finish & Polish * (Printed under "Finish & Polish")
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="e.g. Warm Walnut Satin / Mirror Chrome with Jacquard"
+                            value={productForm.finish}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, finish: e.target.value }))}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Dimensions * (Printed under "Dimensions")
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="e.g. 72in L x 36in W x 30in H"
+                            value={productForm.dimensions}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, dimensions: e.target.value }))}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Estimated Weight (kg)
+                          </label>
+                          <input
+                            type="number"
+                            min="1"
+                            step="0.5"
+                            placeholder="e.g. 65"
+                            value={productForm.weightKg}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, weightKg: e.target.value }))}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none' }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* CARD 4: Storefront Tabs & Descriptions */}
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <i className="fa-solid fa-align-left" style={{ color: '#173F35' }}></i>
+                        <span>Storefront Tabs & Craftsmanship Descriptions</span>
+                      </h3>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Short Overview (Printed right under the price banner on customer page)
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Handcrafted solid stainless steel frame with high-density foam cushions and ornate scrollwork."
+                            value={productForm.shortDescription}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, shortDescription: e.target.value }))}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Craftsmanship Note & Description (Printed in "Specifications & Dimensions" tab)
+                          </label>
+                          <textarea
+                            rows={4}
+                            placeholder="Detailed craftsmanship overview, joinery techniques, timber origin, and upholstery details..."
+                            value={productForm.description}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, description: e.target.value }))}
+                            style={{ width: '100%', padding: '12px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none', lineHeight: 1.6 }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Wood Care & Maintenance Guide (Printed under "Wood Care & Maintenance" tab)
+                          </label>
+                          <textarea
+                            rows={3}
+                            placeholder="e.g. Dust weekly using a soft microfiber cloth. Avoid commercial silicone sprays. Apply natural beeswax conditioner once annually..."
+                            value={productForm.careInstructions}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, careInstructions: e.target.value }))}
+                            style={{ width: '100%', padding: '12px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none', lineHeight: 1.6 }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* CARD 5: Workshop Logistics, Warranty & Bespoke Customization */}
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <i className="fa-solid fa-handshake" style={{ color: '#173F35' }}></i>
+                        <span>Logistics, Warranty & Bespoke Customization</span>
+                      </h3>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '16px', marginBottom: '16px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Framework Warranty (Years)
+                          </label>
+                          <select
+                            value={productForm.warrantyYears}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, warrantyYears: e.target.value }))}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none', backgroundColor: '#FFFFFF' }}
+                          >
+                            <option value="1">1 Year Framework Guarantee</option>
+                            <option value="3">3 Years Framework Guarantee</option>
+                            <option value="5">5 Years Comprehensive Guarantee</option>
+                            <option value="10">10 Years Comprehensive Guarantee</option>
+                            <option value="15">15 Years Lifetime Guarantee</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Store Pickup & Loading Note (Printed in Specs Table)
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Assisted vehicle loading & inspection at Rajkot workshop (No Delivery)"
+                            value={productForm.assemblyNotes}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, assemblyNotes: e.target.value }))}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none' }}
+                          />
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '8px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={productForm.isCustomizable}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, isCustomizable: e.target.checked }))}
+                            style={{ width: '18px', height: '18px', accentColor: '#173F35' }}
+                          />
+                          <div>
+                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A' }}>Allow Custom Size & Polish Quotes</div>
+                            <div style={{ fontSize: '11px', color: '#64748B' }}>Displays "Need Custom Size or Polish? Request Quote" banner</div>
+                          </div>
+                        </label>
+
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '8px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={productForm.assemblyRequired}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, assemblyRequired: e.target.checked }))}
+                            style={{ width: '18px', height: '18px', accentColor: '#173F35' }}
+                          />
+                          <div>
+                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A' }}>Workshop Assisted Assembly</div>
+                            <div style={{ fontSize: '11px', color: '#64748B' }}>Vehicle loading assistance at Rajkot workshop</div>
+                          </div>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* RIGHT COLUMN: Media Gallery, Stock, Publishing Status & Quick Actions */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+
+                    {/* CARD 6: Catalog Status & Promotional Badges */}
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <i className="fa-solid fa-eye" style={{ color: '#173F35' }}></i>
+                        <span>Catalog Visibility & Badges</span>
+                      </h3>
+
+                      {/* Published Toggle */}
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: '12px 14px',
+                          borderRadius: '8px',
+                          backgroundColor: productForm.isActive ? '#F0FDF4' : '#F8FAFC',
+                          border: productForm.isActive ? '1px solid #86EFAC' : '1px solid #CBD5E1',
+                          marginBottom: '16px',
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontSize: '13px', fontWeight: 700, color: productForm.isActive ? '#15803D' : '#475569' }}>
+                            {productForm.isActive ? '● Published to Live Storefront' : '○ Draft Mode (Archived)'}
+                          </div>
+                          <div style={{ fontSize: '11px', color: '#64748B' }}>
+                            {productForm.isActive ? 'Visible to all customers in catalog' : 'Hidden from public searches & catalog'}
+                          </div>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={productForm.isActive}
+                          onChange={(e) => setProductForm((prev) => ({ ...prev, isActive: e.target.checked }))}
+                          style={{ width: '20px', height: '20px', accentColor: '#173F35', cursor: 'pointer' }}
+                        />
+                      </div>
+
+                      {/* Badges Checklist */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#334155', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={productForm.isFeatured}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, isFeatured: e.target.checked }))}
+                            style={{ width: '16px', height: '16px', accentColor: '#173F35' }}
+                          />
+                          <span style={{ fontWeight: 600 }}>⭐ Featured Product (Homepage Showcase)</span>
+                        </label>
+
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#334155', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={productForm.isBestseller}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, isBestseller: e.target.checked }))}
+                            style={{ width: '16px', height: '16px', accentColor: '#173F35' }}
+                          />
+                          <span style={{ fontWeight: 600 }}>🔥 Bestseller Badge</span>
+                        </label>
+
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#334155', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={productForm.isNewArrival}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, isNewArrival: e.target.checked }))}
+                            style={{ width: '16px', height: '16px', accentColor: '#173F35' }}
+                          />
+                          <span style={{ fontWeight: 600 }}>✨ New Arrival Badge</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* CARD 7: Inventory & Stock Units */}
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <i className="fa-solid fa-boxes-stacked" style={{ color: '#173F35' }}></i>
+                        <span>Inventory & Stock Units</span>
+                      </h3>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '10px' }}>
+                        <div style={{ flex: 1 }}>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                            Available Workshop Units
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            required
+                            value={productForm.stockQuantity}
+                            onChange={(e) => setProductForm((prev) => ({ ...prev, stockQuantity: e.target.value }))}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px', fontWeight: 700, color: '#0F172A', outline: 'none' }}
+                          />
+                        </div>
+
+                        <div style={{ paddingTop: '22px' }}>
+                          <span
+                            style={{
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              padding: '8px 14px',
+                              borderRadius: '8px',
+                              backgroundColor: parseInt(productForm.stockQuantity || '0', 10) > 0 ? '#DCFCE7' : '#FEE2E2',
+                              color: parseInt(productForm.stockQuantity || '0', 10) > 0 ? '#15803D' : '#DC2626',
+                              border: parseInt(productForm.stockQuantity || '0', 10) > 0 ? '1px solid #86EFAC' : '1px solid #FECACA',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: parseInt(productForm.stockQuantity || '0', 10) > 0 ? '#16A34A' : '#DC2626' }}></span>
+                            {parseInt(productForm.stockQuantity || '0', 10) > 0 ? 'In Stock' : 'Out of Stock'}
+                          </span>
+                        </div>
+                      </div>
+                      <p style={{ fontSize: '11px', color: '#64748B', margin: 0 }}>
+                        Synchronizes automatically with warehouse inventory levels and variant availability.
+                      </p>
+                    </div>
+
+                    {/* CARD 8: High-Resolution Photo Gallery & Cover Manager */}
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                        <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <i className="fa-solid fa-images" style={{ color: '#173F35' }}></i>
+                          <span>Product Media Gallery</span>
+                        </h3>
+                        <span style={{ fontSize: '11.5px', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', backgroundColor: '#F1F5F9', color: '#475569', border: '1px solid #E2E8F0' }}>
+                          {productForm.images.length} {productForm.images.length === 1 ? 'Photo' : 'Photos'}
+                        </span>
+                      </div>
+
+                      {/* Primary Cover Image Preview */}
+                      <div
+                        style={{
+                          width: '100%',
+                          height: '210px',
+                          borderRadius: '12px',
+                          border: '1.5px solid #E2E8F0',
+                          backgroundColor: '#F8FAFC',
+                          overflow: 'hidden',
+                          position: 'relative',
+                          marginBottom: '16px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        {productForm.images.length > 0 ? (
+                          <>
+                            <img
+                              src={productForm.images[0]}
+                              alt="Cover Preview"
+                              style={{ width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#FFFFFF' }}
+                            />
+                            <div
+                              style={{
+                                position: 'absolute',
+                                top: '10px',
+                                left: '10px',
+                                backgroundColor: '#173F35',
+                                color: '#FFFFFF',
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                padding: '3px 9px',
+                                borderRadius: '6px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '5px',
+                              }}
+                            >
+                              <i className="fa-solid fa-star" style={{ color: '#C49A57', fontSize: '10px' }}></i> Primary Cover Photo
+                            </div>
+                          </>
+                        ) : (
+                          <div style={{ textAlign: 'center', color: '#94A3B8' }}>
+                            <i className="fa-regular fa-image" style={{ fontSize: '32px', marginBottom: '8px' }}></i>
+                            <div style={{ fontSize: '12px' }}>No photos uploaded yet</div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Upload Options */}
+                      <div style={{ marginBottom: '16px' }}>
+                        <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
+                          <button
+                            type="button"
+                            onClick={() => setUploadTab('file')}
+                            style={{
+                              flex: 1,
+                              padding: '8px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              backgroundColor: uploadTab === 'file' ? '#173F35' : '#F1F5F9',
+                              color: uploadTab === 'file' ? '#FFFFFF' : '#475569',
+                              border: uploadTab === 'file' ? '1px solid #173F35' : '1px solid #CBD5E1',
+                            }}
+                          >
+                            <i className="fa-solid fa-upload"></i> Upload Files
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setUploadTab('url')}
+                            style={{
+                              flex: 1,
+                              padding: '8px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              backgroundColor: uploadTab === 'url' ? '#173F35' : '#F1F5F9',
+                              color: uploadTab === 'url' ? '#FFFFFF' : '#475569',
+                              border: uploadTab === 'url' ? '1px solid #173F35' : '1px solid #CBD5E1',
+                            }}
+                          >
+                            <i className="fa-solid fa-link"></i> Add via URL
+                          </button>
+                        </div>
+
+                        {uploadTab === 'file' ? (
+                          <label
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '16px',
+                              borderRadius: '8px',
+                              border: '1.5px dashed #CBD5E1',
+                              backgroundColor: '#F8FAFC',
+                              cursor: uploadingFile ? 'wait' : 'pointer',
+                              transition: 'border-color 0.15s ease',
+                            }}
+                          >
+                            <i className={`fa-solid ${uploadingFile ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`} style={{ fontSize: '20px', color: '#173F35', marginBottom: '6px' }}></i>
+                            <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#334155' }}>
+                              {uploadingFile ? 'Uploading photo(s)...' : 'Choose File(s) to Upload'}
+                            </span>
+                            <span style={{ fontSize: '11px', color: '#94A3B8', marginTop: '2px' }}>Supports multiple JPG, PNG, WEBP files</span>
+                            <input
+                              type="file"
+                              multiple
+                              accept="image/*"
+                              onChange={handleFilesUpload}
+                              disabled={uploadingFile}
+                              style={{ display: 'none' }}
+                            />
+                          </label>
+                        ) : (
+                          <div style={{ display: 'flex', gap: '8px' }}>
+                            <input
+                              type="url"
+                              placeholder="https://images.unsplash.com/..."
+                              value={galleryUrlInput}
+                              onChange={(e) => setGalleryUrlInput(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleAddGalleryUrl();
+                                }
+                              }}
+                              style={{ flex: 1, padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px', outline: 'none' }}
+                            />
+                            <button
+                              type="button"
+                              onClick={handleAddGalleryUrl}
+                              style={{ padding: '9px 14px', borderRadius: '8px', backgroundColor: '#173F35', color: '#FFFFFF', fontSize: '12px', fontWeight: 700, border: 'none', cursor: 'pointer' }}
+                            >
+                              Add
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Gallery Thumbnails List */}
+                      {productForm.images.length > 0 && (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(68px, 1fr))', gap: '8px' }}>
+                          {productForm.images.map((img, idx) => (
+                            <div
+                              key={idx}
+                              style={{
+                                position: 'relative',
+                                width: '100%',
+                                height: '68px',
+                                borderRadius: '8px',
+                                overflow: 'hidden',
+                                border: idx === 0 ? '2px solid #173F35' : '1px solid #E2E8F0',
+                                backgroundColor: '#FFFFFF',
+                              }}
+                            >
+                              <img src={img} alt={`Thumb ${idx}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+
+                              {/* Make Cover Button if not primary */}
+                              {idx !== 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetPrimaryImage(idx)}
+                                  style={{
+                                    position: 'absolute',
+                                    top: '2px',
+                                    left: '2px',
+                                    width: '20px',
+                                    height: '20px',
+                                    borderRadius: '4px',
+                                    backgroundColor: 'rgba(23, 63, 53, 0.85)',
+                                    color: '#FFFFFF',
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontSize: '10px',
+                                  }}
+                                  title="Set as Cover Photo"
+                                >
+                                  <i className="fa-solid fa-star"></i>
+                                </button>
+                              )}
+
+                              {/* Delete Thumbnail Button */}
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveGalleryImage(idx)}
+                                style={{
+                                  position: 'absolute',
+                                  top: '2px',
+                                  right: '2px',
+                                  width: '20px',
+                                  height: '20px',
+                                  borderRadius: '4px',
+                                  backgroundColor: 'rgba(220, 38, 38, 0.85)',
+                                  color: '#FFFFFF',
+                                  border: 'none',
+                                  cursor: 'pointer',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontSize: '10px',
+                                }}
+                                title="Remove Photo"
+                              >
+                                <i className="fa-solid fa-xmark"></i>
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* CARD 9: Final Actions Card */}
+                    <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E5E9E7', padding: '20px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                      <button
+                        type="submit"
+                        className="btn-primary-emerald"
+                        style={{
+                          width: '100%',
+                          padding: '12px 20px',
+                          borderRadius: '8px',
+                          fontSize: '13.5px',
+                          fontWeight: 700,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px',
+                          cursor: 'pointer',
+                          marginBottom: '10px',
+                          boxShadow: '0 4px 14px rgba(23, 63, 53, 0.25)',
+                        }}
+                      >
+                        <i className="fa-solid fa-check" style={{ color: '#C49A57' }}></i>
+                        <span>Save & Publish Changes</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('products');
+                          if (typeof window !== 'undefined') {
+                            window.history.replaceState(null, '', '/?tab=products');
+                          }
+                        }}
+                        style={{
+                          width: '100%',
+                          padding: '10px',
+                          borderRadius: '8px',
+                          backgroundColor: '#F8FAFC',
+                          border: '1px solid #CBD5E1',
+                          color: '#475569',
+                          fontSize: '12.5px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Discard & Return to Catalog
+                      </button>
+                    </div>
+
+                  </div>
+                </div>
+              </form>
             </div>
           )}
 

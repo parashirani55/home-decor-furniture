@@ -387,11 +387,11 @@ export default function ProductDetailPage() {
               </tr>
               <tr style={{ borderBottom: '1px solid #E8E2D9' }}>
                 <td>Store Pickup & Loading</td>
-                <td>Assisted vehicle loading & inspection at Rajkot workshop (No Delivery)</td>
+                <td>{product.assemblyNotes || 'Assisted vehicle loading & inspection at Rajkot workshop (No Delivery)'}</td>
               </tr>
               <tr>
                 <td>Warranty</td>
-                <td>10-Year Comprehensive Framework Guarantee</td>
+                <td>{product.warrantyYears ? `${product.warrantyYears}-Year Comprehensive Framework Guarantee` : '10-Year Comprehensive Framework Guarantee'}</td>
               </tr>
             </tbody>
           </table>
