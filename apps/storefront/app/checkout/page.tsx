@@ -688,7 +688,8 @@ export default function CheckoutPage() {
               </a>
 
               <div style={{ marginTop: '16px', fontSize: '12px', color: '#717680', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                <i className="fa-solid fa-shield-halved" style={{ color: '#247A50', fontSize: '13px' }}></i> 🔒 100% Secure Checkout • In-Person Workshop Inspection • 10-Year Framework Guarantee
+                <i className="fa-solid fa-shield-halved" style={{ color: '#247A50', fontSize: '13px' }}></i>
+                <span>100% Secure Checkout • In-Person Workshop Inspection • 10-Year Framework Guarantee</span>
               </div>
             </div>
           </form>
