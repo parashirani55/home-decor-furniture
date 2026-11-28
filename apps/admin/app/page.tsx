@@ -125,6 +125,57 @@ const parseShippingAddress = (rawAddress: any): ParsedAddress => {
   };
 };
 
+const getOrderStatusBadge = (status: string) => {
+  const s = String(status || '').toUpperCase();
+  switch (s) {
+    case 'DELIVERED':
+      return {
+        bg: '#DCFCE7',
+        color: '#15803D',
+        border: '1px solid #86EFAC',
+        icon: 'fa-circle-check',
+      };
+    case 'CONFIRMED':
+      return {
+        bg: '#EFF6FF',
+        color: '#1D4ED8',
+        border: '1px solid #BFDBFE',
+        icon: 'fa-clipboard-check',
+      };
+    case 'PROCESSING':
+    case 'IN_PRODUCTION':
+    case 'READY_FOR_DISPATCH':
+      return {
+        bg: '#F5F3FF',
+        color: '#6D28D9',
+        border: '1px solid #DDD6FE',
+        icon: 'fa-gears',
+      };
+    case 'SHIPPED':
+    case 'OUT_FOR_DELIVERY':
+      return {
+        bg: '#ECFDF5',
+        color: '#0F766E',
+        border: '1px solid #99F6E4',
+        icon: 'fa-truck-fast',
+      };
+    case 'CANCELLED':
+      return {
+        bg: '#FEE2E2',
+        color: '#B91C1C',
+        border: '1px solid #FECACA',
+        icon: 'fa-ban',
+      };
+    default:
+      return {
+        bg: '#FEF3C7',
+        color: '#B45309',
+        border: '1px solid #FCD34D',
+        icon: 'fa-clock',
+      };
+  }
+};
+
 export default function AdminDashboardPage() {
   const router = useRouter();
 
@@ -1100,12 +1151,32 @@ export default function AdminDashboardPage() {
           }}
         >
           {!sidebarCollapsed ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              <img
-                src={logoLight.src}
-                alt="Home Decor Furniture"
-                className="sidebar-logo-img"
-              />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  padding: '6px 14px',
+                  borderRadius: '10px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.25)',
+                  border: '1.5px solid rgba(196, 154, 87, 0.55)',
+                  maxWidth: '190px',
+                }}
+              >
+                <img
+                  src={logoLight.src}
+                  alt="Home Decor Furniture"
+                  style={{
+                    height: '42px',
+                    width: 'auto',
+                    maxWidth: '100%',
+                    objectFit: 'contain',
+                    display: 'block',
+                  }}
+                />
+              </div>
               <span
                 style={{
                   fontSize: '10px',
@@ -1119,12 +1190,25 @@ export default function AdminDashboardPage() {
               </span>
             </div>
           ) : (
-            <img
-              src={iconLight.src}
-              alt="Home Decor Furniture"
-              className="sidebar-logo-icon"
-              title="Home Decor Furniture"
-            />
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                padding: '6px',
+                borderRadius: '8px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
+                border: '1px solid rgba(196, 154, 87, 0.5)',
+              }}
+            >
+              <img
+                src={iconLight.src}
+                alt="Home Decor Furniture"
+                style={{ height: '32px', width: '32px', objectFit: 'contain', display: 'block' }}
+                title="Home Decor Furniture"
+              />
+            </div>
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -1589,8 +1673,8 @@ export default function AdminDashboardPage() {
                   <div style={{ fontSize: '28px', fontWeight: 800, color: '#111827', marginTop: '8px' }}>
                     {customers.length}
                   </div>
-                  <div style={{ fontSize: '11px', color: '#38BDF8', marginTop: '4px' }}>
-                    Registered customers
+                  <div style={{ fontSize: '11px', color: '#0284C7', marginTop: '4px', fontWeight: 600 }}>
+                    <i className="fa-solid fa-user-check" style={{ marginRight: '4px' }}></i> Registered customers
                   </div>
                 </div>
 
@@ -1668,39 +1752,48 @@ export default function AdminDashboardPage() {
                             ₹{ord.totalAmount?.toLocaleString('en-IN')}
                           </td>
                           <td className="table-cell">
-                            <span
-                              style={{
-                                fontSize: '11px',
-                                padding: '3px 8px',
-                                borderRadius: '9999px',
-                                backgroundColor:
-                                  ord.status === 'DELIVERED'
-                                    ? 'rgba(34, 197, 94, 0.15)'
-                                    : 'rgba(56, 189, 248, 0.15)',
-                                color: ord.status === 'DELIVERED' ? '#4ADE80' : '#38BDF8',
-                                fontWeight: 700,
-                              }}
-                            >
-                              {ord.status}
-                            </span>
+                            {(() => {
+                              const badge = getOrderStatusBadge(ord.status);
+                              return (
+                                <span
+                                  style={{
+                                    fontSize: '11px',
+                                    padding: '3px 10px',
+                                    borderRadius: '9999px',
+                                    backgroundColor: badge.bg,
+                                    color: badge.color,
+                                    border: badge.border,
+                                    fontWeight: 700,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    letterSpacing: '0.02em',
+                                  }}
+                                >
+                                  <i className={`fa-solid ${badge.icon}`} style={{ fontSize: '10px' }}></i>
+                                  {ord.status}
+                                </span>
+                              );
+                            })()}
                           </td>
                           <td className="table-cell">
                             <button
                               onClick={() => handleViewInvoice(ord)}
+                              className="btn-primary-emerald"
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '6px',
-                                padding: '5px 10px',
+                                padding: '6px 12px',
                                 borderRadius: '6px',
-                                backgroundColor: 'rgba(23, 63, 53, 0.25)',
-                                color: '#FCA5A5',
-                                fontSize: '11px',
-                                fontWeight: 600,
-                                border: '1px solid rgba(23, 63, 53, 0.5)',
+                                fontSize: '11.5px',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                border: 'none',
+                                boxShadow: '0 2px 6px rgba(23, 63, 53, 0.25)',
                               }}
                             >
-                              <i className="fa-solid fa-print"></i>
+                              <i className="fa-solid fa-print" style={{ color: '#C49A57', fontSize: '11px' }}></i>
                               <span>Invoice</span>
                             </button>
                           </td>
@@ -1871,8 +1964,9 @@ export default function AdminDashboardPage() {
                               style={{
                                 padding: '3px 8px',
                                 borderRadius: '9999px',
-                                backgroundColor: 'rgba(34, 197, 94, 0.15)',
-                                color: '#4ADE80',
+                                backgroundColor: '#DCFCE7',
+                                color: '#15803D',
+                                border: '1px solid #86EFAC',
                                 fontSize: '11px',
                                 fontWeight: 700,
                               }}
@@ -2257,9 +2351,10 @@ export default function AdminDashboardPage() {
                                 borderRadius: '9999px',
                                 backgroundColor:
                                   c.status === 'ACTIVE'
-                                    ? 'rgba(34, 197, 94, 0.15)'
-                                    : 'rgba(239, 68, 68, 0.15)',
-                                color: c.status === 'ACTIVE' ? '#4ADE80' : '#F87171',
+                                    ? '#DCFCE7'
+                                    : '#FEE2E2',
+                                color: c.status === 'ACTIVE' ? '#15803D' : '#DC2626',
+                                border: c.status === 'ACTIVE' ? '1px solid #86EFAC' : '1px solid #FECACA',
                                 fontWeight: 700,
                               }}
                             >
@@ -2418,9 +2513,9 @@ export default function AdminDashboardPage() {
                                         display: 'inline-block',
                                         fontSize: '10px',
                                         fontWeight: 700,
-                                        color: '#FACC15',
-                                        backgroundColor: 'rgba(250, 204, 21, 0.12)',
-                                        border: '1px solid rgba(250, 204, 21, 0.3)',
+                                        color: '#92400E',
+                                        backgroundColor: '#FEF3C7',
+                                        border: '1px solid #FCD34D',
                                         borderRadius: '4px',
                                         padding: '2px 6px',
                                         marginTop: '4px',
@@ -2454,10 +2549,10 @@ export default function AdminDashboardPage() {
                                 border: '1px solid #E5E9E7',
                                 color:
                                   ord.status === 'DELIVERED'
-                                    ? '#4ADE80'
+                                    ? '#15803D'
                                     : ord.status === 'CONFIRMED'
-                                    ? '#38BDF8'
-                                    : '#FACC15',
+                                    ? '#1D4ED8'
+                                    : '#B45309',
                               }}
                             >
                               <option value="PENDING_PAYMENT">PENDING_PAYMENT</option>
@@ -2478,9 +2573,10 @@ export default function AdminDashboardPage() {
                                 borderRadius: '9999px',
                                 backgroundColor:
                                   ord.paymentStatus === 'PAID'
-                                    ? 'rgba(34, 197, 94, 0.15)'
-                                    : 'rgba(234, 179, 8, 0.15)',
-                                color: ord.paymentStatus === 'PAID' ? '#4ADE80' : '#FACC15',
+                                    ? '#DCFCE7'
+                                    : '#FEF3C7',
+                                color: ord.paymentStatus === 'PAID' ? '#15803D' : '#B45309',
+                                border: ord.paymentStatus === 'PAID' ? '1px solid #86EFAC' : '1px solid #FCD34D',
                                 fontWeight: 700,
                               }}
                             >
@@ -2747,9 +2843,10 @@ export default function AdminDashboardPage() {
                                 borderRadius: '9999px',
                                 backgroundColor:
                                   q.status === 'CONVERTED_TO_ORDER'
-                                    ? 'rgba(34, 197, 94, 0.15)'
-                                    : 'rgba(56, 189, 248, 0.15)',
-                                color: q.status === 'CONVERTED_TO_ORDER' ? '#4ADE80' : '#38BDF8',
+                                    ? '#DCFCE7'
+                                    : '#EFF6FF',
+                                color: q.status === 'CONVERTED_TO_ORDER' ? '#15803D' : '#1D4ED8',
+                                border: q.status === 'CONVERTED_TO_ORDER' ? '1px solid #86EFAC' : '1px solid #BFDBFE',
                                 fontWeight: 700,
                               }}
                             >
@@ -2866,9 +2963,10 @@ export default function AdminDashboardPage() {
                                 borderRadius: '9999px',
                                 backgroundColor:
                                   inv.quantityAvailable > 3
-                                    ? 'rgba(34, 197, 94, 0.15)'
-                                    : 'rgba(239, 68, 68, 0.15)',
-                                color: inv.quantityAvailable > 3 ? '#4ADE80' : '#F87171',
+                                    ? '#DCFCE7'
+                                    : '#FEE2E2',
+                                color: inv.quantityAvailable > 3 ? '#15803D' : '#DC2626',
+                                border: inv.quantityAvailable > 3 ? '1px solid #86EFAC' : '1px solid #FECACA',
                                 fontWeight: 700,
                               }}
                             >
@@ -2964,9 +3062,9 @@ export default function AdminDashboardPage() {
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '6px',
-                                    backgroundColor: 'rgba(23, 63, 53, 0.3)',
-                                    color: '#FCA5A5',
-                                    border: '1px solid rgba(23, 63, 53, 0.6)',
+                                    backgroundColor: '#FEF3C7',
+                                    color: '#92400E',
+                                    border: '1px solid #FCD34D',
                                     padding: '3px 10px',
                                     borderRadius: '6px',
                                     fontSize: '11px',
@@ -3004,10 +3102,11 @@ export default function AdminDashboardPage() {
                                   padding: '3px 8px',
                                   borderRadius: '9999px',
                                   backgroundColor:
-                                    m.status === 'ACTIVE'
-                                      ? 'rgba(34, 197, 94, 0.15)'
-                                      : 'rgba(239, 68, 68, 0.15)',
-                                  color: m.status === 'ACTIVE' ? '#4ADE80' : '#F87171',
+                                      m.status === 'ACTIVE'
+                                        ? '#DCFCE7'
+                                        : '#FEE2E2',
+                                    color: m.status === 'ACTIVE' ? '#15803D' : '#DC2626',
+                                    border: m.status === 'ACTIVE' ? '1px solid #86EFAC' : '1px solid #FECACA',
                                   fontWeight: 700,
                                 }}
                               >
@@ -3110,8 +3209,9 @@ export default function AdminDashboardPage() {
                         fontSize: '11px',
                         padding: '2px 8px',
                         borderRadius: '10px',
-                        backgroundColor: productForm.images.length > 0 ? 'rgba(74, 222, 128, 0.15)' : 'rgba(255, 255, 255, 0.08)',
-                        color: productForm.images.length > 0 ? '#4ADE80' : '#9CA3AF',
+                        backgroundColor: productForm.images.length > 0 ? '#DCFCE7' : '#F1F5F9',
+                        color: productForm.images.length > 0 ? '#15803D' : '#64748B',
+                        border: productForm.images.length > 0 ? '1px solid #86EFAC' : '1px solid #CBD5E1',
                         fontWeight: 600,
                       }}
                     >
@@ -3187,11 +3287,12 @@ export default function AdminDashboardPage() {
                           width: '46px',
                           height: '46px',
                           borderRadius: '50%',
-                          backgroundColor: 'rgba(23, 63, 53, 0.25)',
+                          backgroundColor: '#ECFDF5',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: '#FCA5A5',
+                          color: '#173F35',
+                          border: '1px solid #A7F3D0',
                         }}
                       >
                         <i className={`fa-solid ${uploadingFile ? 'fa-spinner fa-spin' : 'fa-images'}`} style={{ fontSize: '20px' }}></i>
