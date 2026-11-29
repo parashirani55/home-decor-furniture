@@ -55,9 +55,29 @@ export const listOrders = async (req: Request, res: Response): Promise<void> => 
   const orders = await prisma.order.findMany({
     where,
     include: {
-      user: { select: { name: true, email: true, phone: true } },
-      items: true,
+      user: {
+        select: {
+          name: true,
+          email: true,
+          phone: true,
+          customerProfile: {
+            select: { companyName: true, gstNumber: true },
+          },
+        },
+      },
+      items: {
+        include: {
+          product: {
+            include: {
+              images: true,
+              category: { select: { id: true, name: true } },
+            },
+          },
+          variant: true,
+        },
+      },
       delivery: true,
+      statusHistory: { orderBy: { createdAt: 'asc' } },
     },
     orderBy: { createdAt: 'desc' },
     skip,
@@ -141,7 +161,8 @@ export const getOrderById = async (req: Request, res: Response): Promise<void> =
         include: {
           product: {
             include: {
-              images: { where: { isPrimary: true } },
+              images: true,
+              category: { select: { id: true, name: true } },
             },
           },
           variant: true,
@@ -297,6 +318,7 @@ export const getOrderInvoice = async (req: Request, res: Response): Promise<void
               material: true,
               woodType: true,
               finish: true,
+              images: true,
             },
           },
         },

@@ -125,6 +125,20 @@ const parseShippingAddress = (rawAddress: any): ParsedAddress => {
   };
 };
 
+const getItemImageUrl = (item: any): string => {
+  if (!item) return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=300&q=80';
+  if (item.variant?.imageUrl) return item.variant.imageUrl;
+  if (Array.isArray(item.product?.images) && item.product.images.length > 0) {
+    const primary = item.product.images.find((img: any) => img.isPrimary);
+    const chosen = primary || item.product.images[0];
+    return typeof chosen === 'string' ? chosen : chosen.url;
+  }
+  if (typeof item.product?.image === 'string' && item.product.image) return item.product.image;
+  if (typeof item.imageUrl === 'string' && item.imageUrl) return item.imageUrl;
+  if (typeof item.image === 'string' && item.image) return item.image;
+  return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=300&q=80';
+};
+
 const getOrderStatusBadge = (status: string) => {
   const s = String(status || '').toUpperCase();
   switch (s) {
@@ -252,6 +266,12 @@ export default function AdminDashboardPage() {
 
   const [invoiceOrder, setInvoiceOrder] = useState<any>(null);
   const [invoiceData, setInvoiceData] = useState<any>(null);
+
+  // Order Detail Modal states
+  const [selectedOrderDetail, setSelectedOrderDetail] = useState<any>(null);
+  const [orderCarrierInput, setOrderCarrierInput] = useState<string>('Delhivery Express');
+  const [orderTrackingInput, setOrderTrackingInput] = useState<string>('');
+  const [isUpdatingTracking, setIsUpdatingTracking] = useState<boolean>(false);
 
   // Local file upload state
   const [uploadingFile, setUploadingFile] = useState(false);
@@ -951,10 +971,69 @@ export default function AdminDashboardPage() {
   // =========================================================
   // CRUD 4: ORDERS & INVOICES (Update, Delete, Invoice)
   // =========================================================
+  const handleOpenOrderDetail = async (order: any) => {
+    setSelectedOrderDetail(order);
+    setOrderCarrierInput(order.carrier || 'Delhivery Express');
+    setOrderTrackingInput(order.trackingNumber || '');
+    const token = localStorage.getItem('hdf_admin_token');
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/orders/${order.id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.data) {
+          setSelectedOrderDetail(json.data);
+          setOrderCarrierInput(json.data.carrier || 'Delhivery Express');
+          setOrderTrackingInput(json.data.trackingNumber || '');
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch detailed order information', err);
+    }
+  };
+
+  const handleSaveOrderTracking = async (orderId: string) => {
+    const token = localStorage.getItem('hdf_admin_token');
+    try {
+      setIsUpdatingTracking(true);
+      const res = await fetch(`${API_BASE}/api/v1/orders/${orderId}/tracking`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          carrier: orderCarrierInput,
+          trackingNumber: orderTrackingInput,
+        }),
+      });
+      if (!res.ok) throw new Error('Failed to update tracking');
+      showToast('Logistics & tracking details updated', 'success');
+      setSelectedOrderDetail((prev: any) => ({
+        ...prev,
+        carrier: orderCarrierInput,
+        trackingNumber: orderTrackingInput,
+      }));
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === orderId
+            ? { ...o, carrier: orderCarrierInput, trackingNumber: orderTrackingInput }
+            : o
+        )
+      );
+    } catch (err: any) {
+      showErrorAlert('Tracking Update Error', err.message);
+    } finally {
+      setIsUpdatingTracking(false);
+    }
+  };
+
   const handleUpdateOrderStatus = async (orderId: string, newStatus: string) => {
     const token = localStorage.getItem('hdf_admin_token');
     // Immediate UI synchronization
     setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o)));
+    setSelectedOrderDetail((prev: any) => (prev && prev.id === orderId ? { ...prev, status: newStatus } : prev));
     try {
       const res = await fetch(`${API_BASE}/api/v1/orders/${orderId}/status`, {
         method: 'PATCH',
@@ -1828,18 +1907,72 @@ export default function AdminDashboardPage() {
                       <tr>
                         <th className="table-header">Order No</th>
                         <th className="table-header">Customer</th>
+                        <th className="table-header">Ordered Item(s)</th>
                         <th className="table-header">Total Amount</th>
                         <th className="table-header">Status</th>
-                        <th className="table-header">Invoice</th>
+                        <th className="table-header" style={{ textAlign: 'right' }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {orders.slice(0, 5).map((ord) => (
                         <tr key={ord.id} className="table-row">
-                          <td className="table-cell" style={{ fontWeight: 700, color: '#C49A57' }}>
-                            {ord.orderNumber}
+                          <td className="table-cell">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenOrderDetail(ord)}
+                              style={{
+                                fontWeight: 700,
+                                color: '#C49A57',
+                                background: 'none',
+                                border: 'none',
+                                cursor: 'pointer',
+                                textAlign: 'left',
+                                padding: 0,
+                                fontSize: '13px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '5px',
+                              }}
+                              title="Click to view complete order details & products"
+                            >
+                              <span>{ord.orderNumber}</span>
+                              <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '9px', opacity: 0.7 }}></i>
+                            </button>
+                            <div style={{ fontSize: '10.5px', color: '#64748B' }}>
+                              {new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                            </div>
                           </td>
                           <td className="table-cell">{ord.user?.name || 'Customer'}</td>
+                          <td className="table-cell">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              {ord.items?.[0] && (
+                                <img
+                                  src={getItemImageUrl(ord.items[0])}
+                                  alt={ord.items[0].title || 'Product'}
+                                  style={{
+                                    width: '34px',
+                                    height: '34px',
+                                    objectFit: 'cover',
+                                    borderRadius: '6px',
+                                    border: '1px solid #E5E9E7',
+                                    flexShrink: 0,
+                                  }}
+                                />
+                              )}
+                              <div>
+                                <div style={{ fontSize: '12px', fontWeight: 600, color: '#111827' }}>
+                                  {ord.items?.[0]?.title
+                                    ? ord.items[0].title.length > 22
+                                      ? ord.items[0].title.slice(0, 22) + '...'
+                                      : ord.items[0].title
+                                    : `${ord.items?.length || 1} Product(s)`}
+                                </div>
+                                <div style={{ fontSize: '10.5px', color: '#64748B' }}>
+                                  {ord.items?.length || 1} {ord.items?.length === 1 ? 'item' : 'items'}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
                           <td className="table-cell" style={{ fontWeight: 700 }}>
                             ₹{ord.totalAmount?.toLocaleString('en-IN')}
                           </td>
@@ -1868,26 +2001,47 @@ export default function AdminDashboardPage() {
                               );
                             })()}
                           </td>
-                          <td className="table-cell">
-                            <button
-                              onClick={() => handleViewInvoice(ord)}
-                              className="btn-primary-emerald"
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                padding: '6px 12px',
-                                borderRadius: '6px',
-                                fontSize: '11.5px',
-                                fontWeight: 700,
-                                cursor: 'pointer',
-                                border: 'none',
-                                boxShadow: '0 2px 6px rgba(23, 63, 53, 0.25)',
-                              }}
-                            >
-                              <i className="fa-solid fa-print" style={{ color: '#C49A57', fontSize: '11px' }}></i>
-                              <span>Invoice</span>
-                            </button>
+                          <td className="table-cell" style={{ textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', gap: '6px', justifyContent: 'flex-end' }}>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenOrderDetail(ord)}
+                                className="btn-primary-emerald"
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  padding: '5px 10px',
+                                  borderRadius: '6px',
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                                title="View Complete Order Details & Products"
+                              >
+                                <i className="fa-solid fa-eye"></i>
+                                <span>Details</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleViewInvoice(ord)}
+                                className="btn-primary-burgundy"
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  padding: '5px 10px',
+                                  borderRadius: '6px',
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                                title="Print GST Invoice"
+                              >
+                                <i className="fa-solid fa-print"></i>
+                                <span>Invoice</span>
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -3937,9 +4091,29 @@ export default function AdminDashboardPage() {
                     <tbody>
                       {filteredOrders.map((ord) => (
                         <tr key={ord.id} className="table-row">
-                          <td className="table-cell" style={{ fontWeight: 700, color: '#C49A57' }}>
-                            {ord.orderNumber}
-                            <div style={{ fontSize: '11px', color: '#64748B' }}>
+                          <td className="table-cell">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenOrderDetail(ord)}
+                              style={{
+                                fontWeight: 700,
+                                color: '#C49A57',
+                                background: 'none',
+                                border: 'none',
+                                cursor: 'pointer',
+                                textAlign: 'left',
+                                padding: 0,
+                                fontSize: '13px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '5px',
+                              }}
+                              title="Click to view complete order details & products"
+                            >
+                              <span>{ord.orderNumber}</span>
+                              <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '9px', opacity: 0.7 }}></i>
+                            </button>
+                            <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
                               {new Date(ord.createdAt).toLocaleDateString('en-IN', {
                                 day: 'numeric',
                                 month: 'short',
@@ -3989,7 +4163,56 @@ export default function AdminDashboardPage() {
                             })()}
                           </td>
                           <td className="table-cell">
-                            <span style={{ fontWeight: 600 }}>{ord.items?.length || 1} Products</span>
+                            <div
+                              onClick={() => handleOpenOrderDetail(ord)}
+                              style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
+                              title="Click to view ordered items and specifications"
+                            >
+                              {ord.items?.[0] ? (
+                                <img
+                                  src={getItemImageUrl(ord.items[0])}
+                                  alt={ord.items[0].title || 'Product'}
+                                  style={{
+                                    width: '42px',
+                                    height: '42px',
+                                    objectFit: 'cover',
+                                    borderRadius: '8px',
+                                    border: '1px solid #E5E9E7',
+                                    flexShrink: 0,
+                                    boxShadow: '0 2px 5px rgba(0,0,0,0.06)',
+                                  }}
+                                />
+                              ) : (
+                                <div
+                                  style={{
+                                    width: '42px',
+                                    height: '42px',
+                                    borderRadius: '8px',
+                                    backgroundColor: '#F1F5F9',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: '#64748B',
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  <i className="fa-solid fa-couch"></i>
+                                </div>
+                              )}
+                              <div>
+                                <div style={{ fontWeight: 700, fontSize: '13px', color: '#111827', lineHeight: 1.3 }}>
+                                  {ord.items?.[0]?.title
+                                    ? ord.items[0].title.length > 26
+                                      ? ord.items[0].title.slice(0, 26) + '...'
+                                      : ord.items[0].title
+                                    : 'Handcrafted Item'}
+                                </div>
+                                <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
+                                  {ord.items?.length || 1} {(ord.items?.length || 1) === 1 ? 'Product' : 'Products'}
+                                  {ord.items?.[0]?.sku && <span style={{ color: '#C49A57' }}> • {ord.items[0].sku}</span>}
+                                </div>
+                              </div>
+                            </div>
                           </td>
                           <td className="table-cell">
                             <div style={{ fontWeight: 700, fontSize: '14px', color: '#111827' }}>
@@ -4046,14 +4269,27 @@ export default function AdminDashboardPage() {
                           <td className="table-cell" style={{ textAlign: 'right' }}>
                             <div style={{ display: 'inline-flex', gap: '8px' }}>
                               <button
+                                type="button"
+                                onClick={() => handleOpenOrderDetail(ord)}
+                                className="btn-primary-emerald"
+                                style={{ padding: '6px 12px', fontSize: '12px' }}
+                                title="View Order Details, Product Specs & Customer Info"
+                              >
+                                <i className="fa-solid fa-eye"></i>
+                                <span>Details</span>
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => handleViewInvoice(ord)}
                                 className="btn-primary-burgundy"
                                 style={{ padding: '6px 12px', fontSize: '12px' }}
+                                title="Print GST Invoice"
                               >
                                 <i className="fa-solid fa-print"></i>
                                 <span>Invoice</span>
                               </button>
                               <button
+                                type="button"
                                 onClick={() => handleDeleteOrder(ord.id, ord.orderNumber)}
                                 className="btn-action-icon"
                                 style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#EF4444' }}
@@ -4179,14 +4415,27 @@ export default function AdminDashboardPage() {
                               ₹{ord.totalAmount?.toLocaleString('en-IN')}
                             </td>
                             <td className="table-cell" style={{ textAlign: 'right' }}>
-                              <button
-                                onClick={() => handleViewInvoice(ord)}
-                                className="btn-primary-burgundy"
-                                style={{ padding: '6px 12px', fontSize: '12px' }}
-                              >
-                                <i className="fa-solid fa-print"></i>
-                                <span>Print Invoice</span>
-                              </button>
+                              <div style={{ display: 'inline-flex', gap: '8px', justifyContent: 'flex-end' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenOrderDetail(ord)}
+                                  className="btn-primary-emerald"
+                                  style={{ padding: '6px 12px', fontSize: '12px' }}
+                                  title="View Order Details & Products"
+                                >
+                                  <i className="fa-solid fa-eye"></i>
+                                  <span>Details</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleViewInvoice(ord)}
+                                  className="btn-primary-burgundy"
+                                  style={{ padding: '6px 12px', fontSize: '12px' }}
+                                >
+                                  <i className="fa-solid fa-print"></i>
+                                  <span>Print Invoice</span>
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -6044,6 +6293,668 @@ export default function AdminDashboardPage() {
       )}
 
       {/* =========================================================
+          MODAL: COMPREHENSIVE ORDER DETAILS & PRODUCT SPECIFICATIONS
+          ========================================================= */}
+      {selectedOrderDetail && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.75)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 110,
+            padding: '16px',
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedOrderDetail(null);
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '960px',
+              maxHeight: '92vh',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
+              overflow: 'hidden',
+              border: '1px solid #E5E9E7',
+            }}
+          >
+            {/* Modal Header */}
+            <div
+              style={{
+                backgroundColor: '#173F35',
+                padding: '18px 24px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                borderBottom: '2px solid #C49A57',
+                flexWrap: 'wrap',
+                gap: '12px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div
+                  style={{
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '10px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#C49A57',
+                    fontSize: '20px',
+                    border: '1px solid rgba(196, 154, 87, 0.3)',
+                  }}
+                >
+                  <i className="fa-solid fa-box-open"></i>
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+                      Order {selectedOrderDetail.orderNumber}
+                    </h3>
+                    {(() => {
+                      const badge = getOrderStatusBadge(selectedOrderDetail.status);
+                      return (
+                        <span
+                          style={{
+                            fontSize: '11px',
+                            padding: '3px 10px',
+                            borderRadius: '9999px',
+                            backgroundColor: badge.bg,
+                            color: badge.color,
+                            border: badge.border,
+                            fontWeight: 700,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <i className={`fa-solid ${badge.icon}`} style={{ fontSize: '10px' }}></i>
+                          {selectedOrderDetail.status}
+                        </span>
+                      );
+                    })()}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#D1D5DB', marginTop: '3px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                    <span>
+                      <i className="fa-solid fa-calendar-day" style={{ color: '#C49A57', marginRight: '5px' }}></i>
+                      {new Date(selectedOrderDetail.createdAt).toLocaleString('en-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                    <span>
+                      <i className="fa-solid fa-credit-card" style={{ color: '#C49A57', marginRight: '5px' }}></i>
+                      {selectedOrderDetail.paymentMethod || 'RAZORPAY'} ({selectedOrderDetail.paymentStatus || 'PAID'})
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => handleViewInvoice(selectedOrderDetail)}
+                  className="btn-primary-burgundy"
+                  style={{
+                    padding: '8px 14px',
+                    fontSize: '12px',
+                    borderRadius: '8px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <i className="fa-solid fa-print"></i>
+                  <span>Print GST Invoice</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrderDetail(null)}
+                  style={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    border: 'none',
+                    borderRadius: '8px',
+                    width: '34px',
+                    height: '34px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#FFFFFF',
+                    cursor: 'pointer',
+                    fontSize: '16px',
+                  }}
+                  title="Close"
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+
+            {/* Quick Status Bar */}
+            <div
+              style={{
+                backgroundColor: '#F1F5F9',
+                padding: '12px 24px',
+                borderBottom: '1px solid #E2E8F0',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '12px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: '#334155' }}>
+                  <i className="fa-solid fa-arrows-spin" style={{ color: '#C49A57', marginRight: '6px' }}></i>
+                  Fulfillment Status:
+                </span>
+                <select
+                  value={selectedOrderDetail.status}
+                  onChange={(e) => handleUpdateOrderStatus(selectedOrderDetail.id, e.target.value)}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #CBD5E1',
+                    color: '#0F172A',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <option value="PENDING_PAYMENT">PENDING_PAYMENT</option>
+                  <option value="CONFIRMED">CONFIRMED</option>
+                  <option value="PROCESSING">PROCESSING (In Workshop)</option>
+                  <option value="READY_FOR_DISPATCH">READY_FOR_DISPATCH</option>
+                  <option value="SHIPPED">SHIPPED</option>
+                  <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
+                  <option value="DELIVERED">DELIVERED</option>
+                  <option value="CANCELLED">CANCELLED</option>
+                </select>
+              </div>
+
+              <div style={{ fontSize: '12px', color: '#64748B' }}>
+                Total Items: <strong>{selectedOrderDetail.items?.length || 1}</strong> | Grand Total: <strong style={{ color: '#15803D', fontSize: '13px' }}>₹{selectedOrderDetail.totalAmount?.toLocaleString('en-IN')}</strong>
+              </div>
+            </div>
+
+            {/* Scrollable Body */}
+            <div style={{ flex: 1, overflowY: 'auto', padding: '24px', backgroundColor: '#F8FAF9' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+
+                {/* SECTION 1: ORDERED PRODUCTS WITH IMAGES & FULL SPECS */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '12px',
+                    border: '1px solid #E5E9E7',
+                    padding: '20px',
+                    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.02)',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '16px',
+                      borderBottom: '1px solid #F1F5F9',
+                      paddingBottom: '10px',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                    }}
+                  >
+                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#173F35', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      <i className="fa-solid fa-couch" style={{ color: '#C49A57', marginRight: '8px' }}></i>
+                      Ordered Products & Workshop Specifications ({selectedOrderDetail.items?.length || 0})
+                    </div>
+                    <span style={{ fontSize: '11px', color: '#64748B' }}>
+                      Photos & dimensions for artisan craft & workshop fulfillment
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    {(selectedOrderDetail.items || []).map((it: any, idx: number) => {
+                      const imgUrl = getItemImageUrl(it);
+                      const storeProductUrl = `${LIVE_STORE_URL}/products/${it.product?.slug || it.productId}`;
+                      return (
+                        <div
+                          key={it.id || idx}
+                          style={{
+                            display: 'flex',
+                            gap: '16px',
+                            padding: '14px',
+                            backgroundColor: '#FAFAF9',
+                            borderRadius: '10px',
+                            border: '1px solid #E5E9E7',
+                            alignItems: 'flex-start',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          {/* Product Thumbnail */}
+                          <div style={{ position: 'relative', flexShrink: 0 }}>
+                            <a href={storeProductUrl} target="_blank" rel="noopener noreferrer" title="Click to view live on storefront">
+                              <img
+                                src={imgUrl}
+                                alt={it.title}
+                                style={{
+                                  width: '88px',
+                                  height: '88px',
+                                  objectFit: 'cover',
+                                  borderRadius: '8px',
+                                  border: '1px solid #CBD5E1',
+                                  backgroundColor: '#FFFFFF',
+                                  display: 'block',
+                                }}
+                              />
+                            </a>
+                            <div
+                              style={{
+                                position: 'absolute',
+                                bottom: '4px',
+                                right: '4px',
+                                backgroundColor: 'rgba(23, 63, 53, 0.9)',
+                                color: '#FFFFFF',
+                                fontSize: '10px',
+                                fontWeight: 700,
+                                padding: '1px 6px',
+                                borderRadius: '4px',
+                              }}
+                            >
+                              Qty: {it.quantity}
+                            </div>
+                          </div>
+
+                          {/* Product Details & Specs */}
+                          <div style={{ flex: 1, minWidth: '260px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', flexWrap: 'wrap' }}>
+                              <div>
+                                <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#111827', margin: 0, lineHeight: 1.3 }}>
+                                  {it.title}
+                                </h4>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
+                                  <span style={{ fontSize: '11px', backgroundColor: '#F1F5F9', color: '#475569', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                                    SKU: {it.sku || it.product?.sku || 'HDF-PROD'}
+                                  </span>
+                                  {it.product?.category?.name && (
+                                    <span style={{ fontSize: '11px', backgroundColor: '#FEF3C7', color: '#92400E', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                                      {it.product.category.name}
+                                    </span>
+                                  )}
+                                  <a
+                                    href={storeProductUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{
+                                      fontSize: '11px',
+                                      color: '#15803D',
+                                      fontWeight: 700,
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '4px',
+                                      textDecoration: 'none',
+                                    }}
+                                  >
+                                    <span>View on Store</span>
+                                    <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '9px' }}></i>
+                                  </a>
+                                </div>
+                              </div>
+
+                              <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                                <div style={{ fontSize: '16px', fontWeight: 800, color: '#173F35' }}>
+                                  ₹{it.totalPrice?.toLocaleString('en-IN')}
+                                </div>
+                                <div style={{ fontSize: '11px', color: '#64748B' }}>
+                                  ₹{it.unitPrice?.toLocaleString('en-IN')} × {it.quantity}
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Specifications Grid */}
+                            <div
+                              style={{
+                                marginTop: '10px',
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                                gap: '8px',
+                                padding: '10px 12px',
+                                backgroundColor: '#FFFFFF',
+                                borderRadius: '6px',
+                                border: '1px solid #E2E8F0',
+                                fontSize: '11.5px',
+                              }}
+                            >
+                              <div>
+                                <span style={{ color: '#64748B' }}>
+                                  <i className="fa-solid fa-tree" style={{ color: '#C49A57', marginRight: '5px' }}></i>
+                                  Timber / Specie:
+                                </span>{' '}
+                                <strong style={{ color: '#111827' }}>{it.product?.woodType || 'Solid Saagwood'}</strong>
+                              </div>
+                              <div>
+                                <span style={{ color: '#64748B' }}>
+                                  <i className="fa-solid fa-brush" style={{ color: '#C49A57', marginRight: '5px' }}></i>
+                                  Finish / Polish:
+                                </span>{' '}
+                                <strong style={{ color: '#111827' }}>{it.product?.finish || 'Natural Saag Polish'}</strong>
+                              </div>
+                              <div>
+                                <span style={{ color: '#64748B' }}>
+                                  <i className="fa-solid fa-layer-group" style={{ color: '#C49A57', marginRight: '5px' }}></i>
+                                  Material:
+                                </span>{' '}
+                                <strong style={{ color: '#111827' }}>{it.product?.material || 'Handcrafted Solid Wood'}</strong>
+                              </div>
+                              <div>
+                                <span style={{ color: '#64748B' }}>
+                                  <i className="fa-solid fa-ruler-combined" style={{ color: '#C49A57', marginRight: '5px' }}></i>
+                                  Dimensions:
+                                </span>{' '}
+                                <strong style={{ color: '#111827' }}>{it.product?.dimensions || 'Standard Dimensions'}</strong>
+                              </div>
+                              {it.variant?.title && (
+                                <div style={{ gridColumn: '1 / -1' }}>
+                                  <span style={{ color: '#2563EB' }}>
+                                    <i className="fa-solid fa-sliders" style={{ marginRight: '5px' }}></i>
+                                    Configuration:
+                                  </span>{' '}
+                                  <strong style={{ color: '#1E40AF' }}>{it.variant.title}</strong>
+                                </div>
+                              )}
+                              {it.customNotes && (
+                                <div style={{ gridColumn: '1 / -1', color: '#92400E' }}>
+                                  <i className="fa-solid fa-note-sticky" style={{ marginRight: '5px' }}></i>
+                                  Custom Order Note: <em>{it.customNotes}</em>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* SECTION 2: 2-COLUMN SPLIT (CUSTOMER & SHIPPING VS LOGISTICS & BILLING) */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+
+                  {/* Card A: Customer & Delivery Address */}
+                  {(() => {
+                    const addr = parseShippingAddress(selectedOrderDetail.shippingAddress);
+                    const clientName = addr.fullName || selectedOrderDetail.user?.name || 'Valued Customer';
+                    const clientPhone = addr.phone || selectedOrderDetail.user?.phone || '';
+                    const cleanPhone = clientPhone.replace(/[^0-9]/g, '').slice(-10);
+
+                    return (
+                      <div
+                        style={{
+                          backgroundColor: '#FFFFFF',
+                          borderRadius: '12px',
+                          border: '1px solid #E5E9E7',
+                          padding: '18px',
+                        }}
+                      >
+                        <div style={{ fontSize: '13px', fontWeight: 800, color: '#173F35', textTransform: 'uppercase', marginBottom: '14px', borderBottom: '1px solid #F1F5F9', paddingBottom: '8px' }}>
+                          <i className="fa-solid fa-user-check" style={{ color: '#C49A57', marginRight: '8px' }}></i>
+                          Customer & Delivery Destination
+                        </div>
+
+                        <div style={{ marginBottom: '12px' }}>
+                          <div style={{ fontSize: '15px', fontWeight: 700, color: '#111827' }}>{clientName}</div>
+                          <div style={{ fontSize: '12px', color: '#64748B' }}>{selectedOrderDetail.user?.email || '—'}</div>
+                        </div>
+
+                        {/* Direct Communication Buttons */}
+                        {clientPhone && (
+                          <div style={{ display: 'flex', gap: '8px', marginBottom: '14px', flexWrap: 'wrap' }}>
+                            <a href={`tel:${clientPhone}`} className="btn-phone-call">
+                              <i className="fa-solid fa-phone"></i>
+                              <span>Call {clientPhone}</span>
+                            </a>
+                            {cleanPhone && (
+                              <a
+                                href={`https://wa.me/91${cleanPhone}?text=Hello ${encodeURIComponent(clientName)}, this is Home Decor Furniture regarding your order %23${selectedOrderDetail.orderNumber}.`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn-whatsapp-chat"
+                              >
+                                <i className="fa-brands fa-whatsapp" style={{ fontSize: '14px' }}></i>
+                                <span>WhatsApp</span>
+                              </a>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Destination Badge */}
+                        <div style={{ marginTop: '8px', marginBottom: '8px' }}>
+                          <span
+                            style={{
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              padding: '4px 10px',
+                              borderRadius: '4px',
+                              backgroundColor: addr.isStorePickup ? '#FEF3C7' : '#DCFCE7',
+                              color: addr.isStorePickup ? '#92400E' : '#15803D',
+                              border: addr.isStorePickup ? '1px solid #FCD34D' : '1px solid #86EFAC',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                            }}
+                          >
+                            <i className={addr.isStorePickup ? 'fa-solid fa-store' : 'fa-solid fa-truck-ramp-box'}></i>
+                            {addr.isStorePickup ? 'Workshop / Store Pickup (Rajkot)' : 'White-Glove Doorstep Delivery'}
+                          </span>
+                        </div>
+
+                        {/* Delivery Address */}
+                        <div style={{ fontSize: '12px', color: '#4B5563', lineHeight: 1.5, backgroundColor: '#F8FAF9', padding: '10px 12px', borderRadius: '6px', border: '1px solid #E5E7EB' }}>
+                          <div style={{ fontWeight: 600, color: '#111827', marginBottom: '2px' }}>Destination Address:</div>
+                          <div>{addr.formattedText}</div>
+                          {addr.deliveryNotes && (
+                            <div style={{ marginTop: '6px', color: '#92400E', fontWeight: 600 }}>
+                              <i className="fa-solid fa-circle-info" style={{ marginRight: '4px' }}></i>
+                              Customer Note: {addr.deliveryNotes}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* B2B Entity Profile if present */}
+                        {selectedOrderDetail.user?.customerProfile?.companyName && (
+                          <div style={{ marginTop: '10px', fontSize: '11.5px', color: '#334155', backgroundColor: '#EFF6FF', padding: '8px 10px', borderRadius: '6px', border: '1px solid #BFDBFE' }}>
+                            <strong>Registered B2B Entity:</strong> {selectedOrderDetail.user.customerProfile.companyName}<br />
+                            <strong>GSTIN:</strong> {selectedOrderDetail.user.customerProfile.gstNumber || 'Unregistered'}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  {/* Card B: Logistics Tracking & Financial Breakdown */}
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '12px',
+                      border: '1px solid #E5E9E7',
+                      padding: '18px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 800, color: '#173F35', textTransform: 'uppercase', marginBottom: '14px', borderBottom: '1px solid #F1F5F9', paddingBottom: '8px' }}>
+                        <i className="fa-solid fa-file-invoice-dollar" style={{ color: '#C49A57', marginRight: '8px' }}></i>
+                        Logistics & Billing Breakdown
+                      </div>
+
+                      {/* Logistics Carrier & Tracking */}
+                      <div style={{ marginBottom: '16px', backgroundColor: '#F8FAF9', padding: '10px 12px', borderRadius: '8px', border: '1px solid #E5E9E7' }}>
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#525866', textTransform: 'uppercase', marginBottom: '6px' }}>
+                          Logistics & Courier Tracking
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <input
+                            type="text"
+                            placeholder="Courier (e.g. Delhivery)"
+                            value={orderCarrierInput}
+                            onChange={(e) => setOrderCarrierInput(e.target.value)}
+                            style={{
+                              flex: 1,
+                              padding: '6px 8px',
+                              borderRadius: '6px',
+                              border: '1px solid #CBD5E1',
+                              fontSize: '11.5px',
+                            }}
+                          />
+                          <input
+                            type="text"
+                            placeholder="AWB / Tracking #"
+                            value={orderTrackingInput}
+                            onChange={(e) => setOrderTrackingInput(e.target.value)}
+                            style={{
+                              flex: 1.5,
+                              padding: '6px 8px',
+                              borderRadius: '6px',
+                              border: '1px solid #CBD5E1',
+                              fontSize: '11.5px',
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleSaveOrderTracking(selectedOrderDetail.id)}
+                            disabled={isUpdatingTracking}
+                            style={{
+                              backgroundColor: '#173F35',
+                              color: '#FFFFFF',
+                              border: 'none',
+                              borderRadius: '6px',
+                              padding: '6px 12px',
+                              fontSize: '11.5px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                            }}
+                          >
+                            <i className="fa-solid fa-floppy-disk"></i>
+                            <span>Save</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Pricing Line Items */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12.5px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#4B5563' }}>
+                          <span>Items Subtotal:</span>
+                          <strong>₹{(selectedOrderDetail.subtotal || selectedOrderDetail.totalAmount || 0).toLocaleString('en-IN')}</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#4B5563' }}>
+                          <span>GST (18% Included):</span>
+                          <span>₹{(selectedOrderDetail.taxAmount || Math.round((selectedOrderDetail.totalAmount || 0) * 0.18)).toLocaleString('en-IN')}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#4B5563' }}>
+                          <span>White-Glove Delivery & Installation:</span>
+                          <span style={{ color: '#16A34A', fontWeight: 600 }}>Complimentary (Free)</span>
+                        </div>
+                        {selectedOrderDetail.discountAmount > 0 && (
+                          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#B91C1C' }}>
+                            <span>Promotional Discount:</span>
+                            <span>-₹{selectedOrderDetail.discountAmount.toLocaleString('en-IN')}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ borderTop: '2px solid #E5E7EB', paddingTop: '12px', marginTop: '14px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: '14px', fontWeight: 700, color: '#111827' }}>Grand Total Paid:</span>
+                        <span style={{ fontSize: '20px', fontWeight: 900, color: '#173F35' }}>
+                          ₹{selectedOrderDetail.totalAmount?.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px', display: 'flex', justifyContent: 'space-between' }}>
+                        <span>Payment Mode: <strong>{selectedOrderDetail.paymentMethod || 'Razorpay'}</strong></span>
+                        <span>Status: <strong style={{ color: '#15803D' }}>{selectedOrderDetail.paymentStatus || 'PAID'}</strong></span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                padding: '14px 24px',
+                borderTop: '1px solid #E5E9E7',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '12px',
+              }}
+            >
+              <div style={{ fontSize: '12px', color: '#64748B' }}>
+                Order Ref ID: <code style={{ backgroundColor: '#F1F5F9', padding: '2px 6px', borderRadius: '4px', color: '#0F172A' }}>{selectedOrderDetail.id}</code>
+              </div>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrderDetail(null)}
+                  style={{
+                    padding: '8px 18px',
+                    borderRadius: '8px',
+                    border: '1px solid #CBD5E1',
+                    backgroundColor: '#FFFFFF',
+                    color: '#475569',
+                    fontWeight: 600,
+                    fontSize: '12.5px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleViewInvoice(selectedOrderDetail)}
+                  className="btn-primary-burgundy"
+                  style={{
+                    padding: '8px 18px',
+                    borderRadius: '8px',
+                    fontSize: '12.5px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <i className="fa-solid fa-print"></i>
+                  <span>Print GST Tax Invoice</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
           MODAL 7: OFFICIAL PRINTABLE GST TAX INVOICE
           ========================================================= */}
       {invoiceOrder && (
@@ -6320,9 +7231,26 @@ export default function AdminDashboardPage() {
                     >
                       <td style={{ padding: '10px' }}>{idx + 1}</td>
                       <td style={{ padding: '10px', fontWeight: 600 }}>
-                        {it.title}
-                        <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 400 }}>
-                          {it.product?.woodType || 'Solid Saagwood'} • {it.sku}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <img
+                            src={getItemImageUrl(it)}
+                            alt={it.title}
+                            className="invoice-thumb-img"
+                            style={{
+                              width: '38px',
+                              height: '38px',
+                              objectFit: 'cover',
+                              borderRadius: '4px',
+                              border: '1px solid #E5E7EB',
+                              flexShrink: 0,
+                            }}
+                          />
+                          <div>
+                            <div>{it.title}</div>
+                            <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 400 }}>
+                              {it.product?.woodType || 'Solid Saagwood'} • {it.sku}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td style={{ padding: '10px', textAlign: 'center' }}>9403</td>
