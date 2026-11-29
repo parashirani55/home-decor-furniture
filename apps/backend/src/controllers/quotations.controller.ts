@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { saveBase64Image } from './upload.controller.js';
 
 export const submitQuotation = async (req: Request, res: Response): Promise<void> => {
   const userId = req.user?.id;
@@ -15,6 +16,9 @@ export const submitQuotation = async (req: Request, res: Response): Promise<void
     estimatedBudget,
     notes,
     referenceImageUrl,
+    referenceImages,
+    image,
+    imageUrl,
   } = req.body;
 
   if (!customerName || !customerEmail || !customerPhone || !dimensions || !roomType) {
@@ -23,6 +27,28 @@ export const submitQuotation = async (req: Request, res: Response): Promise<void
       message: 'Name, email, phone, room type, and dimensions are required.',
     });
     return;
+  }
+
+  // Handle uploaded base64 data URI or image URL
+  let finalImageUrl: string | null = null;
+  const candidateImage =
+    referenceImageUrl ||
+    (Array.isArray(referenceImages) && referenceImages.length > 0 ? referenceImages[0] : null) ||
+    image ||
+    imageUrl ||
+    null;
+
+  if (typeof candidateImage === 'string' && candidateImage.trim()) {
+    if (candidateImage.startsWith('data:image/')) {
+      try {
+        const saved = saveBase64Image(candidateImage, 'custom-orders', 'custom_quote');
+        finalImageUrl = saved.url;
+      } catch (err: any) {
+        console.error('Failed to save base64 custom order image:', err);
+      }
+    } else {
+      finalImageUrl = candidateImage.trim();
+    }
   }
 
   const quoteNumber = `QUOTE-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -41,7 +67,7 @@ export const submitQuotation = async (req: Request, res: Response): Promise<void
       fabricChoice,
       estimatedBudget: estimatedBudget ? parseFloat(estimatedBudget) : null,
       notes,
-      referenceImageUrl,
+      referenceImageUrl: finalImageUrl,
       status: 'SUBMITTED',
       validUntil: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 days validity
     },
@@ -132,12 +158,66 @@ export const getQuotationById = async (req: Request, res: Response): Promise<voi
 
 export const updateQuotation = async (req: Request, res: Response): Promise<void> => {
   const { id } = req.params;
-  const { status, estimatedPrice, assignedToId, items = [] } = req.body;
+  const {
+    customerName,
+    customerEmail,
+    customerPhone,
+    roomType,
+    woodType,
+    finish,
+    dimensions,
+    fabricChoice,
+    estimatedBudget,
+    estimatedPrice,
+    notes,
+    referenceImageUrl,
+    referenceImages,
+    image,
+    imageUrl,
+    status,
+    assignedToId,
+    items = [],
+  } = req.body;
 
   const data: any = {};
+  if (customerName) data.customerName = customerName;
+  if (customerEmail) data.customerEmail = customerEmail;
+  if (customerPhone) data.customerPhone = customerPhone;
+  if (roomType) data.roomType = roomType;
+  if (woodType) data.woodType = woodType;
+  if (finish !== undefined) data.finish = finish;
+  if (dimensions) data.dimensions = dimensions;
+  if (fabricChoice !== undefined) data.fabricChoice = fabricChoice;
+  if (estimatedBudget !== undefined && estimatedBudget !== '') data.estimatedBudget = parseFloat(estimatedBudget);
+  if (estimatedPrice !== undefined && estimatedPrice !== '') data.estimatedPrice = parseFloat(estimatedPrice);
+  if (notes !== undefined) data.notes = notes;
   if (status) data.status = status;
-  if (estimatedPrice !== undefined) data.estimatedPrice = parseFloat(estimatedPrice);
   if (assignedToId !== undefined) data.assignedToId = assignedToId;
+
+  // Handle image update if passed
+  const candidateImage =
+    referenceImageUrl !== undefined
+      ? referenceImageUrl
+      : Array.isArray(referenceImages) && referenceImages.length > 0
+      ? referenceImages[0]
+      : image !== undefined
+      ? image
+      : imageUrl !== undefined
+      ? imageUrl
+      : undefined;
+
+  if (candidateImage !== undefined) {
+    if (typeof candidateImage === 'string' && candidateImage.startsWith('data:image/')) {
+      try {
+        const saved = saveBase64Image(candidateImage, 'custom-orders', `quote_${id}`);
+        data.referenceImageUrl = saved.url;
+      } catch (err: any) {
+        console.error('Failed to decode base64 custom order image:', err);
+      }
+    } else {
+      data.referenceImageUrl = candidateImage || null;
+    }
+  }
 
   // If line items provided, replace existing items
   if (Array.isArray(items) && items.length > 0) {
@@ -274,7 +354,7 @@ export const convertToOrder = async (req: Request, res: Response): Promise<void>
           unitPrice: it.unitPrice,
           quantity: it.quantity,
           totalPrice: it.totalPrice,
-          customNotes: `${it.dimensions} - ${it.material}`,
+          customNotes: `${it.dimensions} - ${it.material}${quote.referenceImageUrl ? ` | Ref: ${quote.referenceImageUrl}` : ''}`,
         })) : [
           {
             productId: defaultProduct!.id,
@@ -283,7 +363,7 @@ export const convertToOrder = async (req: Request, res: Response): Promise<void>
             unitPrice: subtotal,
             quantity: 1,
             totalPrice: subtotal,
-            customNotes: `${quote.dimensions} in ${quote.woodType} (${quote.finish})`,
+            customNotes: `${quote.dimensions} in ${quote.woodType} (${quote.finish})${quote.referenceImageUrl ? ` | Ref: ${quote.referenceImageUrl}` : ''}`,
           },
         ],
       },
@@ -337,4 +417,3 @@ export const deleteQuotation = async (req: Request, res: Response): Promise<void
     res.status(400).json({ success: false, message: error.message || 'Failed to delete quotation' });
   }
 };
-

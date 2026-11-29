@@ -354,6 +354,9 @@ export default function AdminDashboardPage() {
     status: 'ACTIVE',
   });
 
+  const [selectedQuoteDetail, setSelectedQuoteDetail] = useState<any>(null);
+  const [quoteImageMode, setQuoteImageMode] = useState<'upload' | 'url'>('upload');
+
   const [quoteForm, setQuoteForm] = useState({
     customerName: '',
     customerEmail: '',
@@ -365,6 +368,7 @@ export default function AdminDashboardPage() {
     estimatedBudget: '',
     estimatedPrice: '',
     notes: '',
+    referenceImageUrl: '',
     status: 'SUBMITTED',
   });
 
@@ -1124,6 +1128,21 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleQuoteImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      showErrorAlert('File Too Large', 'Please select an image smaller than 10MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      setQuoteForm((prev) => ({ ...prev, referenceImageUrl: result }));
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleEditQuoteClick = (q: any) => {
     setEditingQuote(q);
     setQuoteForm({
@@ -1137,6 +1156,7 @@ export default function AdminDashboardPage() {
       estimatedBudget: q.estimatedBudget ? String(q.estimatedBudget) : '',
       estimatedPrice: q.estimatedPrice ? String(q.estimatedPrice) : '',
       notes: q.notes || '',
+      referenceImageUrl: q.referenceImageUrl || '',
       status: q.status || 'SUBMITTED',
     });
     setShowQuoteModal(true);
@@ -4483,6 +4503,7 @@ export default function AdminDashboardPage() {
                       estimatedBudget: '',
                       estimatedPrice: '',
                       notes: '',
+                      referenceImageUrl: '',
                       status: 'SUBMITTED',
                     });
                     setShowQuoteModal(true);
@@ -4508,6 +4529,7 @@ export default function AdminDashboardPage() {
                     <thead>
                       <tr>
                         <th className="table-header">Quote Number</th>
+                        <th className="table-header">Design / Photo</th>
                         <th className="table-header">Customer</th>
                         <th className="table-header">Room & Wood</th>
                         <th className="table-header">Dimensions</th>
@@ -4519,8 +4541,71 @@ export default function AdminDashboardPage() {
                     <tbody>
                       {quotations.map((q) => (
                         <tr key={q.id} className="table-row">
-                          <td className="table-cell" style={{ fontWeight: 700, color: '#C49A57' }}>
-                            {q.quoteNumber}
+                          <td className="table-cell">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedQuoteDetail(q)}
+                              style={{
+                                fontWeight: 700,
+                                color: '#C49A57',
+                                background: 'none',
+                                border: 'none',
+                                cursor: 'pointer',
+                                textAlign: 'left',
+                                padding: 0,
+                                fontSize: '13px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                              }}
+                              title="Click to view full custom order details & blueprint"
+                            >
+                              <span>{q.quoteNumber}</span>
+                              <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '9px', opacity: 0.7 }}></i>
+                            </button>
+                          </td>
+                          <td className="table-cell">
+                            {q.referenceImageUrl ? (
+                              <a
+                                href={q.referenceImageUrl.startsWith('/') ? `${LIVE_STORE_URL}${q.referenceImageUrl}` : q.referenceImageUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Click to view reference image full size"
+                              >
+                                <img
+                                  src={q.referenceImageUrl.startsWith('/') ? `${LIVE_STORE_URL}${q.referenceImageUrl}` : q.referenceImageUrl}
+                                  alt="Design Blueprint"
+                                  style={{
+                                    width: '44px',
+                                    height: '44px',
+                                    objectFit: 'cover',
+                                    borderRadius: '6px',
+                                    border: '1px solid #CBD5E1',
+                                    backgroundColor: '#FFFFFF',
+                                    display: 'block',
+                                    boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
+                                  }}
+                                />
+                              </a>
+                            ) : (
+                              <div
+                                style={{
+                                  width: '44px',
+                                  height: '44px',
+                                  borderRadius: '6px',
+                                  backgroundColor: '#F1F5F9',
+                                  border: '1px dashed #CBD5E1',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  color: '#94A3B8',
+                                  fontSize: '13px',
+                                }}
+                                title="No photo attached"
+                              >
+                                <i className="fa-solid fa-camera"></i>
+                              </div>
+                            )}
                           </td>
                           <td className="table-cell">
                             <div style={{ fontWeight: 600, color: '#111827' }}>{q.customerName}</div>
@@ -4563,9 +4648,20 @@ export default function AdminDashboardPage() {
                             </span>
                           </td>
                           <td className="table-cell" style={{ textAlign: 'right' }}>
-                            <div style={{ display: 'inline-flex', gap: '8px' }}>
+                            <div style={{ display: 'inline-flex', gap: '6px', justifyContent: 'flex-end' }}>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedQuoteDetail(q)}
+                                className="btn-primary-emerald"
+                                style={{ padding: '5px 10px', fontSize: '11px' }}
+                                title="View Custom Order Details & Blueprint"
+                              >
+                                <i className="fa-solid fa-eye"></i>
+                                <span>Details</span>
+                              </button>
                               {q.status !== 'CONVERTED_TO_ORDER' && (
                                 <button
+                                  type="button"
                                   onClick={() => handleConvertQuoteToOrder(q.id)}
                                   className="btn-gold"
                                   style={{ padding: '5px 10px', fontSize: '11px' }}
@@ -4574,14 +4670,16 @@ export default function AdminDashboardPage() {
                                 </button>
                               )}
                               <button
+                                type="button"
                                 onClick={() => handleEditQuoteClick(q)}
                                 className="btn-action-icon"
                                 style={{ backgroundColor: 'rgba(196, 164, 108, 0.15)', color: '#C49A57' }}
-                                title="Edit Quotation"
+                                title="Edit Quotation & Image"
                               >
                                 <i className="fa-solid fa-pen-to-square"></i>
                               </button>
                               <button
+                                type="button"
                                 onClick={() => handleDeleteQuotation(q.id, q.quoteNumber)}
                                 className="btn-action-icon"
                                 style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#EF4444' }}
@@ -5975,6 +6073,147 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
+              {/* Reference Design Image Upload / URL */}
+              <div style={{ marginBottom: '20px', backgroundColor: '#F8FAF9', padding: '14px', borderRadius: '8px', border: '1px solid #E5E9E7' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <label style={{ fontSize: '12px', color: '#C49A57', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    <i className="fa-solid fa-camera" style={{ marginRight: '6px' }}></i>
+                    Design Photo / Blueprint Image
+                  </label>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setQuoteImageMode('upload')}
+                      style={{
+                        padding: '3px 8px',
+                        borderRadius: '4px',
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        border: 'none',
+                        cursor: 'pointer',
+                        backgroundColor: quoteImageMode === 'upload' ? '#173F35' : '#E2E8F0',
+                        color: quoteImageMode === 'upload' ? '#FFFFFF' : '#475569',
+                      }}
+                    >
+                      Upload File
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQuoteImageMode('url')}
+                      style={{
+                        padding: '3px 8px',
+                        borderRadius: '4px',
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        border: 'none',
+                        cursor: 'pointer',
+                        backgroundColor: quoteImageMode === 'url' ? '#173F35' : '#E2E8F0',
+                        color: quoteImageMode === 'url' ? '#FFFFFF' : '#475569',
+                      }}
+                    >
+                      Image URL
+                    </button>
+                  </div>
+                </div>
+
+                {quoteImageMode === 'upload' ? (
+                  <div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      id="quote-image-file-input"
+                      onChange={handleQuoteImageFile}
+                      style={{ display: 'none' }}
+                    />
+                    {!quoteForm.referenceImageUrl ? (
+                      <div
+                        onClick={() => document.getElementById('quote-image-file-input')?.click()}
+                        style={{
+                          border: '2px dashed #CBD5E1',
+                          borderRadius: '8px',
+                          padding: '18px',
+                          textAlign: 'center',
+                          backgroundColor: '#FFFFFF',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <i className="fa-solid fa-cloud-arrow-up" style={{ fontSize: '22px', color: '#C49A57', marginBottom: '4px' }}></i>
+                        <div style={{ fontSize: '12px', fontWeight: 600, color: '#111827' }}>
+                          Click to select a design blueprint or reference photo
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#64748B' }}>
+                          PNG, JPG, WebP up to 10MB
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', backgroundColor: '#FFFFFF', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}>
+                        <img
+                          src={quoteForm.referenceImageUrl.startsWith('/') ? `${LIVE_STORE_URL}${quoteForm.referenceImageUrl}` : quoteForm.referenceImageUrl}
+                          alt="Design Preview"
+                          style={{ width: '64px', height: '64px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #E2E8F0' }}
+                        />
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#15803D' }}>
+                            <i className="fa-solid fa-circle-check" style={{ marginRight: '4px' }}></i>
+                            Photo Attached
+                          </div>
+                          <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
+                            <button
+                              type="button"
+                              onClick={() => document.getElementById('quote-image-file-input')?.click()}
+                              style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '4px', border: '1px solid #CBD5E1', backgroundColor: '#F8FAF9', cursor: 'pointer' }}
+                            >
+                              Change
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setQuoteForm({ ...quoteForm, referenceImageUrl: '' })}
+                              style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '4px', border: '1px solid #FECACA', backgroundColor: '#FEE2E2', color: '#B91C1C', cursor: 'pointer' }}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div>
+                    <input
+                      type="url"
+                      value={quoteForm.referenceImageUrl}
+                      onChange={(e) => setQuoteForm({ ...quoteForm, referenceImageUrl: e.target.value })}
+                      placeholder="https://images.unsplash.com/... or cloud blueprint link"
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        backgroundColor: '#FFFFFF',
+                        border: '1px solid #CBD5E1',
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                      }}
+                    />
+                    {quoteForm.referenceImageUrl && (
+                      <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <img
+                          src={quoteForm.referenceImageUrl.startsWith('/') ? `${LIVE_STORE_URL}${quoteForm.referenceImageUrl}` : quoteForm.referenceImageUrl}
+                          alt="Preview"
+                          onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
+                          style={{ width: '54px', height: '54px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #CBD5E1' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setQuoteForm({ ...quoteForm, referenceImageUrl: '' })}
+                          style={{ fontSize: '11px', color: '#B91C1C', background: 'none', border: 'none', cursor: 'pointer' }}
+                        >
+                          Clear Image
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                 <button
                   type="button"
@@ -5989,6 +6228,286 @@ export default function AdminDashboardPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MODAL: CUSTOM ORDER & QUOTATION DETAILS VIEWER
+          ========================================================= */}
+      {selectedQuoteDetail && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.75)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 110,
+            padding: '16px',
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedQuoteDetail(null);
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '820px',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
+              overflow: 'hidden',
+              border: '1px solid #E5E9E7',
+            }}
+          >
+            {/* Header */}
+            <div
+              style={{
+                backgroundColor: '#173F35',
+                padding: '18px 24px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                borderBottom: '2px solid #C49A57',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '8px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#C49A57',
+                    fontSize: '18px',
+                  }}
+                >
+                  <i className="fa-solid fa-compass-drafting"></i>
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+                    Custom Inquiry {selectedQuoteDetail.quoteNumber}
+                  </h3>
+                  <div style={{ fontSize: '11px', color: '#D1D5DB', marginTop: '2px' }}>
+                    Received on {new Date(selectedQuoteDetail.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedQuoteDetail(null)}
+                style={{
+                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                  border: 'none',
+                  borderRadius: '6px',
+                  width: '32px',
+                  height: '32px',
+                  color: '#FFFFFF',
+                  cursor: 'pointer',
+                }}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            {/* Scrollable Body */}
+            <div style={{ flex: 1, overflowY: 'auto', padding: '24px', backgroundColor: '#F8FAF9' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+
+                {/* Reference Photo Card */}
+                {selectedQuoteDetail.referenceImageUrl ? (
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '12px',
+                      border: '1px solid #E5E9E7',
+                      padding: '16px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: '10px',
+                    }}
+                  >
+                    <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 800, color: '#173F35', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                        <i className="fa-solid fa-image" style={{ color: '#C49A57', marginRight: '6px' }}></i>
+                        Attached Design Reference / Blueprint
+                      </span>
+                      <a
+                        href={selectedQuoteDetail.referenceImageUrl.startsWith('/') ? `${LIVE_STORE_URL}${selectedQuoteDetail.referenceImageUrl}` : selectedQuoteDetail.referenceImageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ fontSize: '11px', color: '#15803D', fontWeight: 700, textDecoration: 'none' }}
+                      >
+                        Open Full Size <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                      </a>
+                    </div>
+                    <img
+                      src={selectedQuoteDetail.referenceImageUrl.startsWith('/') ? `${LIVE_STORE_URL}${selectedQuoteDetail.referenceImageUrl}` : selectedQuoteDetail.referenceImageUrl}
+                      alt="Custom Reference"
+                      style={{
+                        maxHeight: '260px',
+                        maxWidth: '100%',
+                        objectFit: 'contain',
+                        borderRadius: '8px',
+                        border: '1px solid #E2E8F0',
+                        backgroundColor: '#FAFAF9',
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '12px',
+                      border: '1px dashed #CBD5E1',
+                      padding: '20px',
+                      textAlign: 'center',
+                      color: '#64748B',
+                      fontSize: '12px',
+                    }}
+                  >
+                    <i className="fa-solid fa-camera-slash" style={{ fontSize: '20px', marginBottom: '6px', color: '#94A3B8' }}></i>
+                    <div>No design reference photo attached to this inquiry.</div>
+                  </div>
+                )}
+
+                {/* Details Grid */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+                  {/* Customer Card */}
+                  <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E5E9E7', padding: '16px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 800, color: '#173F35', textTransform: 'uppercase', marginBottom: '10px' }}>
+                      <i className="fa-solid fa-user" style={{ color: '#C49A57', marginRight: '6px' }}></i>
+                      Customer Contact
+                    </div>
+                    <div style={{ fontSize: '14px', fontWeight: 700, color: '#111827' }}>
+                      {selectedQuoteDetail.customerName}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                      {selectedQuoteDetail.customerEmail}
+                    </div>
+                    {selectedQuoteDetail.customerPhone && (
+                      <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
+                        <a href={`tel:${selectedQuoteDetail.customerPhone}`} className="btn-phone-call">
+                          <i className="fa-solid fa-phone"></i> Call
+                        </a>
+                        <a
+                          href={`https://wa.me/91${selectedQuoteDetail.customerPhone.replace(/[^0-9]/g, '').slice(-10)}?text=Hello ${encodeURIComponent(selectedQuoteDetail.customerName)}, this is Home Decor Furniture regarding your custom order inquiry %23${selectedQuoteDetail.quoteNumber}.`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-whatsapp-chat"
+                        >
+                          <i className="fa-brands fa-whatsapp"></i> WhatsApp
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Specifications Card */}
+                  <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E5E9E7', padding: '16px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 800, color: '#173F35', textTransform: 'uppercase', marginBottom: '10px' }}>
+                      <i className="fa-solid fa-sliders" style={{ color: '#C49A57', marginRight: '6px' }}></i>
+                      Furniture Specifications
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#475569' }}>
+                      <div><strong>Room:</strong> {selectedQuoteDetail.roomType}</div>
+                      <div><strong>Timber:</strong> {selectedQuoteDetail.woodType}</div>
+                      <div><strong>Finish:</strong> {selectedQuoteDetail.finish || 'Standard'}</div>
+                      <div><strong>Dimensions:</strong> {selectedQuoteDetail.dimensions}</div>
+                      {selectedQuoteDetail.estimatedBudget && (
+                        <div><strong>Customer Budget:</strong> ₹{selectedQuoteDetail.estimatedBudget?.toLocaleString('en-IN')}</div>
+                      )}
+                      {selectedQuoteDetail.estimatedPrice && (
+                        <div style={{ color: '#15803D', fontWeight: 700, fontSize: '13px' }}>
+                          Quoted Price: ₹{selectedQuoteDetail.estimatedPrice?.toLocaleString('en-IN')}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Notes */}
+                {selectedQuoteDetail.notes && (
+                  <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E5E9E7', padding: '16px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 800, color: '#173F35', textTransform: 'uppercase', marginBottom: '6px' }}>
+                      <i className="fa-solid fa-note-sticky" style={{ color: '#C49A57', marginRight: '6px' }}></i>
+                      Client Notes & Carving Requests
+                    </div>
+                    <p style={{ fontSize: '12.5px', color: '#334155', margin: 0, lineHeight: 1.5 }}>
+                      {selectedQuoteDetail.notes}
+                    </p>
+                  </div>
+                )}
+
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                padding: '14px 24px',
+                borderTop: '1px solid #E5E9E7',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedQuoteDetail(null)}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '6px',
+                  border: '1px solid #CBD5E1',
+                  backgroundColor: '#FFFFFF',
+                  color: '#475569',
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                }}
+              >
+                Close
+              </button>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleEditQuoteClick(selectedQuoteDetail);
+                    setSelectedQuoteDetail(null);
+                  }}
+                  className="btn-primary-burgundy"
+                  style={{ padding: '8px 16px', fontSize: '12px' }}
+                >
+                  <i className="fa-solid fa-pen-to-square"></i>
+                  <span>Edit / Update Image</span>
+                </button>
+                {selectedQuoteDetail.status !== 'CONVERTED_TO_ORDER' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleConvertQuoteToOrder(selectedQuoteDetail.id);
+                      setSelectedQuoteDetail(null);
+                    }}
+                    className="btn-gold"
+                    style={{ padding: '8px 16px', fontSize: '12px' }}
+                  >
+                    <i className="fa-solid fa-check"></i>
+                    <span>Convert to Order</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}
